@@ -1,0 +1,18 @@
+[
+  {
+    "verified": true,
+    "brand": "Maker A",
+    "product": "Option A",
+    "category": "Category A",
+    "offer": {
+      "deal_kind": "frontpage",
+      "store": "Example merchant",
+      "final_url": "https://merchant.example/offers/a",
+      "title": "Option A",
+      "currency": "USD",
+      "price": 20
+    },
+    "signals": {"popularity": 70},
+    "evidence": "Offline fixture: engagement above the comparison group in the same feed window."
+  }
+]

@@ -1,4 +1,4 @@
 interface:
   display_name: "Deal Watch Alerts"
   short_description: "Verify deals and send safe alerts"
-  default_prompt: "Use $deal-watch-alerts to check configured item deals, verify variants, suppress duplicates, and send alerts when thresholds match."
+  default_prompt: "Use $deal-watch-alerts to check my targets or find the hottest verified offers, apply my exclusions, and suppress duplicate alerts."

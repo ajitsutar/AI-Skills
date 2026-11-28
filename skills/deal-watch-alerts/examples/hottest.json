@@ -1,0 +1,16 @@
+{
+  "watch_name": "example-frontpage",
+  "mode": "hottest",
+  "max_items": 5,
+  "hotness": ["discount", "popularity", "time_sensitivity"],
+  "source_scope": "discover",
+  "sources": [
+    {"name": "Example feed", "type": "deal_aggregator", "enabled": true, "urls": ["https://feed.example/"]}
+  ],
+  "empty_run_report": "brief",
+  "exclusions": {"brand": ["Maker B"], "product": [], "category": []},
+  "amendments": [{"date": "2030-01-02", "change": "Exclude Maker B across all picks."}],
+  "expires_at": "2030-01-31",
+  "memory": {"file": "./example-alert-memory.json", "treat_lower_price_as_new": true},
+  "notifications": {"chat": {"enabled": true}, "email": {"enabled": false}}
+}

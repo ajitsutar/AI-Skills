@@ -98,6 +98,135 @@ class DealKeyTests(unittest.TestCase):
             )
 
 
+class FrontpageTests(unittest.TestCase):
+    def setUp(self):
+        self.policy = deal_memory.policy_from_config({"mode": "hottest"})
+        self.candidate = {
+            "deal_kind": "frontpage", "store": "Example Shop", "title": "Blue Widget",
+            "final_url": "https://SHOP.example:443/Widget?b=2&utm_source=x&a=1#details",
+            "price": "100.00", "currency": "USD",
+        }
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.memory = Path(scratch.name) / "memory.json"
+
+    def test_legacy_key_and_pending_claim_compatibility(self):
+        # Values captured before frontpage keys existed.
+        key = "deal:v2:9a18e3cb5f65dbc63d5cf8389cc061700c3a289ec746b7eb373ff8c375dda9f7"
+        offer = "offer:v2:cab79bc9672544d17f0440cc2ec7299e2ed50b18a5a5f61a717ed11e14de92e2"
+        for policy in (None, self.policy):
+            self.assertEqual(deal_memory.build_key(deal(), policy), key)
+            self.assertEqual(deal_memory.build_offer_key(deal(), policy), offer)
+        self.memory.write_text(json.dumps({"pending_claims": [{
+            "deal_key": key, "offer_key": offer, "claim_id": "old-claim",
+            "claimed_at": "2000-01-01T00:00:00Z", "expires_at": "2000-01-01T01:00:00Z",
+        }]}), encoding="utf-8")
+        self.assertEqual(deal_memory.claim_deal(self.memory, deal(), self.policy)["status"], "already_claimed")
+        record = deal_memory.commit_claim(self.memory, "old-claim", deal(), None, None, self.policy)
+        self.assertNotIn("deal_kind", record)
+        self.assertEqual((record["deal_key"], record["offer_key"]), (key, offer))
+
+    def test_fixed_identity_and_custom_targeted_policy(self):
+        policy = deal_memory.policy_from_config({"mode": "hottest", "memory": {
+            "key_fields": ["store", "product_id_or_url", "shipping"], "required_key_fields": ["shipping"],
+        }})
+        key = deal_memory.build_key(self.candidate, self.policy)
+        self.assertEqual(deal_memory.build_key(dict(self.candidate, shipping="overnight", sku="ABC"), policy), key)
+        targeted = dict(deal(), title="Blue Widget", final_url=self.candidate["final_url"])
+        with self.assertRaisesRegex(ValueError, "shipping"):
+            deal_memory.build_key(targeted, policy)
+        targeted["shipping"] = "Free"
+        self.assertEqual(deal_memory.build_key(targeted, policy),
+                         "deal:v2:4de46a8450064d9cc93481184e59fd8fac7fc80b03286130db69a5628443d0c7")
+
+    def test_url_and_text_canonicalization(self):
+        candidate = self.candidate
+        same = dict(candidate, final_url="https://shop.example/Widget?a=1&b=2", currency=" usd ",
+                    store="EXAMPLE   SHOP", title=" Blue  WIDGET ", price=100)
+        key = deal_memory.build_key(candidate, self.policy)
+        self.assertEqual(deal_memory.build_key(same, self.policy), key)
+        for changes in ({"title": "Another widget"}, {"store": "Other store"}, {"currency": "CAD"},
+                        {"final_url": same["final_url"].replace("Widget", "widget")},
+                        {"final_url": same["final_url"].replace("b=2", "b=3")}):
+            with self.subTest(changes=changes):
+                self.assertNotEqual(deal_memory.build_key(dict(same, **changes), self.policy), key)
+        keep_tracking = deal_memory.policy_from_config({"mode": "hottest", "memory": {
+            "strip_tracking_parameters": False,
+        }})
+        self.assertNotEqual(deal_memory.build_key(candidate, keep_tracking), deal_memory.build_key(same, keep_tracking))
+        self.assertEqual(deal_memory.build_key(dict(same, price=0), self.policy),
+                         deal_memory.build_key(dict(same, price="-0.00"), self.policy))
+
+    def test_malformed_candidates_cannot_claim(self):
+        for mode in (None, "targeted", "Hottest"):
+            with self.assertRaisesRegex(ValueError, "mode hottest"):
+                deal_memory.claim_deal(self.memory, self.candidate, deal_memory.policy_from_config({"mode": mode}))
+        policy = deal_memory.policy_from_config({"mode": "hottest", "memory": {"treat_lower_price_as_new": False}})
+        for name, invalid in {
+            "store": [None, False, "   "], "title": ["", {}, []], "currency": ["", "US", "123", 123],
+            "final_url": [None, "not-a-url", "//shop.example/x", "ftp://example/x", "https://user:pw@shop/x",
+                          "https://shop:bad/x", "https://shop.exa mple/x", "https://shop.example\\other/x"],
+            "price": [None, True, "NaN", "Infinity", -1, {}],
+        }.items():
+            for value in invalid:
+                with self.subTest(field=name, value=value), self.assertRaises(ValueError):
+                    deal_memory.claim_deal(self.memory, dict(self.candidate, **{name: value}), policy)
+        self.assertFalse(self.memory.exists())
+
+    def test_claim_commit_and_best_prior_price(self):
+        candidate, policy = self.candidate, self.policy
+        lower = dict(candidate, price=80)
+        claim = deal_memory.claim_deal(self.memory, candidate, policy)
+        self.assertEqual(claim["status"], "claimed")
+        self.assertEqual(deal_memory.claim_deal(self.memory, lower, policy)["status"], "already_claimed")
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            deal_memory.commit_claim(self.memory, claim["claim_id"], lower, None, None, policy)
+        record = deal_memory.commit_claim(self.memory, claim["claim_id"], candidate, None, None, policy)
+        for name in ("deal_kind", "title", "final_url"):
+            self.assertEqual(record[name], candidate[name])
+        self.assertEqual(deal_memory.build_offer_key(record, policy), claim["offer_key"])
+        self.assertEqual(deal_memory.claim_deal(self.memory, candidate, policy)["reason"], "exact_deal_key")
+        second = deal_memory.claim_deal(self.memory, lower, policy)
+        self.assertEqual(second["reason"], "lower_price")
+        deal_memory.commit_claim(self.memory, second["claim_id"], lower, None, None, policy)
+        rebound = deal_memory.claim_deal(self.memory, dict(candidate, price=90), policy)
+        self.assertEqual((rebound["status"], rebound["best_prior_price"]), ("duplicate", "80"))
+        self.assertEqual(deal_memory.read_memory(self.memory)["pending_claims"], [])
+
+    def test_repeat_suppression_still_binds_claim_to_actual_price(self):
+        policy = deal_memory.policy_from_config({"mode": "hottest", "memory": {"treat_lower_price_as_new": False}})
+        lower = dict(self.candidate, price=1)
+        self.assertEqual(deal_memory.build_key(self.candidate, policy), deal_memory.build_key(lower, policy))
+        claim = deal_memory.claim_deal(self.memory, self.candidate, policy)
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            deal_memory.commit_claim(self.memory, claim["claim_id"], lower, None, None, policy)
+        deal_memory.commit_claim(self.memory, claim["claim_id"], self.candidate, None, None, policy)
+        self.assertEqual(deal_memory.claim_deal(self.memory, lower, policy)["status"], "duplicate")
+
+    def test_mixed_history_keeps_targeted_and_frontpage_claims_independent(self):
+        policy = deal_memory.policy_from_config({"mode": "hottest", "memory": {
+            "key_fields": ["store", "final_url", "title", "currency"],
+        }})
+        targeted = {k: v for k, v in self.candidate.items() if k != "deal_kind"}
+        self.assertNotEqual(deal_memory.build_offer_key(targeted, policy),
+                            deal_memory.build_offer_key(self.candidate, policy))
+        first = deal_memory.claim_deal(self.memory, targeted, policy)
+        second = deal_memory.claim_deal(self.memory, self.candidate, policy)
+        self.assertEqual((first["status"], second["status"]), ("claimed", "claimed"))
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            deal_memory.commit_claim(self.memory, first["claim_id"], self.candidate, None, None, policy)
+        for claim, candidate in ((second, self.candidate), (first, targeted)):
+            deal_memory.commit_claim(self.memory, claim["claim_id"], candidate, None, None, policy)
+            self.assertTrue(deal_memory.check_deal(self.memory, candidate, policy)["duplicate"])
+        self.assertEqual(len(deal_memory.read_memory(self.memory)["alerts_sent"]), 2)
+
+    def test_invalid_prior_price_does_not_authorize_a_lower_price_alert(self):
+        record = deal_memory.record_alert(self.memory, self.candidate, None, None, self.policy)
+        memory = {"alerts_sent": [dict(record, price="unknown")]}
+        with self.assertRaisesRegex(ValueError, "manual review"):
+            deal_memory.classify_deal(memory, dict(self.candidate, price=80), self.policy)
+
+
 class DealMemoryTests(unittest.TestCase):
     def test_only_lower_price_is_new_by_default(self):
         with tempfile.TemporaryDirectory() as temporary:

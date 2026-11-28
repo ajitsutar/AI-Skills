@@ -57,6 +57,7 @@ class KeyPolicy:
     required_identity_fields: tuple[str, ...] = ()
     treat_lower_price_as_new: bool = True
     strip_tracking_parameters: bool = True
+    hottest: bool = False
 
 
 def _config_bool(mapping: dict[str, Any], key: str, default: bool) -> bool:
@@ -105,6 +106,7 @@ def policy_from_config(config: dict[str, Any] | None) -> KeyPolicy:
         required_identity_fields=tuple(normalized_required),
         treat_lower_price_as_new=_config_bool(memory, "treat_lower_price_as_new", True),
         strip_tracking_parameters=_config_bool(memory, "strip_tracking_parameters", True),
+        hottest=config.get("mode") == "hottest",
     )
 
 
@@ -206,10 +208,40 @@ def _field_value(deal: dict[str, Any], field: str, policy: KeyPolicy) -> Any:
     return deal.get(field)
 
 
+def _frontpage_identity(deal: dict[str, Any], policy: KeyPolicy) -> dict[str, str]:
+    """Fixed broad-offer identity; key_fields and required_key_fields govern targeted offers."""
+    if not policy.hottest:
+        raise ValueError("deal_kind frontpage requires config.mode hottest")
+    fields = {}
+    for name in ("store", "final_url", "title", "currency"):
+        value = deal.get(name)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"frontpage {name} must be a non-empty string")
+        fields[name] = value.strip()
+    currency = fields["currency"]
+    if not (len(currency) == 3 and currency.isascii() and currency.isalpha()):
+        raise ValueError("frontpage currency must be a three-letter code")
+    url = fields["final_url"]
+    if "\\" in url or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        raise ValueError("invalid frontpage final_url")
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username is not None:
+        raise ValueError("frontpage final_url must be an absolute HTTP(S) URL without credentials")
+    _decimal(deal.get("price"))  # Required even when repeat prices are suppressed.
+    return {
+        "store": _normalize_text(fields["store"]),
+        "final_url": _normalize_url(url, policy.strip_tracking_parameters),
+        "title": _normalize_text(fields["title"]),
+        "currency": currency.upper(),
+    }
+
+
 def identity_payload(deal: dict[str, Any], policy: KeyPolicy | None = None) -> dict[str, Any]:
     if not isinstance(deal, dict):
         raise ValueError("deal must be a JSON object")
     policy = policy or KeyPolicy()
+    if deal.get("deal_kind") == "frontpage":
+        return _frontpage_identity(deal, policy)
     payload = {}
     for field in policy.identity_fields:
         value = _field_value(deal, field, policy)
@@ -244,15 +276,18 @@ def _hash_key(prefix: str, payload: dict[str, Any]) -> str:
 
 def build_offer_key(deal: dict[str, Any], policy: KeyPolicy | None = None) -> str:
     policy = policy or KeyPolicy()
-    return _hash_key("offer", identity_payload(deal, policy))
+    payload = identity_payload(deal, policy)
+    return _hash_key("frontpage-offer" if deal.get("deal_kind") == "frontpage" else "offer", payload)
 
 
 def build_key(deal: dict[str, Any], policy: KeyPolicy | None = None) -> str:
     policy = policy or KeyPolicy()
     payload = identity_payload(deal, policy)
+    frontpage = deal.get("deal_kind") == "frontpage"
     if policy.treat_lower_price_as_new:
-        payload = {**payload, "price": _decimal_text(_decimal(deal.get("price")))}
-    return _hash_key("deal", payload)
+        price = _decimal(deal.get("price"))
+        payload = {**payload, "price": "0" if frontpage and price.is_zero() else _decimal_text(price)}
+    return _hash_key("frontpage-deal" if frontpage else "deal", payload)
 
 
 def _empty_memory() -> dict[str, Any]:
@@ -522,7 +557,11 @@ def classify_deal(memory: dict[str, Any], deal: dict[str, Any], policy: KeyPolic
     policy = policy or KeyPolicy()
     deal_key = build_key(deal, policy)
     offer_key = build_offer_key(deal, policy)
-    alerts = [alert for alert in memory.get("alerts_sent", []) if isinstance(alert, dict)]
+    frontpage = deal.get("deal_kind") == "frontpage"
+    alerts = [
+        alert for alert in memory.get("alerts_sent", [])
+        if isinstance(alert, dict) and (alert.get("deal_kind") == "frontpage") == frontpage
+    ]
     if deal_key in known_keys(memory):
         return {"deal_key": deal_key, "offer_key": offer_key, "duplicate": True, "reason": "exact_deal_key"}
 
@@ -555,6 +594,8 @@ def classify_deal(memory: dict[str, Any], deal: dict[str, Any], policy: KeyPolic
         try:
             prior_prices.append(_decimal(alert.get("price")))
         except ValueError:
+            if frontpage:
+                raise ValueError("prior frontpage alert has an invalid price; manual review is required")
             continue
     if not prior_prices:
         return {"deal_key": deal_key, "offer_key": offer_key, "duplicate": False, "reason": "no_comparable_prior_price"}
@@ -611,6 +652,12 @@ def _record_for(deal: dict[str, Any], policy: KeyPolicy, sent_at: str | None, no
         "notified_at": now,
         "notes": notes or deal.get("notes"),
     }
+    if deal.get("deal_kind") == "frontpage":
+        url = deal["final_url"].strip()
+        record.update(
+            deal_kind="frontpage", title=deal["title"].strip(), final_url=url,
+            product_url=url, currency=deal["currency"].strip().upper(),
+        )
     return {key: value for key, value in record.items() if value is not None}
 
 
@@ -708,6 +755,8 @@ def claim_deal(
             "claimed_at": now.isoformat(),
             "expires_at": expires.isoformat(),
         }
+        if deal.get("deal_kind") == "frontpage":
+            claim["price"] = _decimal_text(_decimal(deal["price"]))
         memory["pending_claims"].append(claim)
         memory["version"] = KEY_VERSION
         memory["last_updated"] = now.isoformat()
@@ -741,6 +790,8 @@ def commit_claim(
         claim = memory["pending_claims"][match_index]
         if claim.get("deal_key") != expected_key:
             raise ValueError("claim does not match this deal")
+        if deal.get("deal_kind") == "frontpage" and _decimal(claim.get("price")) != _decimal(deal["price"]):
+            raise ValueError("claim does not match this frontpage price")
         record = _record_for(deal, policy, sent_at, notes)
         _upsert_record(memory, record)
         del memory["pending_claims"][match_index]
