@@ -94,6 +94,14 @@ outcome its own receipt records. Retain any current strict-verifier mismatch
 and any successful verification of the freshly generated bundle as two further
 observations. Apply the same labels in the final answer and its structured data.
 
+## Auditing a quantitative operation
+
+Trace each claim to the registered operation in `quant_workbench.py`, its routed function and the input fields that select the branch. For a boundary condition, run small inputs on each side and record the operation, parameters, status, returned values or rejection, and runtime. A missing dependency limits the affected probe. Identify any other claims based only on source inspection.
+
+- **Observation and event times.** For `ops.cash_ladder`, `quant_workbench.run` bounds the opening snapshot’s `as_of` by the envelope cutoff. `investment_ops.cash_ladder` requires each scheduled event’s `available_at` to follow the opening snapshot. A future payment is a scenario input. Its projected balance and date are distinct from evidence that the payment settled. Check which timestamp a different operation actually validates.
+- **Currency.** The cash ladder keeps separate balances and floors for each currency. In `risk.scenarios`, `multi_asset_risk.scenario_book` values a foreign equity using the supplied baseline FX rate and its shocked rate. Two shares at EUR 50 and USD 1.20 per EUR have USD 120 of initial value. A 10% fall in EUR with the share price fixed reduces that value to USD 108. This is modeled exposure using supplied rates. A futures position uses the price change times quantity, multiplier and shocked FX.
+- **Option limits.** For `risk.option`, `multi_asset_risk.european_option` prices a call at expiry as `max(S − K, 0)`. With positive tenor and zero volatility, the call is `max(S exp(−qT) − K exp(−rT), 0)`; reverse the difference for a put. With S = K = 100, T = 1, q = 0 and r = 5%, the call is about 4.8771. At expiry it is zero. The helper returns null delta, gamma and vega in both branches.
+
 ## Envelope and operations
 
 Input: `{schema_version:1, contract:{prompt,purpose,base_currency,horizon_id,as_of}, jobs:[...]}`.
@@ -352,3 +360,7 @@ the final assessment and identify what it independently verifies.
 The legacy `validation.promotion` operation name describes an evidence assessment,
 not live activation. All workbench findings are advisory and impose no execution
 gates, price-drift thresholds or additional approvals.
+
+## Read the source of a registered operation
+
+For a source-level review, run `python -B scripts/workbench_source.py OPERATION` for each operation being characterized. Read the returned implementation and trace any delegated functions before attributing formulas, temporal safeguards, currency assumptions or model limitations. Cite module, callable, source location and digest. The static reader works without importing optional numerical libraries and reports when it cannot resolve a dynamic mapping. For provenance claims, distinguish a registry entry, its local wrapper, the numerical kernel it calls, and the data license. For example, a local factor regression can dispatch to NumPy least squares and a local PCA can call NumPy SVD. Trace the relevant callable in the implementation before claiming that a library is the only external implementation. Inventory, importability and actual execution establish different things. Separately exercise any attainable runtime branches and retain the actual commands and dependency errors. Treat source inspection and observed execution as separate findings.

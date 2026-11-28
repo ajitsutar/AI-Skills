@@ -31,6 +31,42 @@ python scripts/research_memory.py verify --root /research/run --input /research/
 python scripts/research_memory.py plan --root /research/run --input /research/run/manifest.json --as-of 2026-10-20T20:30:00Z --hold P1M --universe US_EXCHANGE_LISTED_STOCKS --output /research/refresh-plan.json
 ```
 
+## Recipient instructions for a portable screen archive
+
+For a requested handoff, assemble the permitted data, contract, evidence decisions, coverage and provenance in a private staging directory. Use an explicit catalog of reviewed relative files. Inspect each file and the recipient instructions for account identifiers, credentials, private machine paths and restricted reports. Keep the private originals separately. Record any omission or redaction and its effect on replay.
+
+When the current transfer request is shareable, include its exact text as a catalogued file. Build the recipient ZIP with `python -B scripts/research_transfer.py build SOURCE_ROOT CATALOG.json STEPS.md OUTPUT.zip --handoff-request RELATIVE_FILE`. Use `--historical-prompt` only for actual upstream research-prompt bytes permitted in the catalog. A supplied structured mandate can document the original scope when verbatim upstream wording is unavailable. Report the verified ZIP path and SHA-256 to its intended recipient. Keep evidence-capture exports in private custody.
+
+Include a README **inside the handoff** with two commands the recipient can run
+after extraction. Identify the working directory, the trusted skill
+installations to use, and the actual paths to the manifest and bundled result.
+For example, from the extracted handoff directory, suppose the archived files
+are under `library` and the recipient keeps trusted skill folders beside the
+handoff. The commands would be
+
+```text
+python "../current-skill/scripts/research_memory.py" verify --root "library" --input "library/manifest.json"
+python "../producer-skill/scripts/research_bundle.py" verify "library/screen.bundle.json"
+```
+
+Adapt these paths to the delivered tree. Test the inventory command against
+the extracted archive. This checks the manifest and listed file bytes and
+returns `ARCHIVE_BYTES_MATCH`. Identify the coverage of any separate delivery
+checksum inventory for files outside that manifest.
+
+For the second command, copy the producer's skill version and dependency pins
+from the result bundle's `implementation` into the guide, and identify the
+recorded source hashes there. This verifier needs the matching source, profiles
+and dependencies. It reruns the screen from its embedded input and reports
+`REPLAY_MATCH` on matching output. Preserve any original `--strict-final`
+flag. A strict or final-stage replay can reproduce a result and still exit
+with status 2 for incomplete research. If a matching environment is
+unavailable, deliver the verification command and state which byte checks
+succeeded, which environment was actually available, and whether numerical
+replay ran. Keep the original recorded implementation and bundle intact.
+
+## Refreshing the library
+
 On the next research request, resolve the new mandate and default to full data
 collection. If the user requests partial fetch or reuse, verify the explicitly
 supplied inventory and create a new run linked to its parent manifest. Recheck SEC/issuer indexes for
@@ -86,3 +122,17 @@ source current.
 Keep every old run immutable, show what changed and what could not be refreshed,
 and retain a small local index pointing to the latest run. Never commit personal
 library contents or generated stock recommendations with skill source code.
+
+When asked for a portable handoff, create the actual archive in a private output
+directory. Review every explicitly catalogued file and the recipient instructions
+for the intended audience. Include the permitted mandate, input evidence, result,
+code version, replay command and its dependencies. Name the original prompt only
+when its original bytes exist. Label a later reconstruction and any missing source.
+
+Run `python -B scripts/research_transfer.py build SOURCE_ROOT CATALOG.json STEPS.md OUTPUT.zip`.
+An optional `--historical-prompt RELATIVE_NAME` binds the original prompt to an
+actual catalogued file. Give the recipient the archive, its independently conveyed
+SHA-256, any authorized companion skill version and the instructions in
+`RECIPIENT.md`. Verify the received file with
+`python -B scripts/research_transfer.py verify OUTPUT.zip --sha256 DIGEST` before
+opening its artifacts. Record a numerical replay separately if actually performed.

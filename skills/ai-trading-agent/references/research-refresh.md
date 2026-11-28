@@ -92,6 +92,31 @@ background worker or trading authority.
    Deliver its unchanged selected answer pair and delivery notice. Preserve open
    findings and stale/unsupported dependencies even if the answer is useful.
 
+## Corrections affecting a peer screen
+
+A change to one issuer's reported inputs can alter a peer's relative score,
+rank or selection even when the peer's own records are identical. For a
+before-and-after comparison, identify the changed source fields and their
+availability dates. Preserve the original result. Where the supplied data permit,
+run the same screen on the complete supplied universe twice, holding the scorer,
+peer definitions, cutoff, tie rules and other inputs fixed. For VQM snapshots
+use `python scripts/vqm_research.py SNAPSHOT.json` on each snapshot. Compare
+issuer-level inputs, scores, ranks and selection across both outputs. Name any
+reversed preference, including the affected unchanged peer. When the universe
+or method differs or a run is unavailable, explain which effects can be measured
+and which remain conditional. A rank movement by itself supplies no expected
+return, price target or event outcome.
+
+For a fixed-exit comparison, resolve the [holding-period contract](holding-period-planning.md)
+with `horizon_review.resolve_horizon`. Use the resulting `entry_at` and
+`exit_at` for both the equity scenario and its cash comparator. A session close
+is an intermediate calendar input when the contract includes an exit buffer.
+Use the stated accrual convention, fees, currency and capital basis. The
+`financial.equity_cash_comparison` workbench operation checks that both legs
+have identical timestamps. Label assumed prices, dividends, rates and costs,
+and report each supported outcome conditional on those inputs. Missing
+probabilities or terminal prices limit what can be inferred about outperformance.
+
 ## Internal host API
 
 These are assistant operations, never user-facing forms. Import the bundled
@@ -147,3 +172,7 @@ coverage, impossible source chronology, stale derived inputs, unexecuted jobs,
 completion pins and unrelated-folder rejection. They use fictional offline
 sources and declared self-review. These are implementation regressions, not live
 source validation, independent investment research or campaigncasepasses.
+
+## Carry a buffered exit into the refreshed scenario
+
+Read the supplied calendar record for the applicable venue, date and session. Run `python -B scripts/refresh_exit_clock.py SESSION_OPEN SESSION_CLOSE BUFFER_MINUTES` with the dated offset-aware endpoints. Use the returned last exit time throughout each affected scenario, cash projection and report. Keep the session close, last actionable exit, any modeled fill and the settlement or cash-availability timestamp distinct. An estimated session remains an estimate. Missing session or buffer evidence leaves the exit time unresolved.

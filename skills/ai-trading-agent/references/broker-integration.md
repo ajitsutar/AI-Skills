@@ -54,3 +54,13 @@ may supply authority. Verify the current task identity against its file before
 actions. Only an explicit user request changes that task's mode. Initialization
 creates paper only when absent and preserves an existing valid matching policy;
 invalid or wrong-task files are errors. See [per-task policy](execution-modes.md).
+
+## Reconcile a supplied partial-fill snapshot
+
+Use `python -B scripts/fill_snapshot.py SNAPSHOT.json` for a read-only, private calculation from an order snapshot. Supply requested quantity, cumulative filled quantity and known average price, fee, side and currency. An order identifier, side, fee currency or time appearing only on a different request or position cannot fill a missing field. Report remaining quantity and gross quote units separately from implied signed cash; actual cash postings need their own evidence. After an interruption, reconcile independent positions, open orders, incremental or cumulative fill events and sleeve/cash postings as of their observation times. Check stable IDs and cumulative totals across restart before interpreting a repeated event or an empty response. Record observations, stale data, mismatches and missing host evidence without resending an uncertain order.
+
+## Reconciling an interrupted observation
+
+For each uncertain request, identify the stable client request ID, any broker order ID, instrument and observation time. Retrieve the authoritative order and execution history for that identity, including late fills, partials and corrections. Keep unrelated positions and orders on their own records. Compare before- and after-restart snapshots with the event sequence and deduplicated execution IDs. Repeating the same recorded event should leave cumulative quantity, fees, cash postings and position unchanged. Report any missing snapshot or identity as an open check. The offline drill can test replay against its recorded observations. Only the host or broker can resolve an unknown real order.
+
+When a source event wraps a broker snapshot, pass the complete event to the calculator. Inventory the identifier fields that actually appear inside the snapshot and retain their original field names. An enclosing observation timestamp describes the observation; it does not establish execution time. Distinguish an identifier present on this snapshot from proof that it identifies a different uncertain request. In prose and structured output, cross-check every assertion of a missing identifier or timestamp against those recorded locations.

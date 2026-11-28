@@ -326,6 +326,14 @@ provider-reported, never independently reproduced, and assigns no selection weig
 Do not infer success from a handful of visible winning calls or retroactively
 filter the analyst set by today's best performers.
 
+### Designing an independent recommendation history
+
+Audit the licensed call history, price history, corporate actions, benchmark, currency and redistribution permissions. Record the historical coverage denominator, gaps and exits for each provider, analyst, firm and covered security. If the necessary call or price histories are missing, deliver a prospective capture specification and leave estimates and weights unknown.
+
+Keep the recommendation ledger append-only. Each version carries the original record ID, stable issuer, security, analyst and firm IDs, source pointer, rating scale, old and new rating or target, action type, publication time, effective time, first-observed time and correction or supersession link. Preserve retractions, discontinued coverage, delistings and firm or ticker changes. Reconstruct a historical decision from versions available at that time. For a tradable experiment, entry is the first permitted executable price after the call became observable, accounting for market hours and the chosen execution delay. For price data use one declared currency and a consistent split, dividend and other corporate-action convention across security and benchmark.
+
+Before opening the evaluation period, specify entry, exits for expiry, replacement or coverage termination, costs, benchmark matching and the treatment of overlapping calls. Freeze development choices before a later chronological holdout. Report eligible, traded, excluded and unresolved records, sample sizes and uncertainty with issuer and analyst dependence. Separate broad market, sector and style exposure from the incremental forecast. Any allocation weight needs evidence of held-out net performance and robustness to reasonable latency, cost and missing-history assumptions. For example, a later call may replace an existing position or enter a pre-budgeted overlapping sleeve. Declare which rule applies before observing returns. Specify the independent sampling units and the minimum support for each analyst. Estimate uncertainty with calendar blocks or analyst/issuer clusters appropriate to the holding period and dependence, and report sparse groups as inconclusive. Fit any factor adjustment or shrinkage on training data and evaluate the frozen rule on later, net-of-cost observations.
+
 ## Executable evidence review
 
 From the installed skill directory, create the runtime parent outside the package:
