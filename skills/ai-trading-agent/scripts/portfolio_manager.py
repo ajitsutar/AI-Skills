@@ -253,10 +253,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     operations = parser.add_mutually_exclusive_group()
+    operations.add_argument("--account-review", action="store_true",
+                            help="Reconcile a portfolio context's stated balance, marked holdings, issuer exposure and policy amounts")
+    parser.add_argument("--role", choices=("supplied_observation", "hypothetical_scenario", "user_assumption"),
+                        help="Evidence role for the account review")
     operations.add_argument("--recurring", action="store_true", help="Prepare one explicitly scheduled dollar contribution occurrence")
     operations.add_argument("--recurring-handoff", action="store_true", help="Describe unmapped recurring dollar intent and separate sizing observations")
     args = parser.parse_args()
-    if args.recurring_handoff:
+    if args.account_review:
+        from hashlib import sha256
+        from planning_alignment import source_account_reconciliation
+        from report_facts import strict_json
+        if not args.role:
+            parser.error("--account-review requires --role")
+        raw = args.input.read_bytes()
+        result = source_account_reconciliation(dict(source_utf8=raw.decode('utf-8'),source_sha256=sha256(raw).hexdigest(),
+            currency=strict_json(raw)['currency'],role=args.role))
+        print(json.dumps(result, indent=2, allow_nan=False))
+    elif args.role:
+        parser.error("--role applies to --account-review")
+    elif args.recurring_handoff:
         from execution_handoff import redact_private
         def unique_fields(pairs):
             result = {}

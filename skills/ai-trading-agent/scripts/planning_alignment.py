@@ -504,7 +504,91 @@ def vest_reconciliation(document):
                   limitation='Grant-date values stay separate; no mixed-date portfolio valuation, implied sale, tax liability or broker availability.')
 
 
+def source_account_reconciliation(document):
+    """Value a supplied portfolio context directly on its declared account basis."""
+    import hashlib
+    import json
+    from portfolio_projection import _precision
+    from report_facts import strict_json
+
+    text = document['source_utf8']
+    raw = text.encode('utf-8')
+    pin = hashlib.sha256(raw).hexdigest()
+    require(pin == document['source_sha256'], 'ACCOUNT_SOURCE_HASH_MISMATCH')
+    strict_json(raw)
+    source = json.loads(raw.decode('utf-8-sig'), parse_float=Decimal)
+    with localcontext(Context(prec=64 + _precision(source['baseline_rebalance']))):
+        return _source_account_values(document, source, pin)
+
+
+def _source_account_values(document, source, pin):
+    from source_exposure import source_allocation_context
+
+    currency = source['currency']
+    require(currency == document['currency'], 'ACCOUNT_SOURCE_CURRENCY_MISMATCH')
+    baseline = source['baseline_rebalance']
+    cash = amount(baseline['cash'], 'cash', 0)
+    equity_kind = baseline.get('equity_basis', 'total_account_equity')
+    require(equity_kind in ('total_account_equity', 'securities_only'), 'UNKNOWN_ACCOUNT_EQUITY_BASIS')
+    equity = amount(baseline['equity'], 'equity', 0) if 'equity' in baseline else None
+    securities = (amount(baseline['securities_only_value'], 'securities_only_value', 0)
+                  if 'securities_only_value' in baseline else None)
+    if equity_kind == 'securities_only' and equity is not None:
+        require(securities is None or securities == equity, 'CONFLICTING_SECURITIES_ONLY_VALUES')
+        securities, equity = equity, None
+    if equity is None:
+        require(securities is not None, 'DECLARED_ACCOUNT_OR_SECURITIES_ONLY_VALUE_REQUIRED')
+        equity = securities + cash
+        basis = 'explicit_securities_only_value_plus_supplied_cash'
+    else:
+        require(securities is None or equity == securities + cash, 'CONFLICTING_ACCOUNT_VALUATIONS')
+        basis = 'total_account_equity_including_supplied_cash'
+    require(equity > 0, 'POSITIVE_ACCOUNT_EQUITY_REQUIRED')
+    marks = baseline['prices']
+    holdings = baseline['holdings']
+    require(isinstance(holdings, dict) and isinstance(marks, dict), 'HOLDINGS_AND_MARKS_REQUIRED')
+    valued = {}
+    for symbol, quantity in holdings.items():
+        require(symbol in marks, 'MISSING_POSITION_MARK:' + symbol)
+        price = amount(marks[symbol], 'mark')
+        require(price > 0, 'POSITIVE_POSITION_MARK_REQUIRED')
+        valued[symbol] = amount(quantity, 'quantity', 0) * price
+    position_total = sum(valued.values(), Decimal(0))
+    residual = equity - cash - position_total
+    targets = {}
+    for symbol, fraction in baseline.get('targets', {}).items():
+        weight = amount(fraction, 'target_weight', 0)
+        require(weight <= 1, 'TARGET_FRACTION_EXCEEDS_ONE')
+        target = equity * weight
+        targets[symbol] = dict(weight=weight, target_value=target, gap=target-valued.get(symbol, Decimal(0)))
+    require(sum((row['weight'] for row in targets.values()), Decimal(0)) <= 1, 'TARGET_WEIGHTS_EXCEED_ONE')
+    turnover = baseline.get('max_turnover')
+    if turnover is not None:
+        turnover = amount(turnover, 'max_turnover', 0)
+        require(turnover <= 1, 'TURNOVER_FRACTION_EXCEEDS_ONE')
+    role = document['role']
+    rows = [dict(id=symbol, symbol=symbol, notional=str(value), notional_basis='gross_notional')
+            for symbol,value in valued.items()]
+    if rows:
+        exposure = source_allocation_context(dict(schema_version=1,currency=currency,role=role,rows=rows,
+            denominator=dict(amount=str(equity),basis=basis),sources=[dict(id='portfolio',text=document['source_utf8'],sha256=pin,
+            role=role,provenance={'label':'supplied account context'},adapter='portfolio_context_v1',bindings={'root':''})]))
+        issuer = exposure['allocation_result']['exposures']['issuer_id']
+    else:
+        issuer = dict(groups={},classified_notional='0',unknown_notional='0')
+    return finish(document,'source-account-reconciliation',source_sha256=pin,as_of=source.get('as_of'),
+                  valuation_basis=basis,total_account_equity=equity,supplied_cash=cash,priced_holdings=valued,
+                  priced_holdings_total=position_total,identified_assets=cash+position_total,
+                  unexplained_equity_difference=residual,current_weights={k:v/equity for k,v in valued.items()},
+                  cash_weight=cash/equity,target_rows=targets,turnover_fraction=turnover,
+                  turnover_amount=None if turnover is None else equity*turnover,issuer_exposure=issuer,
+                  residual_basis='Unrepresented value is unresolved. A negative difference means supplied components exceed declared equity.',
+                  execution_authorized=False)
+
+
 def portfolio_reconciliation(document):
+    if 'source_utf8' in document:
+        return source_account_reconciliation(document)
     equity=amount(document['declared_equity'],minimum='0.000000000001'); cash=amount(document['explicit_cash'],minimum=0)
     positions=deepcopy(document['positions']); funds=deepcopy(document['funds'])
     position_value=sum((amount(r['quantity'],minimum=0)*amount(r['mark'],minimum='0.000000000001') for r in positions),Decimal(0))

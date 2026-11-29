@@ -11,6 +11,31 @@ from quant_common import cli, digest, require, scalar, timestamp, vector
 from quant_validation import tail_risk
 
 
+def sampled_performance(opening_equity, curve, benchmark_return):
+    """Compare period boundaries on the same time interval as the supplied benchmark."""
+    opening = {'at': curve[0]['start'], 'equity': opening_equity}
+    high = peak = trough = opening
+    loss = 0.0
+    for period in curve:
+        mark = {'at': period['end'], 'equity': period['equity']}
+        if mark['equity'] > high['equity']:
+            high = mark
+        decline = (high['equity'] - mark['equity']) / high['equity']
+        if decline > loss:
+            loss, peak, trough = decline, high, mark
+    portfolio_return = mark['equity'] / opening_equity - 1
+    return {
+        'opening_mark': opening, 'closing_mark': mark,
+        'equity_mark_count': len(curve) + 1, 'return_basis': 'total_return_decimal',
+        'portfolio_return_fraction': portfolio_return,
+        'compounded_benchmark_return_fraction': benchmark_return,
+        'portfolio_minus_benchmark_percentage_points': 100 * (portfolio_return - benchmark_return),
+        'sampled_max_drawdown': {'loss_fraction': loss, 'peak_mark': peak, 'trough_mark': trough,
+                                 'denominator': 'running peak modeled equity'},
+        'sampling': 'Opening modeled equity and each period-end mark. Intraperiod and realized account drawdown remain unknown.',
+    }
+
+
 def simulate(document):
     symbols = document['symbols']
     require(symbols and len(set(symbols)) == len(symbols), 'UNIQUE_SYMBOLS')
@@ -18,6 +43,7 @@ def simulate(document):
     require(type(include_positions) is bool, 'INCLUDE_POSITIONS_MUST_BE_BOOL')
     n = len(symbols)
     equity = scalar(document['initial_equity'], 'initial_equity', 1e-12)
+    opening_equity = equity
     holdings = equity*vector(document['initial_weights'], 'initial_weights', n, 0)
     require(holdings.sum() <= equity+1e-9, 'UNLEVERED_INITIAL_WEIGHTS')
     cash = equity-float(holdings.sum())
@@ -91,6 +117,7 @@ def simulate(document):
     metrics = tail_risk(net_returns)
     benchmark_total = float(np.prod(1+np.array(benchmark_returns))-1)
     result = {'status': 'SIMULATED', 'curve': records, 'metrics': metrics,
+            'sampled_performance': sampled_performance(opening_equity, records, benchmark_total),
             'benchmark_total_return': benchmark_total,
             'total_return_difference': metrics['total_return']-benchmark_total,
             'costs_paid': costs_paid, 'gross_traded_notional': traded,

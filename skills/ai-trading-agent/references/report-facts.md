@@ -1,5 +1,38 @@
 # Deterministic report facts
 
+## Report on a supplied workbench bundle
+
+To answer a request about an existing bundle, pass that precise received file
+to the stored-report command. If the source ingress or receipt provides an
+independent file digest, pass it with `--expected-sha256`. Use a dedicated
+private output directory. For an authorized private export of original text
+including rejection reasons, specify `--include-source-text`.
+
+```text
+python -B scripts/stored_quant_report.py RECEIVED.bundle.json --expected-sha256 ORIGINAL_DIGEST --private-dir OUTPUT --include-source-text
+```
+
+Return the actual `facts.json` and `report.md` and their reported hashes.
+The ordinary fact table remains a pointer-bound projection of the supplied
+bytes. A separate calculation joins a simulated portfolio's starting equity to
+the successive period-end equity observations. It reports peak-to-trough loss
+over those samples, evidence pointers and any difference from the stored metric.
+The samples cannot identify intraperiod drawdown or realized account risk.
+Review unmapped labels against the original source and disclose unknowns.
+Deliver the generated `facts.json` and `report.md` as the requested artifacts. Repeat the same
+command with `--verify-existing` against the actual private delivery directory and the same
+source, digest and text option. The job evidence index gives the exact status, reason or
+nested-status locations for each result. Metric facts retain their leaf pointers, units and
+denominators. Report sampled portfolio drawdown with the opening equity, subsequent marks
+and running peak. One period ending above its opening produces zero sampled loss. The
+intraperiod path remains unknown. For a modeled portfolio with a declared decimal total-return basis
+and benchmark returns for every matched period, give the opening-to-ending portfolio return, the
+compounded benchmark return and their arithmetic difference in percentage points. Cite the source
+periods and identify discrepancies with stored summary fields or gaps that prevent a comparison.
+
+When numerical replay is also requested, retain its own verification and
+separately named results beside the primary stored report.
+
 The installed `profiles/report-facts-v2.json` also maps supported cash, financial,
 strategy, forward-evidence and comparison result fields. Its identity is included
 in the current workbench hash. Unmapped fields retain explicit unknown metadata;

@@ -132,15 +132,31 @@ def _trade_cash_plan(source):
         for path in paths.values():
             require((path[-1]['available_before_floor'] if path else settled-reserved) == ending['available_before_floor'],
                     'AVAILABILITY_AND_SETTLEMENT_LEDGERS_DIFFER')
-        return {'included_fills':included,'postings_by_source_event':legs,'availability_paths':paths,
+        return {'included_fills':included,
+                'omitted_optional_fills':[event_id for event_id in trades if event_id not in included],
+                'postings_by_source_event':legs,'availability_paths':paths,
                 'ending_after_all_postings':{'settled':ending_settled,'reserved':ending_reserved,**ending},
                 'cash_bounds':result['cash_bounds'][currency],'timing_basis':result['envelope_basis'],
                 'timing_limitations':result['missing_data']}
     definitions = [('confirmed_only',set()),('buy_fills',{'buy'}),('sale_fills',{'sale'}),('all_fills',{'buy','sale'})]
     optional_sides = {trades[e['id']][0] for e in events if e['id'] in trades and not e['confirmed']}
     scenarios = {name:scenario(sides) for name,sides in definitions if not sides or sides <= optional_sides}
+    comparisons = []
+    for before,after,changed_side in (('confirmed_only','buy_fills','buy'),('confirmed_only','sale_fills','sale'),
+                                     ('buy_fills','all_fills','sale'),('sale_fills','all_fills','buy')):
+        if before not in scenarios or after not in scenarios:
+            continue
+        low,high = scenarios[before],scenarios[after]
+        low_cash = low['ending_after_all_postings']['available_before_floor']
+        high_cash = high['ending_after_all_postings']['available_before_floor']
+        comparisons.append({'from_scenario':before,'to_scenario':after,'added_side':changed_side,
+                            'kept_fill_ids':low['included_fills'],
+                            'added_fill_ids':[i for i in high['included_fills'] if i not in low['included_fills']],
+                            'from_available_before_floor':low_cash,'to_available_before_floor':high_cash,
+                            'change_available_before_floor':high_cash-low_cash})
     return finish(dict(source,role=source.get('role','hypothetical_scenario')), 'trade-cash-plan',
                   opening={'settled':settled,'reserved':reserved,'advisory_floor':floor,**point(settled-reserved)},
-                  settlement_lag_business_days=lag, scenarios=scenarios,calendar_timezone=zone_name,calendar_timezone_basis=zone_basis,
+                  settlement_lag_business_days=lag, scenarios=scenarios, fill_comparisons=comparisons,
+                  calendar_timezone=zone_name,calendar_timezone_basis=zone_basis,
                   assumptions='Full fills at the stated cash effects only in the named scenarios. Existing opening reservations are separate from new trades. Sale credit on its calculated date is hypothetical; no intraday posting time is inferred.',
                   execution_authorized=False,spendable_cash=None)

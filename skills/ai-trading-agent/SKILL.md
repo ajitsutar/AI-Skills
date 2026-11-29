@@ -4,7 +4,7 @@ description: Investment recommendations, reproducible equity and multi-asset res
 ---
 
 # AI Trading Agent
-Package version: **5.14.24 - November 28, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
+Package version: **5.14.30 - November 28, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
 This skill researches investments, explains evidence and prepares host actions. Every execution task, including each scheduled task, has its own private persistent policy bound to its stable `task_id`; there is no global execution policy. New task policies default to `paper`. Read that task's policy and verify its identity
 against the current host task before actions; see [execution modes](references/execution-modes.md). Its `mode` is `paper`,
 `approval` or `autonomous`: respectively simulate only, require order approval,
@@ -335,8 +335,8 @@ For retained model-run reviews, follow [original-request fidelity](references/re
 compare every run with the authoritative requested input separately from its own
 internal consistency and numerical replay.
 
-For supported explicit quant requests, use [run and report](references/run-and-report.md)
-to compute and retain the same inputs, defaults, results and facts in one workflow.
+For facts and Markdown from an existing workbench bundle, run `scripts/stored_quant_report.py BUNDLE --private-dir OUTPUT`, then repeat with `--verify-existing` on the delivered files. Use the [supplied-bundle route](references/report-facts.md#report-on-a-supplied-workbench-bundle) for job-specific pointers and opening-to-mark equity drawdown. Keep a fresh run separate.
+For new quant computations, [run and report](references/run-and-report.md) retains the same inputs, defaults, results and facts in one workflow.
 It also covers separate analyst cohorts and advisory handoff-preservation receipts.
 Bind the intended source fields before running; hashes do not prove correct source
 selection. Keep unsupported custom algorithms distinct from supported helpers.
@@ -484,7 +484,7 @@ Follow [model-independent research](references/model-independent-research.md).
 
 - [Examples from beginner to quant](EXAMPLE-PROMPTS.md).
 - [Personal setup](references/personal-setup.md), [broker handoff](references/broker-integration.md), [host integration](references/host-execution-integration.md).
-- [Small-account research](references/small-account-research.md), [fractional planning](references/fractional-shares.md), [cash and settlement analysis](references/settled-cash-planning.md). For a supplied trade schedule, pass the source to `planning.cash_plan` and report each fill, settlement date, availability and floor gap on its stated basis.
+- [Small-account research](references/small-account-research.md), [fractional planning](references/fractional-shares.md), [cash and settlement analysis](references/settled-cash-planning.md). For a supplied trade schedule, pass the source to `planning.cash_plan` and report each fill, settlement date, availability and floor gap on its stated basis. If a proposed purchase can be deferred, inspect the sale-only cash path before judging whether the sale can cover an obligation. For a supplied portfolio context, run `scripts/portfolio_manager.py ACCOUNT.json --account-review --role supplied_observation` with the actual input role. Carry its account basis through holdings, look-through exposure, target gaps and turnover. For labeled trade histories, run `scripts/trade_sample_claims.py HISTORY.json --role supplied_observation` for supplied observations (select the actual input role for scenarios). Report observed win frequency, total after-cost profit and evidence for scalability separately.
 - [Data and analytics](references/data-and-analytics.md), [shared strategy](references/shared-default-strategy.md), [validation methods](references/strategy-evaluation.md).
 - [Research memory](references/research-memory.md), [model-independent research](references/model-independent-research.md), [research provenance](references/research-run-methodology.md).
 - [Documentation maintenance](references/maintaining-the-skill.md): update the current README and review/regenerate the whole prompt catalog whenever the package changes.

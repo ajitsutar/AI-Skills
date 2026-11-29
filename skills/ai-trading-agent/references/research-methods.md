@@ -52,7 +52,7 @@ criteria. Keep the current rules fixed while evaluating a test interval.
 4. Robustness: compare nearby parameters, different regimes/universes, delayed fills,
    missed trades, worse spreads and at least doubled friction. Report sample counts,
    uncertainty and failure cases, not just Sharpe or win rate. An arbitrary sample
-   threshold is not proof of profitability.
+   threshold is not proof of profitability. For explicitly gross- or net-labeled trade histories, the trade_sample_claims.py helper counts profitable trades and totals P&L on each basis. Preserve both measured findings when evaluating a compound claim. A majority of winning trades can coexist with a net loss.
 5. Forward paper: use the actual data/decision path, track intended versus simulated
    orders/fills, and replay disconnects, duplicates, partial fills, rejection,
    cancellation races, manual trades and restart recovery. Offline OHLC replay is

@@ -67,6 +67,8 @@ Read `settled`, `reserved`, `available_before_floor`, `signed_floor_headroom` an
 
 ## Report and handoff
 
+When a proposed sale helps fund a proposed purchase, identify every fill kept in each quoted alternative. Use the paired rows in `fill_comparisons` to vary one side at a time, preserving confirmed fills and cash obligations. For example, removing the sale while retaining the purchase leads from `all_fills` to `buy_fills`. Removing both leads to `confirmed_only`. Name the relevant event IDs, currency, time and balance basis beside the amounts. When the recommendation includes deferring the buy, compare the sale-only result to the floor as well as the combined-order result. State whether the sale alone would cover the dated obligation if it filled and settled in time. Distinguish a conditional positive balance from permission to sell or certainty of settlement. Multiple optional fills on one side move together in these scenarios.
+
 Report liquidity shortfalls and alternatives as advice. The skill neither pauses
 submission nor demands reapproval because of its own cash calculation. Follow
 [execution-handoff.md](execution-handoff.md) for the user's requested order; actual

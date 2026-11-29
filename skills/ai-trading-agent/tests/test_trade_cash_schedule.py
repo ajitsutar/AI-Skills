@@ -17,6 +17,23 @@ def schedule():
 
 
 class TradeCashScheduleTests(unittest.TestCase):
+    def test_removing_one_side_preserves_the_other_cash_commitments(self):
+        source = schedule()
+        result = cash_plan(source)
+        rows = result['fill_comparisons']
+        by_transition = {(r['from_scenario'],r['to_scenario']):r for r in rows}
+        self.assertEqual(len(by_transition),4)
+        scenarios = result['scenarios']
+        for (before,after),row in by_transition.items():
+            self.assertEqual(row['kept_fill_ids'],scenarios[before]['included_fills'])
+            added = set(scenarios[after]['included_fills']) - set(row['kept_fill_ids'])
+            self.assertEqual(added,set(row['added_fill_ids']))
+            self.assertTrue(added)
+            self.assertLessEqual(added,set(scenarios[before]['omitted_optional_fills']))
+        row = by_transition['buy_fills','all_fills']
+        self.assertNotEqual(row['from_available_before_floor'],
+                            scenarios['confirmed_only']['ending_after_all_postings']['available_before_floor'])
+
     def test_buy_settlement_releases_only_that_trades_commitment(self):
         doc=schedule();original=copy.deepcopy(doc);result=cash_plan(doc);self.assertEqual(doc,original)
         s=result['scenarios']['buy_fills'];first,second=s['postings_by_source_event'][:2]

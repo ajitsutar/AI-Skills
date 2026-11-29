@@ -2,6 +2,8 @@
 
 No input-supplied imports, expressions, executable code, URLs or order actions.
 Cross-model agreement means identical inputs/contracts plus verified calculations.
+Use report BUNDLE --private-output-dir DIRECTORY --expected-sha256 RECEIPT_HASH
+to render source-bound job pointers and modeled-equity facts from retained bytes.
 """
 from __future__ import annotations
 
@@ -12,6 +14,7 @@ import inspect
 import json
 import math
 import platform
+import sys
 from pathlib import Path
 from numpy.linalg import LinAlgError
 
@@ -519,11 +522,25 @@ def compare(left, right):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['operations', 'prepare', 'run', 'verify', 'compare'])
+    parser.add_argument('command', choices=['operations', 'prepare', 'run', 'verify', 'compare', 'report'])
     parser.add_argument('input', nargs='?', type=Path)
     parser.add_argument('other', nargs='?', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--private-output-dir', type=Path, help='Existing private destination for stored report artifacts')
+    parser.add_argument('--expected-sha256', help='Original source receipt digest for report')
+    parser.add_argument('--verify-existing', action='store_true', help='Compare existing report artifacts to the supplied source')
     args = parser.parse_args()
+    if args.command == 'report':
+        if args.input is None or args.private_output_dir is None or args.other or args.output:
+            parser.error('Use report BUNDLE --private-output-dir EXISTING_PRIVATE_DIR [--expected-sha256 ORIGINAL_HASH] [--verify-existing]')
+        from stored_quant_report import publish
+        result = publish(args.input, args.private_output_dir, expected_sha256=args.expected_sha256, verify_existing=args.verify_existing)
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return
+    if args.expected_sha256 is not None or args.verify_existing:
+        parser.error('--expected-sha256 and --verify-existing apply only to report')
+    if args.private_output_dir is not None:
+        parser.error('--private-output-dir applies only to report')
     if args.command != 'operations':
         require(args.input is not None, 'INPUT_REQUIRED')
         document = json.loads(args.input.read_text(encoding='utf-8-sig'))
@@ -534,7 +551,15 @@ def main():
     elif args.command == 'run':
         result = freeze(document)
     elif args.command == 'verify':
-        result = verify(document)
+        stored_report_command = ('To report from the original stored bytes, use quant_workbench.py report "' +
+                                 str(args.input) + '" --private-output-dir EXISTING_PRIVATE_DIR --expected-sha256 ORIGINAL_RECEIPT_HASH')
+        try:
+            result = verify(document)
+        except ValueError as error:
+            if str(error) == 'IMPLEMENTATION_MISMATCH':
+                print(stored_report_command, file=sys.stderr)
+            raise
+        print(stored_report_command, file=sys.stderr)
     else:
         require(args.other is not None, 'SECOND_BUNDLE_REQUIRED')
         result = compare(document, json.loads(args.other.read_text(encoding='utf-8-sig')))
