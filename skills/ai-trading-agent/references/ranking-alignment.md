@@ -94,6 +94,11 @@ Each side can retain multiple sources. Bindings are explicit RFC6901 JSON pointe
 never expressions or natural-language field guesses. Optional dimensions are
 `horizon`, `preferences`, and `review_decisions`; bind them only to the relevant
 retained records. A strict ranking can bind `candidates` to `/discovery_order`.
+Bind the horizon to an explicit holding interval, intended exit, comparison date
+or investment-mandate horizon. A research cutoff or retrieval time establishes
+when information was known. If it is the only temporal evidence, leave the
+forward horizon unbound. A recognized observation-clock binding is retained in
+provenance with `UNSUPPORTED_TIME_ROLE`; its horizon comparison stays unknown.
 Candidate lists may contain identity strings or records containing the selected
 identity field. Array order defines candidate positions. Scores are records with
 that identity field and a numeric or null `score`. Duplicate identities are rejected.

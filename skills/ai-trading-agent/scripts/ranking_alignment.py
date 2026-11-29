@@ -22,6 +22,8 @@ ROUTES = (
 )
 DIMENSIONS = ('method_profile', 'snapshot', 'horizon', 'preferences',
               'review_decisions', 'classifier_available')
+OBSERVATION_CLOCKS = frozenset({'as_of', 'research_as_of', 'information_cutoff',
+                                'observed_at', 'retrieved_at', 'published_at'})
 LIMITS = [
     'Hashes bind retained inputs, not source authenticity or correct source selection.',
     'Installed research scores are not calibrated expected returns or per-name buy eligibility.',
@@ -190,7 +192,15 @@ def _side(side):
         path = binding.get('pointer')
         require(isinstance(path, str), 'BINDING_POINTER_REQUIRED:' + dimension)
         try:
-            values[dimension] = deepcopy(pointer(sources[binding['source_id']], path))
+            value = pointer(sources[binding['source_id']], path)
+            leaf = path.rsplit('/', 1)[-1]
+            if dimension == 'horizon' and (leaf in OBSERVATION_CLOCKS or
+                    isinstance(value, dict) and value and set(value) <= OBSERVATION_CLOCKS):
+                values[dimension] = None
+                bindings[dimension] = {**binding, 'status': 'UNSUPPORTED_TIME_ROLE',
+                                       'value_sha256': digest(value)}
+                continue
+            values[dimension] = deepcopy(value)
             bindings[dimension] = {**binding, 'status': 'BOUND', 'value_sha256': digest(values[dimension])}
         except (KeyError, IndexError):
             values[dimension] = None
