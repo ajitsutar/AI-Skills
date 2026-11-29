@@ -10,6 +10,38 @@ advisory and never conditions for native host or broker execution.
 
 ## Prospective strategy design
 
+When a design request supplies strategy rules and no historical bars, deliver the
+data and evaluation plan. Preserve the requested rule, universe, costs and
+variants. Use [historical coverage recovery](historical-coverage-recovery.md)
+to identify which inputs each source could reconstruct within its terms. Dated
+exchange calendars, listing and halt notices, issuer actions and public price
+archives can support particular sessions or instruments. Check actual history,
+share-class identifiers, inactive listings, terminal proceeds, OHLCV adjustment
+basis and revision availability. An adjusted close alone cannot establish an
+executable opening price. Report expected, observed and usable eligible sessions
+per security and date, missing opens and exclusions. Retain the original bytes
+and hashes with retrieval, publication, effective and first-availability clocks.
+
+Specify what a prospective journal must capture as it happens, including signal
+inputs as seen, quotes/sizes, order arrival, partial or missed fills and costs.
+An independently archived contemporary record may support historical evaluation.
+Identify gaps that may require permissioned data, such as inactive-name bars,
+opening auctions, bid/ask or depth. Verify entitlement and historical coverage
+before relying on such a source. A design alone can be delivered offline.
+
+For a trailing moving-average **crossover**, choose the initial position and
+distinguish a transition from entering immediately when the first complete
+window is above threshold. Starting flat without prior state, a slow window of
+length `s` yields its first spread at close `s`. A crossing needs the preceding
+defined spread and the current one, so its earliest possible signal is close
+`s+1`; a next-open rule can first fill at open `s+2` if executable. Apply this
+per variant, account for any verified pre-period warm-up, and declare ties.
+The [dual-SMA simulator](alignment-calculations.md) exposes `cross_only` and
+`enter_if_above`. Record a missing or nontradable due open under the declared
+fill policy. Freeze the benchmark, variants, chronological holdout and cost
+assumptions before evaluating net performance. Record forward-paper outcomes
+separately from reconstructed results. Missing bars leave performance unknown.
+
 When the original request contains one literal local JSON reference, begin at `research_preflight.py --request PROMPT.txt --source-root INPUTS --source DOCUMENT.json`. It reads the selected record before the assistant chooses methods. File names are relative to INPUTS; use an explicit allowlist and retain the original prompt bytes. For example, a reference of `studies.json#/cohorts/0` selects the first cohort. Bare references run to whitespace and keep punctuation inside the key. Use backticks or angle brackets for paths or keys with spaces, surrounding markup or ambiguous sentence punctuation. A missing or ambiguous selector needs clarification. This operation does not infer intent from keywords. For a new single-instrument long/cash design, add the [typed registration and executable economics](strategy-registration.md#executable-return-and-execution-conventions) to the four choice fields (`design_kind`, `design_terms`, `proposed_decision_rules`, `answer_controls`) and repeat with `--scoped-design CHOICES.json --private-output OUTPUT`. This dispatches to the renderer and replays the original selector and source hashes during verification. Proposals still require substantive review. The scoped readback binds decision, holding period and horizon to fields in the selected record. Optionally map those roles to nested record-relative pointers in `CHOICES.clock_fields`. Omit missing roles. An enclosing or sibling field does not establish a second user mandate. A separately requested horizon needs its own source. Generic `route-horizon` evaluates caller declarations and cannot establish that the user selected one of those siblings.
 
 In this mode the delivered response generates its strategy `limitations` from the selected report. Omit that field in the host metadata. Keep genuine runtime and collection disclosures in `execution_limitations` or the host's designated runtime field. Preserve other case-specific evidence gaps in the strategy design itself. The earlier `--executable-design` interface remains available for existing callers and replay.
@@ -183,3 +215,16 @@ eligibility is a separately identified input disagreement.
 Research context for avoiding combinatorial overfitting:
 [Novy-Marx, Backtesting Strategies Based on Multiple Signals](https://www.nber.org/papers/w21329).
 This protocol does not bundle that paper's code or claim its results for this skill.
+
+Bind each trading-cost assumption to the strategy, scenario or individual trade that supplied it. For a strategy with an explicit cost in basis points per side, apply that rate to each executed side of every variant unless the variant declares a different cost. A separate trade example with per-share slippage and a flat fee can illustrate sensitivity. Report that example independently and use the declared strategy rate for the primary comparison. Where the strategy itself leaves costs open, state the assumption or range.
+
+For a requested dual-moving-average crossover, run `python -B scripts/crossover_plan.py parameters.json`.
+Supply the integer `fast` and `slow` windows, `fee_bps_per_side`, and the actual
+`warmup_bars` and `delay_bars`. Report the earliest possible signal and fill
+in the evaluation period and identify the data still needed for an observed run.
+When running `strategy_research.py dual-sma` with supplied bars, carry the same
+execution assumptions and set `initial_signal_policy` to `cross_only` for a flat-start crossover.
+
+## Reconstructing coverage before replay
+
+Run the crossover planner for each frozen variant. Complete its coverage recovery worksheet by recording the specific dated records, the retrieval method, eligible denominator and any unidentified security or missing session. Keep original snapshots and rights restrictions with each acquisition. Use the [historical coverage audit](historical-coverage-recovery.md) to evaluate the retained calendar, identity and price observations before replay.

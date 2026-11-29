@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 CAPABILITY_FILES = {
+    'deployment_assessment': ['scripts/deployment_assessment.py', 'references/capabilities-and-limits.md'],
     'free_market_evidence': ['scripts/market_sources.py', 'references/market-source-catalog.json', 'references/market-sources.md'],
     'market_flow_and_positioning': ['scripts/market_flow.py', 'references/market-flow.md'],
     'institutional_event_pilot': ['scripts/institutional_research.py', 'references/institutional-research.md', 'profiles/event-research-pilot.json'],
@@ -155,6 +156,16 @@ def package_integrity(root=None):
         return {'status': 'INVALID', 'errors': ['PACKAGE_MANIFEST_UNAVAILABLE_OR_INVALID']}
 
 
+def deployment_inventory():
+    try:
+        from deployment_assessment import inventory
+    except ModuleNotFoundError as exc:
+        if exc.name != 'deployment_assessment':
+            raise
+        return {'status': 'MISSING_ASSESSMENT_MODULE', 'reason': str(exc)}
+    return inventory(ROOT)
+
+
 def check():
     dependencies = {}
     for name in ('exchange_calendars', 'numpy', 'pandas', 'tzdata', 'scipy', 'arch', 'yfinance', 'requests', 'lxml', 'statsmodels', 'QuantLib', 'vaderSentiment', 'pyarrow'):
@@ -169,6 +180,7 @@ def check():
     available = lambda names: all(dependencies[n]['status'] == 'IMPORTABLE' for n in names)
     integrity = package_integrity()
     return {'skill_version': (ROOT / 'VERSION').read_text(encoding='utf-8').strip(),
+            'deployment_assessment': deployment_inventory(),
             'free_market_evidence': 'AVAILABLE_PUBLIC_OR_SUPPLIED_INPUTS_ACCESS_NOT_CERTIFIED' if integrity['status'] == 'VERIFIED' and not missing_by_capability['free_market_evidence'] else 'UNAVAILABLE',
             'market_flow_and_positioning': 'AVAILABLE_SUPPLIED_DATED_INPUTS_NO_CAUSAL_SQUEEZE_CONFIRMATION' if integrity['status'] == 'VERIFIED' and not missing_by_capability['market_flow_and_positioning'] else 'UNAVAILABLE',
             'institutional_event_pilot': 'AVAILABLE_PAPER_SOFTWARE_REAL_ACCEPTANCE_NOT_ESTABLISHED' if integrity['status'] == 'VERIFIED' and not missing_by_capability['institutional_event_pilot'] and available(['numpy', 'scipy']) else 'UNAVAILABLE',
@@ -221,6 +233,16 @@ if __name__ == '__main__':
     if any(arg == '--request' or arg.startswith('--request=') for arg in sys.argv[1:]):
         from research_record import main
         main()
+    elif sys.argv[1:] == ['--assess-deployment']:
+        report = check()
+        if report['deployment_assessment'].get('status') == 'MISSING_ASSESSMENT_MODULE':
+            print(json.dumps(report, indent=2))
+            sys.exit(2)
+        from deployment_assessment import assess
+        result = assess(ROOT, report)
+        print(json.dumps(result, indent=2))
+        rows = result['deployment_assessment']['sampled_capabilities']
+        sys.exit(0 if all(r['execution']['status'] == 'PASSED_LOCAL_SAMPLE' for r in rows) else 2)
     elif len(sys.argv) == 1:
         print(json.dumps(check(), indent=2))
     else:

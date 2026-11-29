@@ -1,6 +1,7 @@
 """Source-bound news clocks, bounded range arithmetic and saved-output claim checks.
 
 These checks establish retained-byte/field relationships, not source authenticity.
+For an extraction evaluation, use annotation-plan SOURCE_JSON SOURCE_ROOT OUTPUT to prepare the two independent sheets, adjudication rules, metrics and subsequent event-study design.
 No acquisition, broker action, timestamp substitution or semantic inference occurs.
 """
 import argparse
@@ -567,13 +568,17 @@ def audit_claims(request, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('compare', 'guidance', 'audit'))
+    parser.add_argument('mode', choices=('compare', 'guidance', 'audit', 'annotation-plan'))
     parser.add_argument('input')
     parser.add_argument('source_root')
     parser.add_argument('output')
     args = parser.parse_args()
     request = decode(Path(args.input).read_bytes(), exact_numbers=True)
-    result = {'compare': compare, 'guidance': guidance, 'audit': audit_claims}[args.mode](request, args.source_root)
+    if args.mode == 'annotation-plan':
+        from annotation_kit import testing_plan
+        result = testing_plan(request)
+    else:
+        result = {'compare': compare, 'guidance': guidance, 'audit': audit_claims}[args.mode](request, args.source_root)
     with Path(args.output).open('x', encoding='utf-8') as stream:
         json.dump(result, stream, indent=2, allow_nan=False, default=str)
         stream.write('\n')

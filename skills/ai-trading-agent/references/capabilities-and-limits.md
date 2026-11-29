@@ -44,6 +44,12 @@ The package has no calibrated Strong Buy classifier or demonstrated universal al
 
 ## External scope
 
+### Evidence from the current deployment
+
+For a deployment assessment, cite the inventory entry and implementation file for each sampled capability. Inspect the corresponding shipped test to identify its actual runner and imports. Many modules use Python's standard-library `unittest`. From the skill root, a reproducible check of the cash-planning capability is `python -B -m unittest discover -s tests -p test_trade_cash_schedule.py -v`. Select a test that exercises the capability being assessed. Keep private test scratch outside the installed skill.
+
+Record the command, interpreter, module, number of tests run, failures, skips and exit code. A zero-test discovery leaves the capability unverified. Report a missing dependency only when the selected module actually requires it. If this host cannot execute commands, report which files were inspected and retain any independently supplied test receipt with its originating host and version. Limit a sampled success to the exercised path. Investment outcomes, deployment reliability and external provider rights each require their own observations.
+
 Public news polling is not an exchange-quality low-latency feed. Accessible headlines
 are not complete reports. Record missing sources and measured timing rather than
 claiming all-source access or guaranteed event-to-order latency.
@@ -71,3 +77,9 @@ and [flow diagnostics](market-flow.md) keep availability, coverage and positioni
 measures separate. The bundled end-to-end example is synthetic. HF01–HF10 real
 acceptance remains unestablished: elapsed prospective observations, actual data
 rights, another host and deployment evidence cannot be supplied by software tests.
+
+### Assess a deployment from local and external evidence
+
+Run `python -B scripts/research_preflight.py --assess-deployment` from the installed skill. The ordinary preflight inventories a research calculation, paper event replay and the native handoff formatter. The assessment command also exercises one named fictional test for each. Cite each capability's guide, implementation, test, observed count and result, including skips and failures. Identify which interpreter and dependencies were actually available. Explain the handoff result in terms of the payload preserved and the boundary where the host would take over. The paper replay uses supplied fills.
+
+For the actual deployment, report the source entitlement and permitted uses, universe and historical coverage, and the host/account assets, tools, order schema, permissions and observable outcomes. Identify who owns data operations, native integration, monitoring, reconciliation and incident recovery. Where a deployment-specific record or named owner is unavailable, identify the evidence that would resolve the gap. Treat suggested roles as unconfirmed. Evaluate investment effectiveness separately using independent dated or prospective after-cost outcomes and a benchmark.

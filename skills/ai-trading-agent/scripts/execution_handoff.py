@@ -30,18 +30,72 @@ def _field_name(key):
 _PRIVATE_FIELD_NAMES = frozenset(_field_name(key) for key in PRIVATE_FIELDS)
 
 
-def handoff(payload=None, *, source='execution_handoff'):
+def describe_submission(evidence=None):
+    """Describe separately evidenced capabilities; this observation never attempts or permits an order."""
+    evidence = {} if evidence is None else evidence
+    dimensions = ('host_order_operation', 'account_instrument_order_entitlement', 'task_order_authority')
+    if not isinstance(evidence, dict) or set(evidence) - set(dimensions):
+        raise ValueError('Supply observations for the documented submission dimensions')
+    observed = {}
+    for dimension in dimensions:
+        fact = evidence.get(dimension)
+        if fact is None:
+            observed[dimension] = {'status': 'UNKNOWN', 'basis': None}
+        else:
+            if (not isinstance(fact, dict) or fact.get('status') not in ('SUPPORTED', 'UNSUPPORTED', 'UNKNOWN')
+                    or not isinstance(fact.get('basis'), str) or not fact['basis'].strip()):
+                raise ValueError('An explicit status and evidence basis are required for '+dimension)
+            observed[dimension] = {'status': fact['status'], 'basis': fact['basis']}
+    return observed
+
+
+def order_denomination(payload, requested_basis):
+    """Describe the requested sizing basis without inventing account support."""
+    if requested_basis not in (None, 'native-dollar-market', 'share-quantity-market'):
+        raise ValueError('Unknown requested market-order basis')
+    args = payload.get('arguments', payload) if isinstance(payload, dict) else {}
+    if not isinstance(args, dict):
+        args = {}
+    if requested_basis is None and args.get('type', args.get('order_type')) == 'market':
+        dollars, shares = 'dollar_amount' in args, 'quantity' in args
+        if dollars != shares:
+            requested_basis = 'native-dollar-market' if dollars else 'share-quantity-market'
+    if requested_basis is None:
+        return None
+    dollars = requested_basis == 'native-dollar-market'
+    key = 'dollar_amount' if dollars else 'quantity'
+    other = 'quantity' if dollars else 'dollar_amount'
+    return {
+        'requested_basis': requested_basis,
+        'quantity_basis': 'native dollar amount' if dollars else 'share quantity',
+        'supplied_amount': deepcopy(args.get(key)),
+        'other_size_field_present': other in args,
+        'field_conflict': other in args or args.get('type', args.get('order_type')) not in (None, 'market'),
+        'formatting': ('Keep the requested amount dollar-denominated for a host that supports native dollar market orders. '
+                       'Any later conversion into shares belongs to the broker; a quote-derived share estimate is a different instruction.'
+                       if dollars else 'Preserve the requested number of shares, including a fractional quantity where supported.'),
+        'host_support': 'UNVERIFIED_BY_FORMATTING',
+    }
+
+
+def handoff(payload=None, *, source='execution_handoff', submission_evidence=None, requested_basis=None):
     """Return an informational handoff, never execution permission or a refusal.
 
     Any research state, order basis or missing optional fact is passed through.
     The native host chooses and validates its own available broker operation.
     Risk observations remain observations, not machine-interpreted order gates.
     """
-    return {'kind': 'NATIVE_HOST_BROKER_HANDOFF', 'source': source,
+    result = {'kind': 'NATIVE_HOST_BROKER_HANDOFF', 'source': source,
             'execution_owner': 'native_host_and_broker', 'skill_execution_gates': [],
             'local_runtime_required': False, 'skill_submitted_order': False,
             'external_permissions_changed': False, 'advisory_only': True,
             'payload': deepcopy({} if payload is None else payload)}
+    denomination = order_denomination(payload, requested_basis)
+    if denomination is not None:
+        result['order_denomination'] = denomination
+    if submission_evidence is not None:
+        result['submission_capabilities'] = describe_submission(submission_evidence)
+    return result
 
 
 def recurring_dollar_intent(recurring_request, *, currency=None, companion_context=None):
@@ -117,10 +171,15 @@ def cli(source='execution_handoff'):
     # Old callers can keep their operation/runtime arguments during migration.
     # They are descriptive only: no path is opened and no operation is executed.
     parser.add_argument('legacy_arguments', nargs='*')
+    parser.add_argument('--describe-submission', action='store_true',
+                        help='Read three evidence dimensions from standard input and report their observed statuses')
+    parser.add_argument('--order-basis', choices=('native-dollar-market', 'share-quantity-market'),
+                        help='Describe the requested denomination even when a conceptual workflow supplies no amount')
     args = parser.parse_args()
     raw = sys.stdin.read()
     payload = json.loads(raw) if raw.strip() else {}
-    result = handoff(payload, source=source)
+    result = (handoff(source=source, submission_evidence=payload, requested_basis=args.order_basis) if args.describe_submission
+              else handoff(payload, source=source, requested_basis=args.order_basis))
     if args.legacy_arguments:
         result['legacy_arguments_not_executed'] = args.legacy_arguments
     print(json.dumps(redact_private(result), indent=2, allow_nan=False))

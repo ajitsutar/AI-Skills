@@ -204,3 +204,19 @@ the offline paths. The optional adapter uses documented APIs:
 
 See [sentiment prompt examples](../examples/sentiment-prompts.md) for exact replay,
 new research and optional model requests.
+
+## Independently adjudicated extraction
+
+Freeze the article text, stable record IDs, published and first-observed timestamps, time zones, issuer aliases and cutoff. Group syndicated copies before assigning development and held-out records. Keep predictions and their versioned rule or model configuration in a separate file. An annotator reads the source without the predictions and records issuer identity, operative clause, negation target, material-event category and whether the record was usable by cutoff. A second annotator resolves disputed labels against the source, preserving both original labels and the reason for the decision. When independent labels are missing, deliver the rubric and unlabelled review sheet and record which performance measures await adjudication.
+
+Join sealed predictions to the adjudicated labels by stable record ID. Report eligible, excluded, unmatched and scored counts. For each field, record misses and false positives, ambiguous examples and disagreement rates. Use confusion counts and denominators appropriate to that field. Document how a near-cutoff timestamp or a negated material event affected both eligibility and classification.
+
+For a subsequent return study, freeze the extraction version and the signal rule before opening a later evaluation period. Timestamp each actionable prediction at its first availability, define an attainable entry, horizon, exit, benchmark and trading costs, and retain inactive or delisted instruments. Use chronological holdouts and uncertainty estimates that account for repeated issuers and overlapping event windows. Report gross and net benchmark-relative results for the prespecified rule and baseline. A causal interpretation additionally needs an identification argument addressing concurrent releases, price reactions already underway and selection into the event sample.
+
+### Delivering the extraction test plan
+
+Run `python -B scripts/annotation_kit.py SOURCE.json` on a document array or an object with a documents array. Its JSON output supplies a separate blank sheet for each reviewer, with one starting row per source record. Split rows into clauses when a record contains multiple claims. Give each reviewer the frozen source and only their own sheet. Keep predictions, subsequent prices and the other sheet hidden until both originals are retained. A third reader settles differences against exact quoted text and logs the decision and rationale before joining predictions. Worked examples illustrate the rubric and remain outside the independent performance denominator.
+
+Report eligible, excluded, unmatched and abstained counts for each field before calculating metrics. For each class record TP, FP and FN and precision (TP / (TP + FP)) and recall (TP / (TP + FN)); mark zero denominators unavailable. Use absolute time errors for comparable timestamps and separate premature-use or invalid-chronology flags. Preserve both reader labels to report field-level disagreement.
+
+For a later effect study, predefine the estimand and an eligible comparison group observed on the same clock. Record matching variables or an alternate identification strategy, concurrent announcements, overlapping windows and pre-event trends. Specify assumptions, uncertainty, realistic entry and costs. Lack of credible identification limits the result to association. Missing prices, independent labels and realized costs remain explicitly unmeasured.

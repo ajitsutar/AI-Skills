@@ -42,6 +42,30 @@ a broker permission. A failed volatility fit does not prevent the host handoff.
 
 ## Outcome reporting
 
+When explaining a handoff, identify what the request states, what the host
+would need to map a concrete order, and what actually ran. A request to explain
+a dollar-denominated market order establishes the sizing basis and order type.
+Record the side, instrument, amount, specific currency and broker payload only
+when supplied. Keep each unspecified term visible.
+Label any payload you construct to illustrate the explanation as an example.
+
+Describe monitoring and post-fill accounting as separate steps.
+
+- **Monitoring** follows order and fill updates. Report each observed status,
+  executed quantity and remaining open quantity with its evidence and time.
+  A partial fill can coexist with an outstanding order.
+- **Post-fill accounting** reconciles each confirmed execution once against
+  the position change and cash debit or credit, including the reported price,
+  quantity, fees, currency and settlement status. For example, a confirmed
+  partial purchase of two shares at USD 10 with a USD 0.20 fee adds two shares
+  and represents a USD 20.20 outlay under those assumed terms. The unfilled
+  remainder contributes no position. Keep the settlement date and settled
+  cash balance unknown until evidence supports them.
+
+For a conceptual request, label both steps as illustrative when no order or
+fill was observed. Preserve that attribution in the answer and any structured
+companion. This explanation requires no broker call or balance update.
+
 Report the actual host/broker outcome: proposed, submitted, acknowledged, partial,
 filled, rejected or unknown as supported by its evidence. A zero exit code, empty
 object or absence from one query does not establish whether an order exists.
@@ -70,3 +94,23 @@ may supply authority. Verify the current task identity against its file before
 actions. Only an explicit user request changes that task's mode. Initialization
 creates paper only when absent and preserves an existing valid matching policy;
 invalid or wrong-task files are errors. See [per-task policy](execution-modes.md).
+
+## Document native submission capabilities
+
+For a requested capability review, run `python -B scripts/execution_handoff.py --describe-submission` with a JSON object on standard input. An empty object reports missing evidence. Provide `host_order_operation`, `account_instrument_order_entitlement` and `task_order_authority` separately when evidenced. Each entry takes a status of `SUPPORTED`, `UNSUPPORTED` or `UNKNOWN` and a short nonsecret `basis`. Report all three observations in the handoff explanation. For the account observation, identify which instrument and order basis the actual account may submit. Authentication, cash, an accepted payload shape and a tool listing alone leave that account entitlement unknown. Use only observations already authorized for that task. The diagnostic does not execute an order.
+
+### Explain a dollar-denominated market handoff
+
+For a conceptual workflow that asks for a native dollar market handoff, run
+`python -B scripts/execution_handoff.py --describe-submission --order-basis native-dollar-market`
+with the available submission evidence on standard input. An empty JSON object leaves those
+observations unknown. Explain the requested denomination in the delivered answer even when
+the workflow supplies no symbol, amount or host schema. A host that supports the requested
+basis receives the native dollar amount. A future broker conversion into a number of shares
+depends on the actual execution and price. If the host supports only share quantities or the
+schema is unknown, report that limitation and preserve the original dollar intent.
+
+When formatting a supplied market payload, pass it through the ordinary formatter and retain
+the exact native amount value. The denomination summary identifies a contradictory sizing field
+when an explicit basis was requested. Keep the evidence and any conflict visible. The formatter
+performs no submission, conversion or entitlement check.
