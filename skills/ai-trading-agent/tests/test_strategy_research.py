@@ -42,6 +42,26 @@ def intraday():
 
 
 class StrategyResearchTests(unittest.TestCase):
+    def test_nasdaq_mixed_session_replays_the_same_regular_opening_range(self):
+        regular = intraday()
+        for bar in regular:
+            for field in ('timestamp', 'session_open', 'session_close'):
+                bar[field] = bar[field].replace('2025-01-01', '2026-12-07')
+        night = dict(regular[0], timestamp='2026-12-07T02:05:00Z',
+                     session_open='2026-12-07T02:00:00Z', session_close='2026-12-07T08:55:00Z',
+                     open=190, high=200, low=180, close=195, volume=500000)
+        cutoff = regular[-1]['timestamp']
+        expected = research.opening_range(regular, cutoff)
+        actual = research.opening_range([night, *regular], cutoff, session_profile='nasdaq_23_5')
+        self.assertEqual(actual['result'], expected['result'])
+        self.assertEqual(actual['source_bar_counts_by_session'], {'night': 1, 'regular': 7})
+        self.assertNotEqual(actual['bars_sha256'], expected['bars_sha256'])
+        with self.assertRaisesRegex(ValueError, 'NO_REGULAR_SESSION_BARS'):
+            research.opening_range([night], cutoff, session_profile='nasdaq_23_5')
+        overlap = dict(regular[0], timestamp='2026-12-07T14:32:00Z', session_open=night['session_open'])
+        with self.assertRaisesRegex(ValueError, 'STRADDLES_SESSION_BOUNDARY'):
+            research.opening_range([overlap], cutoff, session_profile='nasdaq_23_5')
+
     def test_decision_close_and_modeled_fill_are_separate_for_each_rule(self):
         rows = daily([10, 10, 10, 12, 10, 8, 8])
         dual = research.dual_sma(rows, AS_OF, fast=2, slow=3, delay_bars=1)

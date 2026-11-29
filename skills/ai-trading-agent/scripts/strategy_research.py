@@ -21,10 +21,10 @@ DUAL_ID = 'dual-sma-long-cash-1'
 OPENING_ID = 'strategy-lab-opening-range-breakout-1'
 
 
-def implementation_hash():
+def implementation_hash(extra_sources=()):
     return digest({name: (ROOT / 'scripts' / name).read_text(encoding='utf-8')
                    for name in ('strategy_research.py', 'strategy_lab.py', 'quant_common.py',
-                                'price_audit.py', 'risk_engine.py', 'report_facts.py')})
+                                'price_audit.py', 'risk_engine.py', 'report_facts.py', *extra_sources)})
 
 
 def csv_rows(raw):
@@ -226,11 +226,42 @@ def dual_sma_variants(bars, as_of, variants, initial_cash=1.0, terminal_policy='
             'selection': 'ALL_DECLARED_VARIANTS_RETAINED_NO_OPTIMIZATION', 'execution_authorized': False}
 
 
+def _nasdaq_regular_bars(parsed, step):
+    """Select complete regular-session intervals from validated end-labelled source bars."""
+    from nasdaq_sessions import classify
+
+    regular = []
+    counts = {}
+    for bar in parsed:
+        start = bar.end - step
+        # A bar ending exactly at the closing cross still belongs to regular hours.
+        session = classify(bar.end - timedelta(microseconds=1))
+        kind = session['session']
+        counts[kind] = counts.get(kind, 0) + 1
+        if kind == 'regular':
+            opening = timestamp(session['open']).astimezone(bar.session_open.tzinfo)
+            closing = timestamp(session['close']).astimezone(bar.session_close.tzinfo)
+            require(start >= opening and start >= bar.session_open, 'BAR_STRADDLES_SESSION_BOUNDARY')
+            regular.append(strategy_lab.Bar(bar.end, opening, closing, bar.open, bar.high,
+                                            bar.low, bar.close, bar.volume))
+        elif classify(start)['session'] == 'regular':
+            raise ValueError('BAR_STRADDLES_SESSION_BOUNDARY')
+    require(regular, 'NO_REGULAR_SESSION_BARS')
+    return regular, counts
+
+
 def opening_range(bars, as_of, initial_cash=100000, risk_fraction=.001, capital_fraction=.05,
                   slippage_bps=5, fee_per_share=.005, opening_bars=3, bar_minutes=5,
-                  trade_start=0, data_kind='supplied_unverified'):
+                  trade_start=0, data_kind='supplied_unverified', session_profile=None):
     parsed = checked_bars(bars, as_of)
     integer(opening_bars, 'opening_bars', 1); integer(bar_minutes, 'bar_minutes', 1)
+    step = timedelta(minutes=bar_minutes)
+    require(session_profile in (None, 'nasdaq_23_5'), 'UNKNOWN_SESSION_PROFILE')
+    selection = {}
+    if session_profile is not None:
+        parsed, counts = _nasdaq_regular_bars(parsed, step)
+        selection = {'session_profile': session_profile, 'source_bar_counts_by_session': counts,
+                     'strategy_session': 'regular', 'trade_start_basis': 'regular_bars'}
     integer(trade_start, 'trade_start', 0, len(parsed) - 1)
     scalar(initial_cash, 'initial_cash', 0); require(initial_cash > 0, 'POSITIVE_INITIAL_CASH_REQUIRED')
     for key, value in (('risk_fraction', risk_fraction), ('capital_fraction', capital_fraction)):
@@ -238,7 +269,6 @@ def opening_range(bars, as_of, initial_cash=100000, risk_fraction=.001, capital_
     scalar(slippage_bps, 'slippage_bps', 0, 9999)
     scalar(fee_per_share, 'fee_per_share', 0)
     require(isinstance(data_kind, str) and data_kind, 'DATA_KIND_REQUIRED')
-    step = timedelta(minutes=bar_minutes)
     for i, bar in enumerate(parsed):
         require(bar.end - step >= bar.session_open, 'BAR_INTERVAL_BEFORE_SESSION_OPEN')
         require(not i or bar.end - step >= parsed[i-1].end, 'OVERLAPPING_BAR_INTERVALS')
@@ -246,8 +276,9 @@ def opening_range(bars, as_of, initial_cash=100000, risk_fraction=.001, capital_
                       slippage_bps=slippage_bps, fee_per_share=fee_per_share,
                       opening_bars=opening_bars, bar_minutes=bar_minutes, trade_start=trade_start)
     result = strategy_lab.replay(parsed, 'opening_range_breakout', **parameters)
-    return {'status': 'SIMULATED', 'strategy_id': OPENING_ID, 'implementation_sha256': implementation_hash(),
-            'bars_sha256': digest(bars), 'input_sha256': digest({'bars': bars, 'as_of': as_of, **parameters, 'data_kind': data_kind}),
+    sources = ('nasdaq_sessions.py', 'trading_calendar.py') if session_profile else ()
+    return {'status': 'SIMULATED', 'strategy_id': OPENING_ID, 'implementation_sha256': implementation_hash(sources), **selection,
+            'bars_sha256': digest(bars), 'input_sha256': digest({'bars': bars, 'as_of': as_of, **parameters, **selection, 'data_kind': data_kind}),
             'as_of': as_of, 'data_kind': data_kind, 'parameters': parameters, 'result': result,
             'fixed_rules': {'opening_range': 'first opening_bars completed bars at bar_minutes cadence',
                             'entry': 'upward range crossover, 1.5x opening volume; next eligible bar open',

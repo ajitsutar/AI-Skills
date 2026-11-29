@@ -178,6 +178,26 @@ benchmark-relative return subtracts benchmark return, in percentage points.
 Different windows or price bases do not yield a relative return. This difference
 does not establish causality, risk adjustment or strategy alpha.
 
+### Nasdaq session comparisons
+
+Set `settings.session_profile` to `nasdaq_23_5` when examining XNAS overnight
+activity. Trade and cumulative-bar payloads require `venue: XNAS` and an
+identified `feed_id`. Results include the announced exchange session, its
+trade date and Eastern interval. For prints, compare the same phase and
+declared print cohort on that feed. A linked quote must identify its
+`quote_venue` and `quote_feed_id` and fall within the same session.
+
+For cumulative bars use the exchange trade date in `session_id`. Start at the
+scheduled phase open and stop at or before its close. Declare
+`volume_coverage: complete` only where the source covers the full interval.
+Overnight relative volume compares cumulative shares over equal elapsed time
+from prior overnight opens on the same venue and feed, with matching security,
+currency, unit, adjustment basis and cohort. A partial or missing observation
+and a zero denominator leave the ratio unknown. The first night may have no
+eligible history. A regular-session average cannot supply that denominator.
+For benchmark-relative returns, match the instrument's exact interval, feed,
+currency and price basis. Report regular close-to-close returns separately.
+
 ## Separate positions from daily short-sale flow
 
 `positioning` returns separate `short_interest`, `borrow`, `short_sale_volume`

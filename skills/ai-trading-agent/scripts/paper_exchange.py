@@ -81,7 +81,12 @@ def replay(document):
 
 def _replay(d):
     input_hash = digest(d)
-    shape(d, ('schema_version', 'environment', 'base_currency', 'initial_cash', 'instruments', 'events', 'as_of', 'max_quote_age_seconds', 'max_fx_age_seconds'))
+    shape(d, ('schema_version', 'environment', 'base_currency', 'initial_cash', 'instruments', 'events', 'as_of', 'max_quote_age_seconds', 'max_fx_age_seconds'), ('session_profile',))
+    night = 'session_profile' in d
+    if night:
+        require(d['session_profile'] == 'nasdaq_23_5', 'UNKNOWN_PAPER_SESSION_PROFILE')
+        from nasdaq_night_orders import assess, MAX_ORDER_PRICE
+        from nasdaq_sessions import classify
     require(type(d['schema_version']) is int and d['schema_version'] == 1, 'SCHEMA_VERSION_1_REQUIRED')
     require(d['environment'] == 'paper', 'PAPER_ONLY')
     require(isinstance(d['base_currency'], str) and d['base_currency'], 'BASE_CURRENCY_REQUIRED')
@@ -141,6 +146,24 @@ def _replay(d):
         require(Decimal(str((when-instant(q['at'])).total_seconds())) <= quote_age, 'STALE_QUOTE')
         return q
 
+    night_cutoff = None
+
+    def expire_night_orders(when):
+        nonlocal night_cutoff
+        if night_cutoff is not None and when >= night_cutoff:
+            for order in orders.values():
+                if order['state'] in {'OPEN', 'PARTIALLY_FILLED', 'CANCEL_PENDING'}:
+                    order['state'] = 'CANCELLED_AT_SESSION_END'
+                    order['cancelled_at'] = order['session_close']
+            night_cutoff = None
+
+    def check_night_order(terms, evidence, timestamp, key):
+        plan = assess(terms, evidence, at=timestamp, asset_class=assets[key]['kind'])
+        require(plan['status'] in ('HYPOTHETICAL_ONLY', 'SUPPORTED_BY_SUPPLIED_EVIDENCE'),
+                'XNAS_NIGHT_' + plan['status'] + ':' + ','.join(plan['unsupported'] + plan['unknown']))
+        require(terms['time_in_force'] == 'SDAY', 'PAPER_NIGHT_TIF_NOT_MODELLED')
+        return plan['schedule']
+
     require(isinstance(d['events'], list), 'EVENT_LIST_REQUIRED')
     previous = None
     for event in d['events']:
@@ -154,17 +177,28 @@ def _replay(d):
             continue
         require(when <= as_of and (previous is None or when >= previous), 'EVENT_TIME_ORDER_OR_CUTOFF')
         previous = when
+        if night:
+            expire_night_orders(when)
         common = ('id', 'type', 'at')
         if kind == 'quote':
-            shape(event, common+('instrument', 'bid', 'ask', 'bid_size', 'ask_size'))
+            shape(event, common+('instrument', 'bid', 'ask', 'bid_size', 'ask_size') + (('venue','feed_coverage') if night else ()))
             key = event['instrument']; check_open(key, when)
             a = assets[key]
             bid, ask = number(event['bid']), number(event['ask'])
             require(bid <= ask and (a['kind'] == 'future' or (bid >= 0 and ask > 0)), 'INVALID_QUOTE')
             require(bid % a['price_tick'] == 0 and ask % a['price_tick'] == 0, 'QUOTE_OFF_TICK')
             quotes[key] = {'at': event['at'], 'bid': bid, 'ask': ask, 'bid_size': number(event['bid_size'], 0), 'ask_size': number(event['ask_size'], 0)}
+            if night:
+                feed = event['feed_coverage']
+                shape(feed, ('kind', 'source'))
+                require(event['venue'] == 'XNAS' and feed['kind'] == 'night'
+                        and isinstance(feed['source'], str) and feed['source'].strip(), 'XNAS_NIGHT_QUOTE_COVERAGE_REQUIRED')
+                schedule = classify(when)
+                require(schedule['session'] == 'night', 'QUOTE_OUTSIDE_XNAS_NIGHT')
+                quotes[key]['trade_date'] = schedule['trade_date']
         elif kind == 'order':
-            shape(event, common+('order_id', 'instrument', 'side', 'quantity', 'order_type'), ('limit_price',))
+            shape(event, common+('order_id', 'instrument', 'side', 'quantity', 'order_type') +
+                  (('time_in_force','night_evidence') if night else ()), ('limit_price',))
             key = event['instrument']; check_open(key, when)
             oid = event['order_id']
             require(isinstance(oid, str) and oid and oid not in orders, 'UNIQUE_ORDER_ID_REQUIRED')
@@ -180,15 +214,30 @@ def _replay(d):
                 require('limit_price' not in event, 'LIMIT_ON_MARKET_ORDER')
                 limit = None
             orders[oid] = {'instrument':key, 'side':event['side'], 'quantity':quantity, 'filled':Decimal(0), 'state':'OPEN', 'at':event['at'], 'limit_price':limit}
+            if night:
+                terms = {name: event[name] for name in ('instrument','side','quantity','order_type','time_in_force')}
+                if 'limit_price' in event:
+                    terms['limit_price'] = event['limit_price']
+                schedule = check_night_order(terms, event['night_evidence'], when, key)
+                orders[oid].update(time_in_force=terms['time_in_force'], trade_date=schedule['trade_date'],
+                                   session_close=schedule['close'])
+                night_cutoff = instant(schedule['close'])
         elif kind == 'fill':
-            shape(event, common+('order_id','quantity','price','fee','settle_at'))
+            shape(event, common+('order_id','quantity','price','fee','settle_at') + (('night_evidence',) if night else ()))
             require(event['order_id'] in orders, 'UNKNOWN_ORDER')
             order = orders[event['order_id']]
             require(order['state'] in {'OPEN','PARTIALLY_FILLED','CANCEL_PENDING'}, 'ORDER_NOT_FILLABLE')
             require(when > instant(order['at']), 'FILL_MUST_FOLLOW_ORDER')
             key = order['instrument']; check_open(key, when)
             a, q = assets[key], check_quote(key, when)
+            if night:
+                terms = {name: order[name] for name in ('instrument','side','quantity','limit_price','time_in_force')}
+                terms['order_type'] = 'limit'
+                schedule = check_night_order(terms, event['night_evidence'], when, key)
+                require(q['trade_date'] == schedule['trade_date'] == order['trade_date'], 'XNAS_NIGHT_QUOTE_TRADE_DATE')
             qty, price, fee = number(event['quantity'], positive=True), number(event['price']), number(event['fee'], 0)
+            if night:
+                require(qty == qty.to_integral_value() and 0 < price <= MAX_ORDER_PRICE, 'XNAS_NIGHT_FILL_TERMS')
             require(qty % a['quantity_step'] == 0 and price % a['price_tick'] == 0, 'FILL_OFF_GRID')
             require(qty <= order['quantity']-order['filled'], 'OVERFILL')
             buy = order['side'] == 'buy'
@@ -317,6 +366,8 @@ def _replay(d):
         seen[eid]=fingerprint
         records.append({'id':eid,'type':kind,'at':event['at'],'cash':dict(cash),'positions':dict(positions),'pending_cash':deepcopy(pending)})
 
+    if night:
+        expire_night_orders(as_of)
     nav_by_currency = dict(cash)
     for order in orders.values():
         if order['state'] in {'OPEN','PARTIALLY_FILLED','CANCEL_PENDING'}:

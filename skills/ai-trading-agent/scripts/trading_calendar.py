@@ -161,6 +161,10 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     session = sub.add_parser("session")
     session.add_argument("--at")
+    session.add_argument("--profile", choices=("regular", "nasdaq_23_5"), default="regular",
+                         help="Choose the regular calendar or the announced XNAS equity schedule")
+    night = sub.add_parser("night-bars", help="Audit end-labelled bars on Nasdaq's announced night grid")
+    night.add_argument("input", type=Path, help="JSON with observed, start_date, end_date, interval_minutes and coverage conventions")
     events = sub.add_parser("events")
     events.add_argument("input", type=Path)
     events.add_argument("policy", type=Path)
@@ -168,7 +172,15 @@ def main():
     events.add_argument("--hold-until")
     args = parser.parse_args()
     if args.command == "session":
-        result = session_for(timestamp(args.at) if args.at else datetime.now(timezone.utc))
+        when = timestamp(args.at) if args.at else datetime.now(timezone.utc)
+        if args.profile == "nasdaq_23_5":
+            from nasdaq_sessions import classify
+            result = classify(when)
+        else:
+            result = session_for(when)
+    elif args.command == "night-bars":
+        from nasdaq_sessions import audit_night_bars
+        result = audit_night_bars(**json.loads(args.input.read_text(encoding="utf-8-sig")))
     else:
         document = json.loads(args.input.read_text(encoding="utf-8-sig"))
         result = event_gate(document, document["symbol"], json.loads(args.policy.read_text(encoding="utf-8-sig")),

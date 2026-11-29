@@ -35,7 +35,7 @@ blackout, fixed loss threshold or a universal spread cap.
 ## Delivering a snapshot-based intraday brief
 
 For a brief naming individual stocks, use the following native delivery path
-when the source set contains a self-contained regular session, one or more
+when the source set describes the regular session or the Nasdaq session selected below, one or more
 dated two-sided quotes, mixed published events, listed-security metadata and
 prior daily closes/volume. It produces the complete first response, including
 evidence limits, catalysts and earnings, quote age/spread, historical liquidity
@@ -82,6 +82,36 @@ The renderer retains source text, announced earnings and windows. For
 `exchange_halt`, it uses the [halt-observation fields](halt-review.md#halt-observations-in-an-intraday-brief).
 A separate `exchange_status` observation carries a source-reported `status` and
 `status_as_of`. Keep publication time distinct from the time of that status.
+
+### Nasdaq overnight research
+
+For an overnight brief, or a morning brief that should carry forward overnight
+news, set the session's `session_profile` to `nasdaq_23_5`, `venue` to `XNAS`
+and `timezone` to `America/New_York`. Set `session_date` to the exchange trade
+date associated with the cutoff. The report gives the Eastern session interval,
+trade date and exact cutoff. A publication at 21:15 ET on Sunday, December 6,
+2026 belongs to Monday's trade date. Include it once evidence shows when it
+became available. This attribution still applies to Monday's regular-session
+brief when using this profile. Supply `observed_at`, `first_seen_at`,
+`first_observed_at` or `available_at` on the individual quote and news records.
+
+Select a named `feed_id` in the quotes document. Each eligible quote must carry
+the same feed ID, `venue: XNAS`, and a quote time within the selected session.
+Exchange halt and status messages also need a venue. A thin two-sided quote
+describes that feed and timestamp. If the provider has no overnight coverage,
+report prices, depth and turnover as unavailable. Daily history provides
+context for liquidity. For an overnight return or relative-volume comparison,
+use the [session-aware flow workflow](market-flow.md#nasdaq-session-comparisons).
+The daily-history baseline uses prior XNAS regular sessions whose scheduled
+close has passed, including shortened sessions. The structured history records
+the date, reason and one-based CSV data-row number for each excluded observation.
+
+For news, analyst-upgrade or momentum picks, show the catalyst's publication
+and availability times, label the price move's session and feed, and disclose
+which names lack comparable quotes or bars. Use the official regular-session
+open at 09:30 ET for a U.S. regular opening-range breakout. Keep its historical
+close, opening price and volume baseline on the same regular-session convention.
+An overnight quote or a scheduled session by itself establishes no fill.
 
 Inspect the supplied files and request for additional material evidence, such
 as trade prints, bars, broker state, depth in other units, a specified strategy

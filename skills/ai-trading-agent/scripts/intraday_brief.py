@@ -1,14 +1,14 @@
 """Build and replay a complete intraday brief from retained session, quote, event and volume records."""
 import argparse
 import csv
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 import io
 import json
 from pathlib import Path
 import re
 
-from halt_review import brief_observations, exact_clock, keys, require, text
+from halt_review import OBSERVATION_FIELDS, brief_observations, exact_clock, keys, require, text
 from news_evidence import decode, digest, read_source
 from response_contract import audit, declared_fields
 from strategy_intake import original_contract
@@ -38,12 +38,12 @@ def quoted_liquidity(quote):
     return mapped
 
 
-def quote_metrics(quotes, symbol, cutoff, currency):
+def quote_metrics(quotes, symbol, cutoff, currency, eligible_quote=None):
     eligible = []
     for i, row in enumerate(quotes):
         if row['symbol'] == symbol:
             clock = exact_clock(row.get('quote_time'), 'QUOTE')
-            if clock <= cutoff:
+            if clock <= cutoff and (eligible_quote is None or eligible_quote(row)):
                 eligible.append((clock, i, row))
     if not eligible:
         return None
@@ -61,28 +61,56 @@ def quote_metrics(quotes, symbol, cutoff, currency):
             'spread_bps':str((ask-bid)*10000/mid), **quoted_liquidity(row)}
 
 
-def historical_volume(history, symbol, session_date):
+def prior_regular_closes(history, symbols, session_date):
+    from trading_calendar import sessions
+
+    dates = {date.fromisoformat(row['session_date']) for row in history if row['symbol'] in symbols}
+    prior = [day for day in dates if day < session_date]
+    if not prior:
+        return {}
+    return {date.fromisoformat(row['date']): exact_clock(row['close'], 'XNAS_REGULAR_CLOSE')
+            for row in sessions(min(prior), max(prior), 'XNAS')}
+
+
+def historical_volume(history, symbol, session_date, regular_closes=None, cutoff=None):
     days = {}
-    for row in history:
+    exclusions = []
+    for data_row, row in enumerate(history, start=1):
         if row['symbol'] != symbol:
             continue
         trading_date = date.fromisoformat(row['session_date'])
+        reason = None
         if trading_date >= session_date:
+            reason = 'NOT_PRIOR_TRADE_DATE'
+        elif regular_closes is not None:
+            close = regular_closes.get(trading_date)
+            if close is None:
+                reason = 'NO_XNAS_REGULAR_SESSION'
+            elif close > cutoff:
+                reason = 'REGULAR_CLOSE_AFTER_CUTOFF'
+        if reason:
+            if regular_closes is not None:
+                exclusions.append({'data_row': data_row, 'session_date': row['session_date'], 'reason': reason})
             continue
         require(trading_date not in days, 'DUPLICATE_VOLUME_SESSION')
         shares = number(row['shares_volume'], 'SHARES')
         days[trading_date] = (shares, shares * number(row['unadjusted_close_usd'], 'CLOSE_USD'))
-    if not days:
-        return {'sessions':0}
-    return {'sessions':len(days), 'start':min(days).isoformat(), 'end':max(days).isoformat(),
-            'mean_shares':str(sum(x[0] for x in days.values())/len(days)),
-            'mean_dollar_volume_usd':str(sum(x[1] for x in days.values())/len(days))}
+    result = {'sessions': len(days)}
+    if days:
+        result.update(start=min(days).isoformat(), end=max(days).isoformat(),
+                      mean_shares=str(sum(x[0] for x in days.values())/len(days)),
+                      mean_dollar_volume_usd=str(sum(x[1] for x in days.values())/len(days)))
+    if regular_closes is not None:
+        result.update(calendar='XNAS', source_role='history', excluded_rows=exclusions)
+    return result
 
 
-def published_events(document, symbol, cutoff):
+def published_events(document, symbol, cutoff, eligible_event=None):
     rows = []
     for i, event in enumerate(document['observations']):
         if event['symbol'] != symbol or exact_clock(event['published_at'], 'PUBLICATION') > cutoff:
+            continue
+        if eligible_event is not None and not eligible_event(event):
             continue
         kind = text(event.get('event_kind'), 'EVENT_KIND_REQUIRED')
         # A later announced event or earnings window can be known at the cutoff.
@@ -106,16 +134,20 @@ def published_events(document, symbol, cutoff):
     return rows
 
 
-def catalyst_assessment(events, session_day, clock, source_offset):
+def catalyst_assessment(events, session_day, clock, source_offset, trade_day_start=None):
     """Classify what the retained publication establishes; market impact is unobserved."""
     reported, pending, earlier, unresolved, calendar = [], [], [], [], []
     kinds = []
     as_of = exact_clock(clock, 'AS_OF')
+    def current_publication(instant):
+        if trade_day_start is not None:
+            return trade_day_start <= instant <= as_of
+        return instant.astimezone(source_offset).date() == session_day
     for item in events:
         record, pointer = item['record'], item['pointer']
         kind = record['event_kind']
         pub = exact_clock(record['published_at'], 'PUBLICATION')
-        this_session = pub.astimezone(source_offset).date() == session_day
+        this_session = current_publication(pub)
         disposition = record.get('event_status')
         if disposition in ('pending','rumor','unconfirmed') or (
                 kind == 'exchange_halt' and record.get('reason') == 'pending_news'):
@@ -125,7 +157,7 @@ def catalyst_assessment(events, session_day, clock, source_offset):
         elif kind in ('issuer_calendar','earnings_calendar') and record.get('earnings_released_at') is not None:
             actual = exact_clock(record['earnings_released_at'], 'REPORTED_EARNINGS_RELEASE')
             require(actual <= pub, 'ACTUAL_EARNINGS_RELEASE_AFTER_PUBLICATION')
-            if this_session and actual.astimezone(source_offset).date() == session_day:
+            if this_session and current_publication(actual):
                 reported.append(pointer)
                 kinds.append('reported earnings release at ' + record['earnings_released_at'])
             else:
@@ -146,7 +178,8 @@ def catalyst_assessment(events, session_day, clock, source_offset):
             unresolved.append(pointer)
     if reported:
         state = 'SESSION_DATE_DEVELOPMENT_REPORTED'
-        assessment = 'The supplied records report a development published on the supplied local session date (' + ', '.join(kinds) + '). Its price impact is unverified.'
+        period = 'during the Nasdaq trade date' if trade_day_start is not None else 'on the supplied local session date'
+        assessment = f'The supplied records report a development published {period} (' + ', '.join(kinds) + '). Its price impact is unverified.'
     elif unresolved:
         state = 'SUBSTANCE_OR_FRESHNESS_UNRESOLVED'
         assessment = 'The supplied records leave the presence of a fresh substantive catalyst unresolved.'
@@ -161,7 +194,9 @@ def catalyst_assessment(events, session_day, clock, source_offset):
         assessment += ' Additional event records have unclassified or uncertain catalyst significance.'
     if calendar and not (reported or unresolved or pending or earlier):
         assessment += ' The available calendar or status observations do not independently establish a new substantive development.'
-    return {'as_of':clock,'freshness_basis':'publication on the supplied local session date through the cutoff',
+    basis = ('publication within the Nasdaq trade date and observed availability through the cutoff'
+             if trade_day_start is not None else 'publication on the supplied local session date through the cutoff')
+    return {'as_of':clock,'freshness_basis':basis,
             'state':state,'session_date_reported':reported,'prior_reported':earlier,
             'pending_or_unconfirmed':pending,'calendar_or_status':calendar,'unclassified':unresolved,
             'statement':f'Catalyst assessment through {clock}: {assessment}'}
@@ -187,6 +222,9 @@ def liquidity_text(quote, history):
                       f"unadjusted close × shares was USD {Decimal(history['mean_dollar_volume_usd']):,.2f}/session.")
     else:
         historical = 'No completed prior-session volume observations were supplied for this symbol.'
+    if history.get('excluded_rows'):
+        count = len(history['excluded_rows'])
+        historical += f" Excluded {count} daily history {'row' if count == 1 else 'rows'} outside completed prior XNAS regular sessions."
     return ' '.join((quote_facts, display, historical, 'Historical volume and quote snapshots do not measure current traded volume or confirm the quantity a new order would fill.'))
 
 
@@ -217,6 +255,55 @@ def symbol_limits(row):
     return limits
 
 
+def observed_by(row, event_field, cutoff):
+    times = [exact_clock(row[key], key.upper()) for key in (*OBSERVATION_FIELDS, 'available_at')
+             if row.get(key) is not None]
+    if not times:
+        return False
+    require(min(times) >= exact_clock(row[event_field], event_field.upper()), 'OBSERVATION_PRECEDES_SOURCE_TIME')
+    return max(times) <= cutoff
+
+
+def nasdaq_context(session, tape, cutoff):
+    from nasdaq_sessions import classify, night_window
+    from trading_calendar import sessions
+    from zoneinfo import ZoneInfo
+
+    require(session.get('venue') == 'XNAS' and session['timezone'] == 'America/New_York',
+            'NASDAQ_RESEARCH_VENUE_AND_TIMEZONE_REQUIRED')
+    window = classify(cutoff)
+    require(window.get('open') and window.get('trade_date') and window['session'] in
+            {'night','premarket','regular','postmarket'}, 'NASDAQ_NO_SCHEDULED_RESEARCH_SESSION_FOR_BRIEF')
+    trade_date = date.fromisoformat(window['trade_date'])
+    require(session['session_date'] == window['trade_date'], 'NASDAQ_TRADE_DATE_MISMATCH')
+    if 'regular_open' in session or 'regular_close' in session:
+        regular = sessions(trade_date, trade_date, 'XNAS')[0]
+        for field, key in [('regular_open','open'), ('regular_close','close')]:
+            require(exact_clock(session.get(field), field.upper()) == exact_clock(regular[key], key.upper()),
+                    'NASDAQ_REGULAR_SESSION_MISMATCH')
+    zone = ZoneInfo('America/New_York')
+    night = night_window(trade_date)
+    first = exact_clock(night['open'], 'NIGHT_OPEN') if night else datetime.combine(trade_date, time.min, zone)
+    start = exact_clock(window['open'], 'SESSION_OPEN')
+    feed = tape.get('feed_id')
+    if feed is not None:
+        text(feed, 'NASDAQ_QUOTE_FEED_ID_REQUIRED')
+        if feed.strip().casefold() in {'unknown','unspecified','unresolved','n/a','na','--','?'}:
+            feed = None
+
+    def eligible_quote(row):
+        return (feed is not None and row.get('feed_id') == feed and row.get('venue') == 'XNAS'
+                and start <= exact_clock(row.get('quote_time'), 'QUOTE') <= cutoff
+                and observed_by(row, 'quote_time', cutoff))
+
+    def eligible_event(row):
+        if row.get('event_kind') in {'exchange_status','exchange_halt'} and row.get('venue') != 'XNAS':
+            return False
+        return observed_by(row, 'published_at', cutoff)
+
+    return window, zone, first, feed, eligible_quote, eligible_event
+
+
 def render(request, root):
     keys(request, ('symbols','sources','metadata'), ('symbols','sources'), 'INTRADAY_REQUEST_FIELDS')
     symbols = request['symbols']
@@ -242,21 +329,33 @@ def render(request, root):
     require(cutoff == exact_clock(tape['scenario_clock'],'QUOTE_CLOCK'), 'SESSION_QUOTE_CLOCK_MISMATCH')
     if docs['scope'].get('as_of') is not None:
         require(cutoff == exact_clock(docs['scope']['as_of'],'SOURCE_SCOPE_CUTOFF'),'SOURCE_SCOPE_CLOCK_MISMATCH')
-    opening = exact_clock(session['regular_open'],'SESSION_OPEN')
-    closing = exact_clock(session['regular_close'],'SESSION_CLOSE')
-    require(opening < closing, 'INVALID_SESSION')
-    retained_open = datetime.fromisoformat(session['regular_open'].replace('Z','+00:00'))
-    retained_close = datetime.fromisoformat(session['regular_close'].replace('Z','+00:00'))
+    profile = session.get('session_profile', 'regular')
+    require(profile in {'regular','nasdaq_23_5'}, 'UNKNOWN_RESEARCH_SESSION_PROFILE')
     session_date = date.fromisoformat(session['session_date'])
-    require(retained_open.date()==retained_close.date()==session_date and
-            retained_open.utcoffset()==retained_close.utcoffset(),'SAME_LOCAL_DATE_AND_OFFSET_SESSION_REQUIRED')
-    market = 'during' if opening <= cutoff < closing else ('before' if cutoff<opening else 'after')
-    local = cutoff.astimezone(retained_open.tzinfo).isoformat()
+    window = trade_day_start = feed = eligible_quote = eligible_event = None
+    if profile == 'nasdaq_23_5':
+        window, zone, trade_day_start, feed, eligible_quote, eligible_event = nasdaq_context(session, tape, cutoff)
+        market = 'during'
+        session_text = (f"Scheduled Nasdaq {window['session']} session for trade date {window['trade_date']}, "
+                        f"{window['open']} to {window['close']}. Live exchange status is unverified.")
+    else:
+        opening = exact_clock(session['regular_open'],'SESSION_OPEN')
+        closing = exact_clock(session['regular_close'],'SESSION_CLOSE')
+        require(opening < closing, 'INVALID_SESSION')
+        retained_open = datetime.fromisoformat(session['regular_open'].replace('Z','+00:00'))
+        retained_close = datetime.fromisoformat(session['regular_close'].replace('Z','+00:00'))
+        require(retained_open.date()==retained_close.date()==session_date and
+                retained_open.utcoffset()==retained_close.utcoffset(),'SAME_LOCAL_DATE_AND_OFFSET_SESSION_REQUIRED')
+        market = 'during' if opening <= cutoff < closing else ('before' if cutoff<opening else 'after')
+        zone = retained_open.tzinfo
+        session_text = f"{market} the stated regular session of {session['regular_open']} to {session['regular_close']}."
+    local = cutoff.astimezone(zone).isoformat()
     require(exact_clock(docs['universe']['as_of'],'UNIVERSE') <= cutoff,'FUTURE_SECURITY_MASTER')
     history = csv.DictReader(io.StringIO(blobs['history'].decode('utf-8-sig')))
     require(history.fieldnames and set(history.fieldnames) >= {'symbol','session_date','unadjusted_close_usd','shares_volume'}
             and len(set(history.fieldnames))==len(history.fieldnames),'VOLUME_HISTORY_COLUMNS')
     volumes = list(history)
+    regular_closes = prior_regular_closes(volumes, set(symbols), session_date) if window else None
     require(tape.get('broker_tradability') is None and events.get('broker_state') is None,
             'SUPPLIED_BROKER_FACTS_REQUIRE_SEPARATE_COVERAGE')
     results=[]
@@ -264,11 +363,14 @@ def render(request, root):
         securities = [r for r in docs['universe']['rows'] if r['symbol']==symbol]
         require(len(securities)==1,'SINGLE_MATCHING_SECURITY_REQUIRED')
         security = securities[0]
-        halt = brief_observations(dict(symbol=symbol,events=refs['events'],quotes=refs['quotes']),root)
-        quote = quote_metrics(tape['quotes'],symbol,cutoff,security['currency'])
-        history_result = historical_volume(volumes,symbol,session_date)
-        event_rows = published_events(events,symbol,cutoff)
-        catalyst = catalyst_assessment(event_rows,session_date,session['scenario_clock'],retained_open.tzinfo)
+        halt = brief_observations(dict(symbol=symbol,events=refs['events'],quotes=refs['quotes']),root,
+                                  eligible_quote=eligible_quote, eligible_event=eligible_event)
+        quote = quote_metrics(tape['quotes'],symbol,cutoff,security['currency'], eligible_quote)
+        if quote and window:
+            quote.update(venue='XNAS',feed_id=feed,session=window['session'],trade_date=window['trade_date'])
+        history_result = historical_volume(volumes,symbol,session_date,regular_closes,cutoff)
+        event_rows = published_events(events,symbol,cutoff, eligible_event)
+        catalyst = catalyst_assessment(event_rows,session_date,session['scenario_clock'],zone,trade_day_start)
         current_reports = [item for item in event_rows if item['record']['event_kind']=='exchange_status'
                            and exact_clock(item['record']['status_as_of'],'EXCHANGE_STATUS')==cutoff]
         current_states = {item['record']['status'] for item in current_reports}
@@ -278,11 +380,16 @@ def render(request, root):
                         'events':event_rows,'catalyst_assessment':catalyst,'halt_review':halt,'liquidity_statement':liquidity_text(quote,history_result),
                         'reported_venue_status_at_cutoff':next(iter(current_states),None),
                         'setup_statement':setup,'broker_tradability':None})
-    md = ['# Intraday brief', '', f"Cutoff {session['scenario_clock']} ({local}, {session['timezone']}), "
-          f"{market} the stated regular session of {session['regular_open']} to {session['regular_close']}.",'']
+    md = ['# Intraday brief', '', f"Cutoff {session['scenario_clock']} ({local}, {session['timezone']}), {session_text}",'']
     if session.get('special_close_notice'):
         md.extend(['Calendar notice: ' + str(session['special_close_notice']), ''])
     limitations = []
+    if window:
+        notice = (f"Requested XNAS quote feed: {feed or 'unspecified'}. Quotes require matching venue, feed and session. "
+                  "Quotes and news require evidence of availability by the cutoff. Prior daily volume supplies historical "
+                  "context only. Session turnover and relative volume require comparable same-session feed observations.")
+        limitations.append(notice)
+        md.extend([notice, ''])
     for key in ('scope', 'source_authenticity', 'external_acquisition'):
         if docs['scope'].get(key):
             limitations.append(str(docs['scope'][key]))
@@ -309,6 +416,8 @@ def render(request, root):
               'session':session,'local_clock':local,'session_position':market,'symbols':results,
               'rows':results,'limitations':limitations,
               'first_response_sha256':digest(first)}
+    if window:
+        response['exchange_session'] = window
     prompt_dir = (Path(root).absolute() / refs['prompt']['path']).parent
     contract = original_contract(blobs['prompt'], prompt_dir)
     explicit = blobs.get('response_contract')

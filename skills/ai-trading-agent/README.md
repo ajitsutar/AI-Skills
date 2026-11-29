@@ -1,5 +1,7 @@
 # AI Trading Agent
 
+Use the [Nasdaq night-session workflow](references/nasdaq-night-session.md) to assign evening trades to the right trade date, audit overnight data, and check paper fills or broker handoff terms.
+
 [Update earlier research](references/research-refresh.md) on demand while preserving its original answer, source bytes and review. Recheck selected evidence, recompute affected results and explain changes, retractions and unchecked information. [Options activity](references/options-activity.md) adds contract-level chain/print diagnostics and dated float-share inputs for existing positioning calculations. [Workflow setup](references/workflow-setup.md) checks the selected task against observed host tools and dependencies, with supported recovery paths. These helpers run only when invoked; paid data remains optional.
 
 For ordinary earnings/guidance and event-driven stock questions, the [assistant-operated research workflow](references/ordinary-research-workflows.md) handles internal inputs, filing/exhibit reading, supported calculations and the complete answer. The [review and correction cycle](references/research-review-cycle.md) retains first drafts, records actual review and corrects identified material problems within a bounded run. The assistant 
@@ -51,7 +53,7 @@ Intraday briefs distinguish reported halts, scheduled resumptions, confirmed act
 
 The source-bound snapshot intraday brief produces and replays its complete readable and structured delivery, including setup, displayed liquidity and dated venue evidence.
 
-Version **5.14.32** includes [production research operations](references/research-operations.md)
+Version **5.15.0** includes [production research operations](references/research-operations.md)
 for configured supervised research: immutable workflow registration, bounded
 public-file collection, restart reconciliation, traceable event briefs, freshness
 reporting and retained-record verification. The operating commands use private

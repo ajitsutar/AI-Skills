@@ -65,6 +65,83 @@ def pressure_document():
     return result
 
 
+class NasdaqSessionFlowTests(unittest.TestCase):
+    cutoff = '2026-12-09T02:30:00Z'
+
+    def packet(self, rows):
+        for row in rows:
+            row['available_at'] = self.cutoff
+            row['source'].update(observed_at=self.cutoff, retrieved_at=self.cutoff)
+        return dict(document(rows), as_of=self.cutoff, settings={'session_profile':'nasdaq_23_5'})
+
+    def night_bar(self, rid, evening, trade_date, volume, role='baseline', **fields):
+        row = bar(rid, trade_date, volume, role)
+        row['payload'].update(start_at=evening + 'T21:00:00-05:00', end_at=evening + 'T21:30:00-05:00',
+                              venue='XNAS', volume_coverage='complete', comparison_group='same-eligible-shares')
+        row['payload'].update(fields)
+        return row
+
+    def test_night_turnover_and_returns_require_comparable_observations(self):
+        first = self.night_bar('mon','2026-12-06','2026-12-07',100)
+        second = self.night_bar('tue','2026-12-07','2026-12-08',200)
+        current = self.night_bar('wed','2026-12-08','2026-12-09',450,'current',
+                                 start_price=10, end_price=11, benchmark_record_id='index')
+        index = self.night_bar('index','2026-12-08','2026-12-09',None,'benchmark',
+                               start_price=100, end_price=102)
+        index['ticker'] = 'BENCH'
+        ignored = [self.night_bar('elsewhere','2026-12-06','2026-12-07',800,venue='OTHER'),
+                   self.night_bar('other-feed','2026-12-06','2026-12-07',800,feed_id='elsewhere'),
+                   self.night_bar('wrong-day','2026-12-07','2026-12-07',800),
+                   self.night_bar('partial','2026-12-07','2026-12-08',800,
+                                  start_at='2026-12-07T21:01:00-05:00'),
+                   self.night_bar('regular','2026-12-07','2026-12-07',800,
+                                  start_at='2026-12-07T09:30:00-05:00', end_at='2026-12-07T10:00:00-05:00')]
+        data = self.packet([first,second,current,index,*ignored])
+
+        def calculate():
+            result = market_flow.analyze(data)
+            return next(x for x in result['cumulative_bars'] if x['record_id'] == 'wed')
+
+        row = calculate()
+        self.assertEqual(row['baseline_record_ids'], ['mon','tue'])
+        self.assertEqual((row['relative_volume'],row['return_percent'],row['benchmark_relative_return_percent']), (3,10,8))
+        self.assertEqual((row['exchange_session']['session'],row['exchange_session']['trade_date']), ('night','2026-12-09'))
+        self.assertEqual(row['exchange_session']['live_status'], 'unverified')
+        index['payload']['feed_id'] = 'other'
+        first['payload']['volume_coverage'] = 'partial'
+        self.assertEqual(calculate()['baseline_record_ids'], ['tue'])
+        self.assertIsNone(calculate()['benchmark_relative_return_percent'])
+        second['payload']['volume'] = 0
+        self.assertEqual(calculate()['relative_volume_status'], 'ZERO_BASELINE_VOLUME')
+        self.assertIsNone(calculate()['relative_volume'])
+        current['payload']['volume'] = None
+        row = calculate()
+        self.assertEqual(row['relative_volume_status'], 'SESSION_VOLUME_COVERAGE_UNCONFIRMED')
+        self.assertIsNone(row['relative_volume'])
+        self.assertIsNone(row['volume'])
+        self.assertEqual(row['return_percent'],10)
+        current['payload'].update(volume=0, volume_coverage='unknown')
+        row = calculate()
+        self.assertIsNone(row['volume'])
+        self.assertEqual(row['unverified_interval_volume'],0)
+
+    def test_print_comparisons_exclude_regular_hours_and_foreign_venue(self):
+        rows = [trade('night',10), trade('day',100), trade('other',100), trade('now',20,'current')]
+        for row, stamp in zip(rows, ['2026-12-07T21:05:00-05:00','2026-12-08T09:35:00-05:00',
+                                     '2026-12-07T21:05:00-05:00','2026-12-08T21:05:00-05:00']):
+            row['payload'].update(event_at=stamp, venue='XNAS')
+        rows[2]['payload']['venue'] = 'XNYS'
+        current = rows[-1]['payload']
+        current.update(bid=9, ask=11, quote_at='2026-12-08T16:00:00-05:00',
+                       quote_venue='XNAS', quote_feed_id='feed-one')
+        doc = market_flow.analyze(self.packet(rows))
+        output = next(x for x in doc['prints'] if x['role'] == 'current')
+        self.assertEqual(output['baseline_record_ids'], ['night'])
+        self.assertEqual(output['quantity_percentile'],100)
+        self.assertIsNone(output['quote_context']['spread'])
+        self.assertEqual(output['exchange_session']['trade_date'],'2026-12-09')
+
+
 class PrintTests(unittest.TestCase):
     def test_empirical_rank_ties_and_actual_notional(self):
         d = document([trade('a', 100), trade('b', 200), trade('c', 200), trade('d', 400), trade('now', 200, 'current')])

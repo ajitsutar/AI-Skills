@@ -51,6 +51,83 @@ class IntradayBriefTests(unittest.TestCase):
         return subprocess.run([sys.executable,'-B',brief.__file__,phase,str(self.request_path),
                                str(self.root),str(self.root/'out')],capture_output=True,text=True,timeout=30)
 
+    def nasdaq_clocks(self, cutoff):
+        self.sources['session'] = dict(session_profile='nasdaq_23_5', venue='XNAS', timezone='America/New_York',
+                                       session_date='2026-12-07', scenario_clock=cutoff)
+        self.sources['scope']['as_of'] = cutoff
+        self.sources['quotes'].update(scenario_clock=cutoff, feed_id='fictional-venue-feed')
+        self.sources['universe']['as_of'] = '2026-12-04T16:43:00-05:00'
+
+    def test_sunday_news_belongs_to_monday_at_night_and_at_regular_open(self):
+        self.nasdaq_clocks('2026-12-06T21:47:00-05:00')
+        event = dict(symbol=self.symbol, event_kind='earnings_release', body='Quarterly results released.',
+                     published_at='2026-12-06T21:39:00-05:00', observed_at='2026-12-06T21:42:00-05:00')
+        self.sources['events']['observations'] = [
+            event, dict(event, published_at='2026-12-06T20:15:00-05:00'),
+            dict(event, body='Observed Tuesday.', observed_at='2026-12-08T12:00:00-05:00'),
+            dict(event, body='Capture unknown.', observed_at=None),
+            dict(event, published_at='2026-12-07T15:00:00-05:00', observed_at='2026-12-07T15:05:00-05:00'),
+        ]
+        self.quote.update(venue='XNAS', feed_id='fictional-venue-feed', quote_time='2026-12-06T21:46:00-05:00',
+                          observed_at='2026-12-06T21:46:01-05:00')
+        self.sources['quotes']['quotes'].extend([dict(self.quote, venue='XNYS'), dict(self.quote, feed_id='other'),
+                                                dict(self.quote, observed_at='2026-12-08T00:01:00-05:00')])
+        md, doc = self.render()
+        row = doc['symbols'][0]
+        self.assertEqual((row['quote']['session'], row['quote']['trade_date']), ('night','2026-12-07'))
+        self.assertEqual(row['quote']['pointer'], '/quotes/0')
+        self.assertEqual([x['pointer'] for x in row['events']], ['/observations/0','/observations/1'])
+        self.assertEqual(row['catalyst_assessment']['prior_reported'], ['/observations/1'])
+        self.assertEqual(row['catalyst_assessment']['session_date_reported'], ['/observations/0'])
+        self.assertIsNone(row['reported_venue_status_at_cutoff'])
+        self.assertIn('trade date 2026-12-07', md)
+        self.assertNotIn('Observed Tuesday.', md)
+        self.nasdaq_clocks('2026-12-07T09:30:00-05:00')
+        md, doc = self.render()
+        row = doc['symbols'][0]
+        self.assertEqual(doc['exchange_session']['session'], 'regular')
+        self.assertEqual(row['catalyst_assessment']['session_date_reported'], ['/observations/0'])
+        self.assertIsNone(row['quote'])
+        self.assertFalse(row['halt_review']['eligible_quote_times'])
+        self.assertIn('No eligible two-sided quote', md)
+
+    def test_nasdaq_snapshot_rejects_wrong_date_and_maintenance_break(self):
+        self.nasdaq_clocks('2026-12-06T21:47:00-05:00')
+        self.sources['session']['session_date'] = '2026-12-06'
+        with self.assertRaisesRegex(ValueError, 'TRADE_DATE_MISMATCH'):
+            self.render()
+        self.nasdaq_clocks('2026-12-07T03:55:00-05:00')
+        with self.assertRaisesRegex(ValueError, 'NO_SCHEDULED_RESEARCH_SESSION'):
+            self.render()
+
+    def test_nasdaq_daily_baseline_excludes_weekend_holiday_and_future(self):
+        self.nasdaq_clocks('2026-12-06T21:47:00-05:00')
+        self.sources['history'] = (
+            'symbol,session_date,unadjusted_close_usd,shares_volume\n'
+            'NORTH,2026-12-04,30,640\nNORTH,2026-11-27,30,320\n'
+            'NORTH,2026-12-06,30,72000\nNORTH,2026-11-26,30,83000\n'
+            'NORTH,2026-12-07,30,94000\nNORTH,2026-12-08,30,115000\n')
+        md, doc = self.render()
+        history = doc['symbols'][0]['history']
+        self.assertEqual((history['sessions'],history['mean_shares'],history['mean_dollar_volume_usd']),
+                         (2,'480','14400'))
+        self.assertEqual(history['source_role'],'history')
+        self.assertEqual([(x['data_row'],x['session_date'],x['reason']) for x in history['excluded_rows']], [
+            (3,'2026-12-06','NO_XNAS_REGULAR_SESSION'),(4,'2026-11-26','NO_XNAS_REGULAR_SESSION'),
+            (5,'2026-12-07','NOT_PRIOR_TRADE_DATE'),(6,'2026-12-08','NOT_PRIOR_TRADE_DATE')])
+        self.assertIn('Excluded 4 daily history rows',md)
+
+    def test_nasdaq_daily_history_uses_actual_early_close(self):
+        from datetime import date
+        history = [dict(symbol='NORTH',session_date='2026-11-27',unadjusted_close_usd='20',shares_volume='1400')]
+        trade_date = date(2026,11,30)
+        closes = brief.prior_regular_closes(history,{'NORTH'},trade_date)
+        for stamp, count in [('2026-11-27T12:59:59-05:00',0),('2026-11-27T13:00:00-05:00',1)]:
+            result = brief.historical_volume(history,'NORTH',trade_date,closes,brief.exact_clock(stamp,'CUTOFF'))
+            self.assertEqual(result['sessions'],count)
+            if count == 0:
+                self.assertEqual(result['excluded_rows'][0]['reason'],'REGULAR_CLOSE_AFTER_CUTOFF')
+
     def test_unknown_status_retained_across_both_outputs_with_partial_quote_liquidity(self):
         md, doc=self.render()
         row=doc['symbols'][0]

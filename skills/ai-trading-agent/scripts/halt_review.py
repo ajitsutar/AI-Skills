@@ -183,7 +183,7 @@ def review(request, root):
     return result
 
 
-def brief_observations(request, root):
+def brief_observations(request, root, *, eligible_quote=None, eligible_event=None):
     """Render source-attributed halt facts for an authored brief from mixed event and quote files."""
     keys(request, ('events', 'quotes', 'symbol'), ('events', 'quotes', 'symbol'), 'HALT_BRIEF_REQUEST_FIELDS')
     symbol = text(request['symbol'], 'SOURCE_SYMBOL_REQUIRED')
@@ -197,7 +197,8 @@ def brief_observations(request, root):
     quote_times = []
     for i, quote in enumerate(tape['quotes']):
         require(isinstance(quote, dict) and isinstance(quote.get('symbol'), str), 'QUOTE_IDENTITY_REQUIRED')
-        if quote['symbol'] == symbol and exact_clock(quote.get('quote_time'), 'QUOTE') <= cutoff:
+        if (quote['symbol'] == symbol and exact_clock(quote.get('quote_time'), 'QUOTE') <= cutoff
+                and (eligible_quote is None or eligible_quote(quote))):
             quote_times.append({'pointer': f'/quotes/{i}', 'quote_time': quote['quote_time']})
     halts, other_observations = [], []
     for i, event in enumerate(events['observations']):
@@ -205,7 +206,7 @@ def brief_observations(request, root):
         if event['symbol'] != symbol:
             continue
         published = exact_clock(event.get('published_at'), 'PUBLICATION')
-        if published > cutoff:
+        if published > cutoff or (eligible_event is not None and not eligible_event(event)):
             continue
         location = f'/observations/{i}'
         if event.get('event_kind') != 'exchange_halt':

@@ -170,7 +170,7 @@ def _deduplicate(records, kind, issues):
     return result
 
 
-def _quote(record, event, price, settings, issues):
+def _quote(record, event, price, settings, issues, session=None):
     p = record['payload']
     result = {'bid': None, 'ask': None, 'spread': None, 'spread_bps': None,
               'quote_age_seconds': None, 'execution_location': 'UNKNOWN',
@@ -179,6 +179,9 @@ def _quote(record, event, price, settings, issues):
         return result
     try:
         bid, ask, observed = _positive(p.get('bid')), _positive(p.get('ask')), _time(p.get('quote_at'))
+        if session and (p.get('quote_venue') != session['venue'] or p.get('quote_feed_id') != p['feed_id']
+                        or observed < _time(session['open'])):
+            raise ValueError('QUOTE_VENUE_FEED_OR_SESSION_UNCONFIRMED')
         if ask < bid:
             raise ValueError('CROSSED_QUOTE')
         if observed > event:
@@ -200,6 +203,33 @@ def _quote(record, event, price, settings, issues):
     return result
 
 
+def _nasdaq_records(records, issues):
+    from nasdaq_sessions import classify
+
+    accepted, windows = [], {}
+    for record in records:
+        if not record['eligible'] or record.get('kind') not in {'trade', 'bar'}:
+            continue
+        kind, p = record['kind'], record['payload']
+        if kind == 'bar' and p.get('bar_type') != 'cumulative':
+            continue
+        try:
+            if p.get('venue') != 'XNAS' or _resolved_basis(p.get('feed_id')) is None:
+                raise ValueError('XNAS_VENUE_AND_IDENTIFIED_FEED_REQUIRED')
+            stamp = _time(p.get('event_at') if kind == 'trade' else p.get('start_at'))
+            window = classify(stamp)
+            if window['open'] is None or p.get('session', window['session']) != window['session']:
+                raise ValueError('OUTSIDE_DECLARED_NASDAQ_SESSION')
+            if kind == 'bar' and (p.get('session_id') != window['trade_date']
+                    or stamp != _time(window['open']) or _time(p.get('end_at')) > _time(window['close'])):
+                raise ValueError('CUMULATIVE_BAR_TRADE_DATE_OR_WINDOW_MISMATCH')
+            accepted.append(record)
+            windows[record['id']] = window
+        except (ValueError, TypeError, OverflowError) as exc:
+            _issue(issues, record, 'UNUSABLE_SESSION_RECORD: ' + str(exc))
+    return accepted, windows
+
+
 def analyze(document):
     """Compare actual prints and supplied cumulative windows within each feed."""
     normalized, settings, cutoff, out = _base(document, 'MARKET_FLOW')
@@ -208,7 +238,13 @@ def analyze(document):
     if settings.get('max_quote_age_seconds') is not None:
         _number(settings['max_quote_age_seconds'], 0)
     trades, bars = [], []
-    for record in _deduplicate(normalized['records'], 'trade', out['issues']):
+    records, windows = normalized['records'], {}
+    profile = settings.get('session_profile')
+    if profile is not None:
+        if profile != 'nasdaq_23_5':
+            raise ValueError('UNSUPPORTED_MARKET_FLOW_SESSION_PROFILE')
+        records, windows = _nasdaq_records(records, out['issues'])
+    for record in _deduplicate(records, 'trade', out['issues']):
         p = record['payload']
         try:
             event = _time(p.get('event_at')); _observed(record, event, cutoff)
@@ -217,6 +253,8 @@ def analyze(document):
                 raise ValueError('TRADE_UNIT_OR_ROLE_UNSUPPORTED')
             key = (_identity(record), p['feed_id'], _text(p.get('currency')),
                    p['quantity_unit'], _text(p.get('comparison_group')))
+            if profile:
+                key += (windows[record['id']]['session'],)
             trades.append((record, key, event, quantity, price))
         except (ValueError, TypeError, OverflowError) as exc:
             _issue(out['issues'], record, 'UNUSABLE_TRADE: ' + str(exc))
@@ -238,9 +276,10 @@ def analyze(document):
             'percentile_convention': '100 * count(baseline <= current) / baseline_count',
             'declared_large_print_flag': percentile >= threshold if percentile is not None and threshold is not None else None,
             'aggressor_side': 'UNKNOWN', 'investor_identity': 'UNKNOWN', 'open_close_intent': 'UNKNOWN',
-            'quote_context': _quote(record, event, price, settings, out['issues']),
+            'quote_context': _quote(record, event, price, settings, out['issues'], windows.get(record['id'])),
+            **({'exchange_session': windows[record['id']]} if profile else {}),
         })
-    for record in _deduplicate(normalized['records'], 'bar', out['issues']):
+    for record in _deduplicate(records, 'bar', out['issues']):
         p = record['payload']
         try:
             start, end = _time(p.get('start_at')), _time(p.get('end_at'))
@@ -250,14 +289,20 @@ def analyze(document):
             currency, group = _text(p.get('currency')), _text(p.get('comparison_group'))
             _text(p.get('session_id'))
             volume = _number(p['volume'], 0) if p.get('volume') is not None else None
-            if p['role'] != 'benchmark' and (volume is None or p.get('volume_unit') != 'shares'):
+            requires_shares = volume is not None or not profile
+            if p['role'] != 'benchmark' and requires_shares and (volume is None or p.get('volume_unit') != 'shares'):
                 raise ValueError('SHARE_VOLUME_REQUIRED')
             basis = _resolved_basis(p.get('volume_basis'))
             if p['role'] != 'benchmark' and basis is None:
                 _issue(out['issues'], record, 'RELATIVE_VOLUME_BASIS_UNKNOWN_OR_UNRESOLVED')
             key = (_identity(record), p['feed_id'], currency, group, p.get('volume_unit'),
-                   basis, (end - start).total_seconds(),
-                   start.timetz().isoformat(), end.timetz().isoformat())
+                   basis, (end - start).total_seconds())
+            if profile:
+                key += (windows[record['id']]['session'],)
+                if p['role'] != 'benchmark' and (p.get('volume_coverage') != 'complete' or volume is None):
+                    _issue(out['issues'], record, 'SESSION_VOLUME_COVERAGE_UNCONFIRMED')
+            else:
+                key += (start.timetz().isoformat(), end.timetz().isoformat())
             bars.append((record, key, start, end, volume))
         except (ValueError, TypeError, OverflowError) as exc:
             _issue(out['issues'], record, 'UNUSABLE_BAR: ' + str(exc))
@@ -266,7 +311,9 @@ def analyze(document):
     for record, key, start, end, volume in bars:
         p = record['payload']
         basis = _resolved_basis(p.get('volume_basis'))
+        coverage_ok = not profile or (p.get('volume_coverage') == 'complete' and volume is not None)
         baseline = [x for x in bars if basis is not None and x[1] == key and x[0]['payload']['role'] == 'baseline'
+                    and coverage_ok and (not profile or (x[0]['payload'].get('volume_coverage') == 'complete' and x[4] is not None))
                     and x[3] < start and x[0]['payload']['session_id'] != p['session_id']]
         sessions = [x[0]['payload']['session_id'] for x in baseline]
         if len(set(sessions)) != len(sessions):
@@ -275,6 +322,7 @@ def analyze(document):
         mean = sum((x[4] for x in baseline), Decimal(0)) / len(baseline) if baseline else None
         rvol = volume / mean if p['role'] == 'current' and volume is not None and mean is not None and mean > 0 else None
         rvol_status = ('NOT_CURRENT' if p['role'] != 'current' else
+                       'SESSION_VOLUME_COVERAGE_UNCONFIRMED' if not coverage_ok else
                        'VOLUME_BASIS_UNKNOWN_OR_UNRESOLVED' if basis is None else
                        'NO_COMPARABLE_BASELINE' if mean is None else
                        'ZERO_BASELINE_VOLUME' if mean == 0 else
@@ -300,7 +348,7 @@ def analyze(document):
                     raise ValueError('BENCHMARK_UNAVAILABLE')
                 bp = other[0]['payload']
                 if (bp['role'] != 'benchmark' or (start, end) != (other[2], other[3]) or
-                        p['currency'] != bp['currency']):
+                        p['currency'] != bp['currency'] or (profile and bp['feed_id'] != p['feed_id'])):
                     raise ValueError('BENCHMARK_WINDOW_CURRENCY_OR_PRICE_BASIS_MISMATCH')
                 benchmark_arithmetic = (_positive(bp.get('end_price')) / _positive(bp.get('start_price')) - 1) * 100
                 benchmark_status = _basis_comparability([p.get('price_basis'), bp.get('price_basis')])
@@ -315,8 +363,11 @@ def analyze(document):
             'record_id': record['id'], 'ticker': record.get('ticker'), 'issuer_id': p.get('issuer_id'),
             'share_class': p.get('share_class'), 'feed_id': p['feed_id'], 'role': p['role'],
             'start_at': p['start_at'], 'end_at': p['end_at'], 'elapsed_seconds': (end - start).total_seconds(),
-            'volume': _value(volume), 'volume_unit': p.get('volume_unit'),
+            'volume': _value(volume) if coverage_ok else None, 'volume_unit': p.get('volume_unit'),
             'volume_basis': deepcopy(p.get('volume_basis')),
+            **({'exchange_session': windows[record['id']], 'volume_coverage': p.get('volume_coverage'),
+                'unverified_interval_volume': _value(volume) if not coverage_ok else None}
+               if profile else {}),
             'baseline_record_ids': [x[0]['id'] for x in baseline] if p['role'] == 'current' else [],
             'baseline_sessions': len(baseline) if p['role'] == 'current' else 0,
             'baseline_mean_volume': _value(mean) if p['role'] == 'current' else None,
@@ -558,7 +609,13 @@ def squeeze(document):
         for bar in flow['cumulative_bars']:
             if bar['role'] != 'current' or (bar['ticker'], bar['issuer_id'], bar['share_class']) != identity:
                 continue
-            if _day(si['measurement_date']) > _time(bar['end_at']).date():
+            window = bar.get('exchange_session')
+            flow_end = _time(bar['end_at'])
+            if window and _time(si['available_at']) > flow_end:
+                out['issues'].append({'record_id': bar['record_id'], 'code': 'SHORT_INTEREST_UNAVAILABLE_AT_FLOW_WINDOW'})
+                continue
+            flow_date = flow_end.astimezone(_time(window['open']).tzinfo).date() if window else flow_end.date()
+            if _day(si['measurement_date']) > flow_date:
                 out['issues'].append({'record_id': bar['record_id'],
                                       'code': 'SHORT_INTEREST_MEASUREMENT_AFTER_FLOW_WINDOW'})
                 continue
@@ -567,6 +624,7 @@ def squeeze(document):
             pressure = (candidate and v_rule is not None and r_rule is not None and volume is not None and relative is not None
                         and _number(volume) > 1 and _number(relative) > 0 and _number(volume) >= v_rule and _number(relative) >= r_rule)
             contexts.append({'record_id': bar['record_id'], 'feed_id': bar['feed_id'],
+                             **({'exchange_session': window} if window else {}),
                              'relative_volume': volume, 'benchmark_relative_return_percent': relative,
                              'declared_pressure_rules_met': bool(pressure)})
         state = ('DEVELOPING_PRESSURE_HEURISTIC' if any(x['declared_pressure_rules_met'] for x in contexts) else

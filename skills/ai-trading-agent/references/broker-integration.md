@@ -21,6 +21,61 @@ omits the order type; preserve an explicit limit. Discover actual support for
 fractional quantities, native dollar amounts, TIF and sessions. Do not silently
 replace an unsupported order with different economics.
 
+### Nasdaq overnight equity orders
+
+For an explicit Nasdaq Stock Market (XNAS) night request, check the session
+before applying the ordinary market-order preference. Nasdaq announced a
+December 6, 2026 start at 9 p.m. ET. The initial session ends at 3:55 a.m. ET.
+Outstanding quantities are cancelled then. A 4 a.m. premarket order requires
+a separate instruction and fresh broker evidence. Preserve an incompatible
+market, pegged or auction request and report the conflict. The Nasdaq listing
+symbol alone establishes neither a route nor overnight access. Check actual
+venue status, account entitlement, broker routing, instrument eligibility,
+halts and the exact order terms. [Nasdaq operational notice](https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72)
+and [member FAQ](https://www.nasdaq.com/docs/nasdaq-global-trading-hours-faqs).
+
+Run `python scripts/execution_handoff.py --xnas-night context.json` with the
+original order JSON on standard input. A plain limit plan uses `symbol`,
+`side`, `quantity`, `order_type`, `limit_price` and `time_in_force`. The
+assessment recognizes `SDAY` (System Hours Day designated for the night
+session) and `IOC` (immediate or cancel) when the broker confirms the terms.
+The ordinary direct exchange order takes 1 to 999,999 whole shares under
+Rule 4703(b). A retail fractional or dollar instruction needs a verified broker mapping.
+After Hours, On Open and On Close TIFs are unavailable. Other unmapped
+instructions need the exact native contract. Retail “day” and “GTC” labels
+do not establish a Nasdaq designation. [Nasdaq Equity 4, rule 4703](https://listingcenter.nasdaq.com/rulebook/nasdaq/rules/Nasdaq%20Equity%204).
+
+The context is a snapshot. Supply its offset timestamp in `at`, `venue` as
+`XNAS`, `instrument` matching the order, `asset_class` (`equity` or `etf`),
+`time_in_force` matching the requested terms, and `evidence_mode` (`observed`
+or `hypothetical`). In `checks`, give each of `venue_session_open`,
+`broker_route`, `account_access`, `instrument_eligible`, `trading_active` and
+`order_terms` a `status` of `SUPPORTED`, `UNSUPPORTED` or `UNKNOWN` and a
+short source reference in `basis`. Under `checks.order_terms.terms` transcribe
+the economics covered by that source. For example, an observation for a
+fictional twenty-share sale could carry
+`{"venue":"XNAS","asset_class":"equity","symbol":"DEMO","side":"sell","quantity":"20","order_type":"limit","limit_price":"64.25","time_in_force":"SDAY"}`.
+Use decimal strings or JSON integers for price and quantity. Missing terms or
+an unsupported qualifier leave the terms unverified. A different side, size,
+limit or other bound value is a conflict. Keep account-specific evidence private.
+An omitted check is unknown. The formatter reports status as of that snapshot
+and preserves the original order. A published timetable alone supplies none
+of these operational checks.
+
+For an offline night-only replay, set `session_profile` to `nasdaq_23_5` in
+the ordinary `paper_exchange.py` input. Each order must use a priced limit
+and explicit `time_in_force: "SDAY"`. Each order and supplied fill must carry
+its own `night_evidence` snapshot using the context above, timestamped at the
+event. A partial fill's snapshot attests to the original order quantity and
+limit. The fill event separately states the quantity and price of that fill.
+Quote events must identify `venue: "XNAS"` and `feed_coverage` with
+`kind: "night"` and a named `source`. Record simulated assumptions as
+hypothetical. A regular-session price, an unsourced feed or a touched limit
+cannot establish a fill. The replay models resting SDAY orders, cancels
+remaining quantities at the scheduled boundary, and reports actual quantities
+from the supplied hypothetical fills. IOC execution timing requires a
+different simulation.
+
 Native dollar input may be converted into shares using a recent trade price.
 The final market fill and fees can differ from the submitted dollar value. Report
 actual fills and costs; a local amount is not proof of a broker-enforced debit cap.

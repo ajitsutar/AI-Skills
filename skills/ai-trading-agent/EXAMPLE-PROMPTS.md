@@ -2,7 +2,7 @@
 
 <!-- Generated from references/example-prompts.json with scripts/release_docs.py. -->
 
-405 examples across 56 workflows, from first-time investing to quantitative research.
+409 examples across 56 workflows, from first-time investing to quantitative research.
 
 Start any prompt with **Use the ai-trading-agent skill.** Replace
 bracketed inputs with your own data. Choose a section below; you do not need to
@@ -37,13 +37,13 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 | [Fractional shares and recurring contributions](#fractional-shares-and-recurring-contributions) | Beginner to quant; execution depends on verified broker support | 6 |
 | [Quantitative portfolio construction](#quantitative-portfolio-construction) | Quant | 9 |
 | [Volatility forecasting and portfolio risk](#volatility-forecasting-and-portfolio-risk) | Advanced to quant | 8 |
-| [Market-data quality and financial normalization](#market-data-quality-and-financial-normalization) | Advanced to quant | 12 |
+| [Market-data quality and financial normalization](#market-data-quality-and-financial-normalization) | Advanced to quant | 13 |
 | [Statistical research and model validation](#statistical-research-and-model-validation) | Quant | 11 |
-| [Backtesting and paper-validation design](#backtesting-and-paper-validation-design) | Advanced to quant | 7 |
+| [Backtesting and paper-validation design](#backtesting-and-paper-validation-design) | Advanced to quant | 8 |
 | [Multi-asset research, pricing and hedging](#multi-asset-research-pricing-and-hedging) | Advanced to quant; research scope | 9 |
 | [Cash, settlement and funding](#cash-settlement-and-funding) | Intermediate to quant | 6 |
 | [Performance accounting, execution costs and attribution](#performance-accounting-execution-costs-and-attribution) | Intermediate to quant | 8 |
-| [Day trading and supervised paper sessions](#day-trading-and-supervised-paper-sessions) | Intermediate to expert | 7 |
+| [Day trading and supervised paper sessions](#day-trading-and-supervised-paper-sessions) | Intermediate to expert | 9 |
 | [Recommendations and requested market handoffs](#recommendations-and-requested-market-handoffs) | All levels; actual broker support and user authorization required | 9 |
 | [Host integration and observed outcomes](#host-integration-and-observed-outcomes) | Expert; broker and authorization dependent | 10 |
 | [Saved research and incremental refresh](#saved-research-and-incremental-refresh) | All levels | 9 |
@@ -800,7 +800,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 ## Market-data quality and financial normalization
 
-**Audience:** Advanced to quant. Guides: [data and analytics](references/data-and-analytics.md), [financial normalization](references/financial-normalization.md), [quant workbench](references/quant-workbench.md), [quant data contracts](references/quant-data-contracts.md), [source access](references/source-access.md).
+**Audience:** Advanced to quant. Guides: [data and analytics](references/data-and-analytics.md), [financial normalization](references/financial-normalization.md), [quant workbench](references/quant-workbench.md), [quant data contracts](references/quant-data-contracts.md), [source access](references/source-access.md), [nasdaq night session](references/nasdaq-night-session.md).
 
 ### 159. Audit prices before modeling
 
@@ -850,126 +850,134 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 > Research [REQUEST] using relevant accessible free sources by default across market data, fundamentals, news, analysts, options, macro, portfolio/risk and historical/backtest tools. I may provide existing paid access through the host. Use it only where it adds useful freshness, fields or coverage, preserving primary-source attribution and actual entitlement. If paid access is missing, expired or capped, continue supported free research and calculations and report the exact remaining gaps. Do not require a purchase, start a trial, infer a working API from a dashboard subscription or label delayed data live. Preserve any explicit offline or source-exclusive contract.
 
+### 171. Audit Nasdaq overnight bars
+
+> I have a regular-hours OHLCV export and a separate Nasdaq night feed. For the trade date December 7, 2026, audit their 15-minute coverage through 03:55 ET. Identify the expected closing stub, missing intervals, and what the regular-hours file can establish.
+
 
 ## Statistical research and model validation
 
 **Audience:** Quant. Guides: [quant research](references/quant-research.md), [quant workbench](references/quant-workbench.md), [research methods](references/research-methods.md), [experiment registry](references/experiment-registry.md).
 
-### 171. Create causal validation folds
+### 172. Create causal validation folds
 
 > Build purged expanding-window folds from [SAMPLES WITH FEATURE-AVAILABILITY AND LABEL-END TIMES]. Specify training size, test size and embargo; verify that overlapping outcomes and future features do not leak across splits.
 
-### 172. Measure uncertainty with serial dependence
+### 173. Measure uncertainty with serial dependence
 
 > Run HAC inference and a seeded block bootstrap on [ALIGNED NET-EXCESS RETURNS]. Declare lag and block choices before evaluating results, and compare uncertainty with a naive independent-observation assumption.
 
-### 173. Control multiple testing
+### 174. Control multiple testing
 
 > Use the full trial registry [REGISTRY] to apply the supported multiple-testing and qualified Sharpe diagnostics. Report all attempted variants, their dependence assumptions and anything that prevents a valid adjusted claim.
 
-### 174. Attribute returns to factors
+### 175. Attribute returns to factors
 
 > Regress [EXCESS RETURNS] on [ALIGNED FACTORS] using the supported factor/HAC workflow. Show exposure, residual performance and uncertainty without interpreting correlation as a causal edge.
 
-### 175. Preregister a strategy experiment
+### 176. Preregister a strategy experiment
 
 > Write a research contract for [STRATEGY]: universe, horizon, signal, costs, benchmark, variants, untouched evaluation window and acceptance criteria. Identify data and statistical-design gaps before running it.
 
-### 176. Review strategy evidence
+### 177. Review strategy evidence
 
 > Evaluate [STRATEGY VERSION] using retained development, validation, untouched-test and forward observations. Recompute the chosen quantitative criteria, inspect data/code hashes and all variants, and explain confidence and limitations without creating a live-promotion requirement.
 
-### 177. Test sensitivity without hindsight
+### 178. Test sensitivity without hindsight
 
 > Evaluate [FROZEN STRATEGY] against prespecified neighboring parameters, delayed fills, missed trades and worse costs. Keep all outcomes and distinguish robustness analysis from selecting a new winner on the test set.
 
-### 178. Evaluate a challenger model
+### 179. Evaluate a challenger model
 
 > Compare [CHAMPION] and [CHALLENGER] on the same frozen contract and genuinely new paper observations. Separate implementation agreement, forecast calibration, net performance and operational changes before recommending replacement.
 
-### 179. Retain failed and revised experiment attempts
+### 180. Retain failed and revised experiment attempts
 
 > Create [PRIVATE EXPERIMENT REGISTRY] for [RESEARCH CAMPAIGN] and register the frozen prompt, data vintages, runtime, selection rule and accounting conventions before execution. Retain successful, failed and abandoned outcomes with their actual evidence. Record changed assumptions as linked new attempts; audit missing or modified artifacts without overwriting losing runs or claiming the local journal proves a complete research history.
 
-### 180. Audit overlapping experiment windows
+### 181. Audit overlapping experiment windows
 
 > Review [REGISTERED ATTEMPTS], including failed trials, for overlap between screening, training, labels and evaluation periods. Show which comparisons reuse selection information and which data arrived after the declared cutoff. Keep late registrations visible and distinguish an overlap diagnostic from a multiple-testing correction or proof that a holdout was globally untouched.
 
-### 181. Capture a prospective paper prediction
+### 182. Capture a prospective paper prediction
 
 > For [PREVIOUSLY REGISTERED PAPER ATTEMPT], retain [ACTUAL PREDICTION OR TARGET WEIGHTS] after its decision time and before its target time, with source cutoff and execution assumptions. Later attach the actual outcome, accounting and benchmark evidence. Preserve missed or duplicate capture failures; do not backdate historical results, send orders or create a recurring schedule.
 
 
 ## Backtesting and paper-validation design
 
-**Audience:** Advanced to quant. Guides: [quant workbench](references/quant-workbench.md), [research methods](references/research-methods.md), [strategy playbook](references/strategy-playbook.md).
+**Audience:** Advanced to quant. Guides: [quant workbench](references/quant-workbench.md), [research methods](references/research-methods.md), [strategy playbook](references/strategy-playbook.md), [nasdaq night session](references/nasdaq-night-session.md).
 
-### 182. Replay a period portfolio
+### 183. Replay a period portfolio
 
 > Run the portfolio simulator on [CAUSAL DECISIONS AND TOTAL RETURNS], including cash, benchmark, tradability, costs, impact and trade-value capacity. Verify that decisions precede returns and explain simulator limitations.
 
-### 183. Backtest the intraday baseline
+### 184. Backtest the intraday baseline
 
 > Replay the supported opening-range-breakout setup on [INTRADAY DATA]. Use completed-bar decisions, costs and conservative fills; disclose stop/target ordering ambiguity and facts the bars cannot establish.
 
-### 184. Compare daily and intraday engines
+### 185. Compare daily and intraday engines
 
 > Choose the appropriate bundled simulator for [STRATEGY AND DATA]. Explain which settlement, fill, latency and portfolio behaviors it models and which require separate paper observations.
 
-### 185. Compare after-cost benchmarks
+### 186. Compare after-cost benchmarks
 
 > Compare [BACKTEST] with cash and suitable passive benchmarks at comparable exposure. Report net returns, drawdowns, turnover and cost stress rather than choosing a winner solely by gross return or Sharpe.
 
-### 186. Design a forward-paper study
+### 187. Design a forward-paper study
 
 > Create a forward-paper protocol for [FROZEN STRATEGY]. Specify decision/quote/fill observations, performance and operational criteria, and the independent evidence needed before considering live use.
 
-### 187. Audit an impressive backtest
+### 188. Audit an impressive backtest
 
 > Review [BACKTEST BUNDLE] for survivor bias, revised data, look-ahead, trial selection, unrealistic fills, omitted costs and overlapping labels. Identify what can be reproduced and what cannot support the performance claim.
 
-### 188. Run the daily trend baseline
+### 189. Run the daily trend baseline
 
 > Run the bundled daily SMA research baseline on [AUDITED DAILY DATA]. Use its actual chronological rules and costs, compare it with a passive baseline and explain why a successful replay does not establish a profitable strategy.
+
+### 190. Replay the night-to-morning transition
+
+> Replay a paper limit order near the end of the Nasdaq night session. Carry any unfilled quantity through the cutoff according to its actual terms. Evaluate Monday's 09:30 ET opening-range breakout separately and show which bars and costs support each result.
 
 
 ## Multi-asset research, pricing and hedging
 
 **Audience:** Advanced to quant; research scope. Guides: [multi asset playbook](references/multi-asset-playbook.md), [quant workbench](references/quant-workbench.md).
 
-### 189. Choose the supported instrument route
+### 191. Choose the supported instrument route
 
 > Review [INSTRUMENT LIST] and map each position to the skill's supported research, pricing and risk functions. Identify required data and unsupported live execution rather than representing derivatives as shares.
 
-### 190. Price a European option scenario
+### 192. Price a European option scenario
 
 > Use the supported European option model with [SPOT, STRIKE, MATURITY, VOLATILITY, RATE AND DIVIDEND ASSUMPTIONS]. Calculate price and sensitivities, check parity where applicable and disclose model limitations.
 
-### 191. Identify unsupported option assumptions
+### 193. Identify unsupported option assumptions
 
 > Assess [OPTION OR HEDGE] for exercise style, payoff, settlement and volatility assumptions. Distinguish the European-only model from bounded vanilla American CRR support, identify the explicit inputs missing for that route, and state the limits for exotic payoffs and discrete dividends.
 
-### 192. Analyze a fixed bond
+### 194. Analyze a fixed bond
 
 > Price [NONCALLABLE FIXED CASH FLOWS] using the supplied zero curve and spread. Evaluate rate/spread scenarios and explain why callable, prepayable or credit-default features need additional models.
 
-### 193. Stress futures exposure
+### 195. Stress futures exposure
 
 > Evaluate [FUTURES POSITIONS] with explicit contract multipliers, currencies and price shocks, including negative-price cases when relevant. Separate scenario P&L from actual margin and settlement requirements.
 
-### 194. Stress foreign-currency exposure
+### 196. Stress foreign-currency exposure
 
 > Evaluate [POSITIONS AND FX SHOCKS] in [BASE CURRENCY]. Reconcile currency conversion, contract units and collateral assumptions, and identify missing exposures.
 
-### 195. Compare hedge scenarios
+### 197. Compare hedge scenarios
 
 > Compare [HEDGE CANDIDATES] under common portfolio shocks and stated costs. Show basis risk, scenario protection, residual exposure and pricing or execution capabilities that remain unavailable.
 
-### 196. Build a multi-asset mandate
+### 198. Build a multi-asset mandate
 
 > Draft a mandate for [ASSETS AND OBJECTIVES] with explicit permitted instruments, leverage, liquidity, collateral, risk budgets and benchmarks. Keep research capabilities separate from verified broker execution support.
 
-### 197. Stress illiquid commitments
+### 199. Stress illiquid commitments
 
 > Stress [PRIVATE-ASSET COMMITMENTS AND DISTRIBUTION ASSUMPTIONS] through the cash-ladder and cash-flow tools. Evaluate funding gaps and XIRR sensitivity while distinguishing assumed cash flows from an independently valued private asset.
 
@@ -978,27 +986,27 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Intermediate to quant. Guides: [settled cash planning](references/settled-cash-planning.md), [quant workbench](references/quant-workbench.md), [planning input roles](references/planning-input-roles.md), [portfolio projection](references/portfolio-projection.md), [planning comparison](references/planning-comparison.md).
 
-### 198. Compare a cash buffer
+### 200. Compare a cash buffer
 
 > Model [DAY-TRADING PLAN] with an optional reserve of [DOLLARS OR PERCENT OF EQUITY]. Compare settlement paths and available cash under observed account conventions; present the buffer as advice, not a skill-imposed trade gate.
 
-### 199. Plan staggered cash usage
+### 201. Plan staggered cash usage
 
 > Given [POSITIONS, EXPECTED TRADES AND CASH], compare settlement-aware trading schedules. Use current broker availability and calendars rather than assuming alternating groups of stocks automatically avoid funding gaps.
 
-### 200. Build a currency cash ladder
+### 202. Build a currency cash ladder
 
 > Run the cash-ladder helper on [SETTLED BALANCES, RESERVATIONS AND CONFIRMED EVENTS]. Enforce currency-specific floors and identify when liabilities exceed available funds.
 
-### 201. Analyze reservations and debits
+### 203. Analyze reservations and debits
 
 > Analyze [ORDER RESERVATIONS AND DEBITS] for double counting and account cash-flow differences. Match confirmed events, retain source evidence and explain unknown outcomes. This is accounting analysis, not a local execution lock.
 
-### 202. Review a funding shortfall
+### 204. Review a funding shortfall
 
 > Review [CASH-LADDER RESULT] for a settlement or collateral shortfall. Distinguish confirmed credits from expected sales and propose feasible timing or size changes without assuming unavailable cash can be spent.
 
-### 203. Check a withdrawal against trading
+### 205. Check a withdrawal against trading
 
 > Combine [WITHDRAWAL PLAN] and [TRADING PLAN] to assess settled-cash availability, reserved amounts and liquidity floors through [DATE]. Show conflicts before any order or withdrawal proposal.
 
@@ -1007,109 +1015,117 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Intermediate to quant. Guides: [portfolio management](references/portfolio-management.md), [quant workbench](references/quant-workbench.md), [portfolio decision calculations](references/portfolio-decision-calculations.md).
 
-### 204. Measure investment performance
+### 206. Measure investment performance
 
 > Calculate time-weighted performance from [VALUATIONS AND EXTERNAL FLOWS]. Separate deposits and withdrawals from investment P&L and disclose missing valuations or timing ambiguity.
 
-### 205. Calculate my money-weighted return
+### 207. Calculate my money-weighted return
 
 > Compute XIRR from [DATED CONTRIBUTIONS, DISTRIBUTIONS AND TERMINAL VALUE]. Check signs and whether the cash-flow pattern supports the conventional calculation; compare it with time-weighted return.
 
-### 206. Explain active return
+### 208. Explain active return
 
 > Run the supported Brinson attribution using [BEGINNING PORTFOLIO/BENCHMARK GROUP WEIGHTS AND RETURNS]. Include cash and reconcile allocation, selection and interaction effects to the active result.
 
-### 207. Measure execution shortfall
+### 209. Measure execution shortfall
 
 > Decompose [ORDER AND FILL RECORDS] using decision, arrival and terminal prices. Include fees, partial fills and unfilled opportunity cost, and compare buys and sells with the correct signs.
 
-### 208. Review results by sleeve
+### 210. Review results by sleeve
 
 > Compare core, swing and intraday performance from [JOURNAL]. Use appropriate benchmarks, flow treatment and net costs, and distinguish investment effects from execution problems or policy deviations.
 
-### 209. Challenge a win-rate claim
+### 211. Challenge a win-rate claim
 
 > Review [TRADE HISTORY] using average win/loss, expectancy, drawdown, costs, exposure and uncertainty. Explain why win rate alone does not establish a profitable or scalable strategy.
 
-### 210. Reconcile the cash ledger
+### 212. Reconcile the cash ledger
 
 > Reconcile [OPENING CASH, TRADES, DIVIDENDS, FEES AND EXTERNAL FLOWS] with [BROKER CASH]. Identify discrepancies and unconfirmed events before calculating spendable cash or investment performance.
 
-### 211. Compare tax-lot proposals
+### 213. Compare tax-lot proposals
 
 > Compare the supported FIFO, HIFO and specific-lot proposals for [SALE AND COST-BASIS RECORDS]. Show gain/loss differences and potential wash-sale flags, with unresolved outside-account information retained.
 
 
 ## Day trading and supervised paper sessions
 
-**Audience:** Intermediate to expert. Guides: [short term trading](references/short-term-trading.md), [strategy playbook](references/strategy-playbook.md), [portfolio decision calculations](references/portfolio-decision-calculations.md), [planning input roles](references/planning-input-roles.md).
+**Audience:** Intermediate to expert. Guides: [short term trading](references/short-term-trading.md), [strategy playbook](references/strategy-playbook.md), [portfolio decision calculations](references/portfolio-decision-calculations.md), [planning input roles](references/planning-input-roles.md), [nasdaq night session](references/nasdaq-night-session.md).
 
-### 212. Prepare a session brief
+### 214. Prepare a session brief
 
 > Prepare an intraday brief for [WATCHLIST]. Verify session times, current catalysts, earnings, halts, liquidity, spreads and data freshness; disclose missing inputs before identifying setups.
 
-### 213. Build an intraday watchlist
+### 215. Build an intraday watchlist
 
 > Start from the configured stock universe and apply [PRICE, LIQUIDITY AND SPREAD FILTERS] to build a tactical watchlist. Separate membership, tradability and entry-signal qualification.
 
-### 214. Analyze an opening-range setup
+### 216. Analyze an opening-range setup
 
 > Evaluate the opening-range-breakout research example for [SYMBOL] using completed bars. Report range, trigger, invalidation, reference exits, costs and evidence limitations. The simulated rules are not execution conditions.
 
-### 215. Reject premature confirmation
+### 217. Reject premature confirmation
 
 > Review [CHART OR BAR DATA] for a possible breakout. Distinguish completed from unfinished candles, dated quotes and missing event evidence. Explain how these limitations affect the research conclusion without imposing an execution pause.
 
-### 216. Size a paper trade after costs
+### 218. Size a paper trade after costs
 
 > For [ENTRY, STOP, TARGET AND CAPITAL], calculate affordable whole-share size, planned loss and net reward/risk. Include pending exposure, spread/slippage assumptions and the possibility that valid size is zero.
 
-### 217. Run a supervised paper session
+### 219. Run a supervised paper session
 
 > Simulate a research session for [WATCHLIST] from available completed bars. Use declared setup rules, conservative fills and a journal. Report missing observations and the limits of the simulation without implying a background service or imposing execution conditions.
 
-### 218. Handle losses and closing risk
+### 220. Handle losses and closing risk
 
 > Review today's marked positions, trades and pending orders. Explain realized/unrealized losses, gap and closing risk, and possible responses as advice. Report the actual host/broker state without imposing a new-entry stop or requiring a monitoring lease.
+
+### 221. Research an overnight catalyst
+
+> It is 21:30 ET on Sunday, December 6, 2026. Build a paper watchlist from the supplied Nasdaq quotes, news and analyst changes available by that time. Show each observation's timestamp, session and trade date. Use comparable night-session volume and spreads, and tell me where the feed is missing.
+
+### 222. Check a Nasdaq night-session handoff
+
+> Review this proposed Nasdaq night limit order against the exact broker, account, instrument, halt status and time in force. Show the evidence and the session cutoff. If the host only advertises extended hours, explain what eligibility remains unknown. Prepare the handoff for review.
 
 
 ## Recommendations and requested market handoffs
 
 **Audience:** All levels; actual broker support and user authorization required. Guides: [execution handoff](references/execution-handoff.md), [fractional shares](references/fractional-shares.md), [allocation policy](references/allocation-policy.md), [portfolio decision calculations](references/portfolio-decision-calculations.md).
 
-### 219. Recommend and hand off one allocation
+### 223. Recommend and hand off one allocation
 
 > Research [UNIVERSE] for [HORIZON] and recommend how to invest the full [BUDGET]. I also instruct the connected host to place those purchases at market. Preserve that instruction without adding skill approvals, grants, tickets, volatility conditions or price-drift thresholds; state recommendation uncertainty honestly.
 
-### 220. Use my existing order instruction
+### 224. Use my existing order instruction
 
 > Prepare the host handoff for [EXISTING ORDER INSTRUCTION]. Preserve the requested amounts and order type without asking again because research prices or quote timestamps changed.
 
-### 221. Keep market-price uncertainty informational
+### 225. Keep market-price uncertainty informational
 
 > For [MARKET ORDER REQUEST], state the research as-of and explain possible market-price and fee differences. I accept that uncertainty; do not pause or request reapproval based on price movement, spreads or quote age.
 
-### 222. Preserve a native dollar amount
+### 226. Preserve a native dollar amount
 
 > Prepare [DOLLAR ALLOCATION] for a host that supports native dollar-market instructions. Preserve the amount and explain whether the broker estimates shares from a recent trade price, so final debit may differ. Do not silently round to whole shares.
 
-### 223. Preserve an explicit limit instruction
+### 227. Preserve an explicit limit instruction
 
 > Prepare a handoff for [SYMBOL, SIDE, QUANTITY AND USER-SPECIFIED LIMIT]. Preserve my supplied limit exactly; the skill should not replace it with a market order or invent a new price condition.
 
-### 224. Keep research findings advisory
+### 228. Keep research findings advisory
 
 > Explain the concentration, earnings, volatility, spread and liquidity risks of [ORDER REQUEST], then preserve my existing host instruction. Do not turn any research finding or sample allocation constraint into an execution veto.
 
-### 225. Compare stock choices for a small amount
+### 229. Compare stock choices for a small amount
 
 > Give me [NUMBER] alternative stocks, each suitable for investing the full [BUDGET] for [HORIZON]. Compare dated catalysts, valuation, evidence and downside. Treat them as alternatives rather than splitting the amount unless I ask.
 
-### 226. Handle a recurring request clearly
+### 230. Handle a recurring request clearly
 
 > Prepare the requested fractional contribution [AMOUNTS AND SECURITIES] and distinguish one occurrence from a broker-native recurring schedule. Preserve any scheduling instruction I actually gave; do not claim a local calculation installed a schedule.
 
-### 227. Explain a broker rejection
+### 231. Explain a broker rejection
 
 > Interpret [ACTUAL BROKER RESPONSE] and separate the broker or platform requirement from this skill. Report exactly what happened without inventing a local live policy or readiness checklist.
 
@@ -1118,43 +1134,43 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Expert; broker and authorization dependent. Guides: [execution handoff](references/execution-handoff.md), [host execution integration](references/host-execution-integration.md), [broker integration](references/broker-integration.md).
 
-### 228. Inspect actual connected tools
+### 232. Inspect actual connected tools
 
 > Inspect the available broker tool schemas for [REQUEST]. Explain supported market/share/dollar/limit inputs and actual broker requirements without creating a skill capability gate or inventing unavailable tools.
 
-### 229. Prepare a pure handoff
+### 233. Prepare a pure handoff
 
 > Pass [ORDER DETAILS] through execution_handoff.handoff or its CLI. Verify that it preserves the supplied order, needs no runtime policy, grants or evidence, and makes no broker network call.
 
-### 230. Compare exact payloads
+### 234. Compare exact payloads
 
 > Compare [REQUESTED ORDER PAYLOAD] with [HOST HANDOFF]. Identify changes to side, amount, quantity, type, account routing or time-in-force. Do not equate a correctly formatted payload with a submitted or filled order.
 
-### 231. Explain an empty connector response
+### 235. Explain an empty connector response
 
 > The connector returned an empty object for [ORDER]. Interpret available JSON-RPC errors, MCP isError, content and structured content without assuming acceptance or rejection. Keep credentials and private identifiers out of the report; actual broker reconciliation belongs to the host.
 
-### 232. Interpret known partial fills
+### 236. Interpret known partial fills
 
 > Explain [PARTIAL FILL RECORDS], including cumulative quantity, average price, actual fees, remaining quantity and total spent. Report unknowns without creating a local reservation gate or changing other requested orders.
 
-### 233. Review historical order evidence
+### 237. Review historical order evidence
 
 > Review [BROKER HISTORY EXPORT] for account/status/date scope, pagination and missing pages. Distinguish a lack of matching evidence from proof that no order exists. Make no broker writes for this review.
 
-### 234. Record observed outcomes privately
+### 238. Record observed outcomes privately
 
 > Create a private factual journal of [HOST/BROKER RESPONSES]. Distinguish requested, submitted, accepted, partially filled, filled and unknown outcomes; never fabricate broker status from a local identifier.
 
-### 235. Check handoff privacy
+### 239. Check handoff privacy
 
 > Test the handoff CLI using fictional account and authentication fields. Verify sensitive values are redacted in its display while the in-memory API preserves the host payload. Do not include actual credentials.
 
-### 236. Explain responsibilities
+### 240. Explain responsibilities
 
 > Explain which parts of [WORKFLOW] are research, optional payload formatting, host submission, broker acceptance, monitoring and accounting. Identify actual unsupported host features without describing them as skill policy restrictions.
 
-### 237. Audit legacy migration
+### 241. Audit legacy migration
 
 > Review [OLDER INSTALLATION] for conflicting execution instructions. Verify that current policy modes, selected-file loading and host guidance agree. Preserve private historical data, do not activate a sample policy, and do not change the user-selected mode without an explicit request.
 
@@ -1163,39 +1179,39 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** All levels. Guides: [research memory](references/research-memory.md), [research handoff](references/research-handoff.md).
 
-### 238. Save a reusable research campaign
+### 242. Save a reusable research campaign
 
 > Save [COMPLETED RESEARCH] in a local immutable library with source evidence, mandate, full-universe coverage, inputs, decisions and replay results. Keep private records outside the distributable skill.
 
-### 239. Refresh without repeating everything
+### 243. Refresh without repeating everything
 
 > Use optional partial fetch for [SUPPLIED PORTABLE CAMPAIGN BUNDLE] at [NEW CUTOFF]. Verify its manifest and current source-index evidence before reusing unchanged statements. Refresh membership, quotes, full history/actions, estimates, news and events; rerank the whole eligible universe. Fall back to fresh acquisition for missing or incompatible evidence and retain original retrieval times and parent hashes.
 
-### 240. Use the same optional partial fetch across models
+### 244. Use the same optional partial fetch across models
 
 > Have Codex, Muse or Claude use optional partial fetch with [EXPLICIT PORTABLE BUNDLE] and [CURRENT SOURCE CHECKS]. Use the same skill interface rather than relying on hidden model caches. Keep fresh acquisition as the default without opt-in, disclose fallbacks and label shared reuse as shared acquisition, not an independent research replication.
 
-### 241. Resume an incomplete full-market scan
+### 245. Resume an incomplete full-market scan
 
 > Resume [RESEARCH ARCHIVE] from its actual outstanding acquisition and evidence backlog. Preserve successful work, retry appropriately and report whether remaining gaps can change the research or final-selection result.
 
-### 242. Detect changed assumptions
+### 246. Detect changed assumptions
 
 > Compare the prior and current research inputs for [COMPANIES]. Identify changed facts, guidance, events, normalization assumptions and mandate settings, and explain which conclusions must be reconsidered.
 
-### 243. Preserve correction provenance
+### 247. Preserve correction provenance
 
 > Correct [KNOWN RESEARCH ERROR] with supporting source bytes and an explicit audit trail. Preserve the original snapshot and show the effect of rerunning the same calculation and decision contract.
 
-### 244. Create a clean research handoff
+### 248. Create a clean research handoff
 
 > Prepare a portable handoff for [CAMPAIGN] with the actual prompt, contract, data, evidence decisions, coverage and hashes. Keep broker credentials, account identifiers and copyrighted full reports out of the shared package.
 
-### 245. Distinguish archive integrity from source freshness
+### 249. Distinguish archive integrity from source freshness
 
 > Audit [SAVED CAMPAIGN] for reuse at [NEW CUTOFF]. Verify its archive bytes, then distinguish that result from actual issuer/release-index checks covering the cutoff. Preserve source_currentness NOT_ASSESSED and primary reuse UNKNOWN where current evidence is missing, even if snapshot values match. Run feasible historical diagnostics through the source-bound workflow with the retained scorer/profile and horizon. Do not describe unchanged primary evidence as revalidated without the check evidence.
 
-### 246. Save an honestly partial refresh
+### 250. Save an honestly partial refresh
 
 > Save the feasible work from [PARTIAL REFRESH] as a new archive linked to its parent manifest. Keep original source publication and retrieval times, separately record the archive time and any actual new checks, and retain gaps for primary-source currency, prices, news, membership and event coverage. Preserve the saved campaign method and holding period unless I change them. Do not relabel an archive timestamp or a successful historical rerank as fresh acquisition.
 
@@ -1204,31 +1220,31 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Advanced to quant. Guides: [model independent research](references/model-independent-research.md), [quant workbench](references/quant-workbench.md), [research handoff](references/research-handoff.md), [PROVENANCE](PROVENANCE.md), [SOURCES](SOURCES.md), [THIRD PARTY NOTICES](THIRD-PARTY-NOTICES.md).
 
-### 247. Replay a numerical research bundle
+### 251. Replay a numerical research bundle
 
 > Verify [BUNDLE] and rerun its computations from frozen code, profile, data and parameters. Compare actual outputs using the documented numeric tolerance and exact decision/status checks.
 
-### 248. Compare models on identical inputs
+### 252. Compare models on identical inputs
 
 > Prepare a blinded comparison of [MODEL A] and [MODEL B] using the same complete skill, contract and frozen data. Compare numerical results, exclusions and decisions separately from explanation quality.
 
-### 249. Explain different stock lists
+### 253. Explain different stock lists
 
 > Reconcile [RESULT A] and [RESULT B] across universe, cutoff, horizon, profile, data freshness, coverage, prior preferences and review decisions. Distinguish candidate overlap from buy-eligibility agreement.
 
-### 250. Compare independent data acquisition
+### 254. Compare independent data acquisition
 
 > Have each authorized research environment acquire fresh evidence for [SAME MANDATE]. Compare data lineage and coverage before comparing picks; do not label this the same experiment as frozen-input replay.
 
-### 251. Audit a final-selection claim
+### 255. Audit a final-selection claim
 
 > Run the handoff and report checks on [RESEARCH RESULT]. Verify saved release/index evidence, ranking-relevant acquisition failures, review order and unresolved primary or horizon requirements.
 
-### 252. Review method provenance
+### 256. Review method provenance
 
 > Review [METHOD OR SCRIPT] for its actual mathematical assumptions, implementation provenance, dependencies and attributed sources. Distinguish original integration code from imported libraries and data-use rights.
 
-### 253. Freeze calculation defaults
+### 257. Freeze calculation defaults
 
 > Reconcile [CURRENT REQUEST AND CASE CONTEXT] with [RAW QUANT INPUTS], retaining each material value, unit, frequency, horizon, cost and constraint with its provenance. Preserve explicit inputs even when a file omits them, expose conflicts, then use the helper's operation contract to materialize optional defaults and identify missing required inputs. Record the prepared-input hash and runtime, compute and verify the frozen bundle, and check that the explanation agrees with resolved inputs and actual outputs without inventing data.
 
@@ -1237,31 +1253,31 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Expert to quant. Guides: [institutional manager](references/institutional-manager.md), [capabilities and limits](references/capabilities-and-limits.md).
 
-### 254. Run a manager-style review
+### 258. Run a manager-style review
 
 > Review [PORTFOLIO AND MANDATE] across data quality, theses, construction, risk, costs, accounting and operations. Prioritize unresolved decisions and distinguish analysis support from custody or audited fund administration.
 
-### 255. Audit institutional readiness
+### 259. Audit institutional readiness
 
 > Assess this deployment against the skill's current capability inventory. Separate implemented/tested software, empirically validated investment effectiveness and available data or operational dependencies. Where actual retained inputs are supplied, run institutional_acceptance.py for the exact host, package, runtime, data contract and declared scope. Verify original components and sealed packets, source-rights identity, observed drills and prespecified value coverage. Evidence-catalog completeness grants no certification, productivity claim, alpha or execution permission.
 
-### 256. Plan a point-in-time research database
+### 260. Plan a point-in-time research database
 
 > Design a coverage-first historical-data plan for [STRATEGY AND HORIZON]. Identify which public records can be reconstructed, which observations must be archived prospectively and which gaps may require licensed data.
 
-### 257. Design a sentiment validation study
+### 261. Design a sentiment validation study
 
 > Plan an adjudicated test of issuer matching, timestamp handling, negation and material-event classification for [NEWS DATA]. Separate extraction accuracy from a later causal, after-cost return study.
 
-### 258. Design an analyst-skill study
+### 262. Design an analyst-skill study
 
 > Specify the recommendation ledger, price history, entry/exit rules, benchmark and bias controls needed to measure analyst performance independently. Audit available data before trusting provider rankings or constructing weights.
 
-### 259. Review host operational evidence
+### 263. Review host operational evidence
 
 > Review a host-provided offline failure drill for empty responses, disconnects, partial fills and restarts. Distinguish observed behavior from untested claims. Do not create local execution gates or claim this skill controls the host.
 
-### 260. Maintain the documentation
+### 264. Maintain the documentation
 
 > Review the latest implemented capabilities, update the README as a current usage guide and refresh the example-prompt catalog without a fixed count. Regenerate the examples and run the documentation release check before packaging.
 
@@ -1270,15 +1286,15 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Investors, research authors and quantitative reviewers. Guides: [report facts](references/report-facts.md).
 
-### 261. Report facts from a quant bundle
+### 265. Report facts from a quant bundle
 
 > Create a private JSON facts artifact and a readable Markdown report from [QUANT BUNDLE]. Retain source hashes and pointers, computation and nested result status, supported units and denominators, and explicit missing or unknown metadata. Distinguish modeled portfolio equity drawdown from return-series drawdown, and report rejected jobs without stale numeric results. Explain what requires a separate calculation or source check.
 
-### 262. Explain a public VQM queue from retained facts
+### 266. Explain a public VQM queue from retained facts
 
 > Create a private report-facts table from [PUBLIC VQM BUNDLE] and render the supported facts in Markdown. Preserve the actual queue order, score ties, exact score strings, supported factor definitions, source pointers and coverage limitations. Distinguish research rank from investment eligibility and leave unsupported measurement metadata unknown.
 
-### 263. Add declared labels to selected source fields
+### 267. Add declared labels to selected source fields
 
 > Use [CUSTOM BINDINGS] to add selected exact source pointers from [BUNDLE] to a private report-facts artifact. Keep custom metric names, units, basis and horizon explicitly declared and unverified, preserve the built-in facts, and expose missing pointers. Render a readable report without treating custom labels as semantic proof or evaluating expressions.
 
@@ -1287,31 +1303,31 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Research authors, traders and quantitative reviewers. Guides: [run and report](references/run-and-report.md).
 
-### 264. Run and report explicit quant jobs
+### 268. Run and report explicit quant jobs
 
 > Use [WORKBENCH REQUEST] to compute supported jobs and produce a private quant_report bundle, facts and Markdown report. Retain the original request, actual defaults and computation outcomes, then verify numerical replay and canonical report regeneration. Preserve nested infeasibility or ambiguous-cashflow outcomes without calling them successful investment conclusions.
 
-### 265. Bind calculations to supplied source objects
+### 269. Bind calculations to supplied source objects
 
 > For the explicitly selected operations and fields in [REQUEST], bind each complete inputs object to its local file SHA-256 and JSON pointer, then run quant_report. Preserve explicit parameters and report source-selection conflicts. Do not treat a matching hash as proof that a model chose the right object.
 
-### 266. Explain a partially computable campaign
+### 270. Explain a partially computable campaign
 
 > Run [QUANT REQUEST] with its missing required fields left missing. Report each computed and noncomputed job, resolved optional defaults and retained facts. Distinguish partial calculation coverage from missing source evidence; do not invent observations or silently switch algorithms.
 
-### 267. Report separate analyst cohorts
+### 271. Report separate analyst cohorts
 
 > Use analyst_report on [STRUCTURED ANALYST RECORDS] and [LOCAL SOURCE ROOT]. Preserve distinct issuer, currency, price-basis and target-horizon cohorts, included and excluded records, provider pools and provider-reported track records. Render pointer-bound facts and state unresolved provider discrepancies without averaging incompatible pools.
 
-### 268. Separate targets from fair value and price history
+### 272. Separate targets from fair value and price history
 
 > Report [ANALYST REQUEST] with supplied fair-value estimates, historical price ranges and source-access records as typed supplemental evidence. Keep them outside forward-target calculations and retain missing fields and evidence limitations. Do not turn reported success rates into an unsupported analyst reputation weight.
 
-### 269. Inspect exact handoff preservation
+### 273. Inspect exact handoff preservation
 
 > Create a private advisory handoff_report from [SOURCE FILE], [SHA256] and [REQUEST POINTER]. Compare [PROPOSED PAYLOAD BINDING] and explain any differences in dollar versus share amounts, order type, time in force or routing. Preserve the selected original payload, omit private details from shared output, and add no execution gate or broker action.
 
-### 270. Distinguish reproducibility from model adherence
+### 274. Distinguish reproducibility from model adherence
 
 > Compare [MODEL OUTPUTS] against their retained quant or analyst reports. Report helper invocation, artifact completeness, numerical replay, source-selection fidelity and narrative agreement separately. Preserve old results and explicitly list missing acquisitions and unsupported custom algorithms instead of declaring them fixed by a successful helper test.
 
@@ -1320,79 +1336,79 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Investors, portfolio analysts and quantitative reviewers. Guides: [research alignment](references/research-alignment.md), [run and report](references/run-and-report.md), [portfolio decision calculations](references/portfolio-decision-calculations.md), [planning input roles](references/planning-input-roles.md), [portfolio projection](references/portfolio-projection.md), [planning comparison](references/planning-comparison.md), [flow normalization](references/flow-normalization.md).
 
-### 271. Audit selected and ignored inputs
+### 275. Audit selected and ignored inputs
 
 > Bind [REQUEST] to its allowed source files and JSON pointers. Distinguish actual account observations, the mandate, scenarios and sample policies; retain selected, unused and conflicting fields. Check record identity and metadata dates before calculating, and explain what the receipt cannot infer about my intent.
 
-### 272. Audit source availability and acquisition coverage
+### 276. Audit source availability and acquisition coverage
 
 > Inventory [SOURCE PACKET] against its allowlist and byte hashes. Keep missing bytes, unknown security types, confirmed exclusions, publication dates, retrieval dates and unavailable acquisition receipts distinct. Execute applicable retained-source and report checks; do not interpret absent failure records as a verified successful acquisition.
 
-### 273. Preserve a flexible review date
+### 277. Preserve a flexible review date
 
 > Review [HOLDING] until [COMPARISON DATE] as an intended horizon, not a forced sale. Use the horizon router, retain an existing entry date if supplied and report event coverage through its actual endpoint. Label any proposed planning deadlines without moving my review date to a prior trading session.
 
-### 274. Audit the requested scoring method
+### 278. Audit the requested scoring method
 
 > Compare the requested ranking profile and implementation with [OBSERVED RESEARCH]. Bind both profiles to retained bytes and show method or parameter mismatches. Run the requested supported scorer and preserve its queue; explain that method identity alone does not prove execution, undervaluation or a buy recommendation.
 
-### 275. Size a purchase after explicit costs
+### 279. Size a purchase after explicit costs
 
 > Use the trade-cost contract to calculate [ORDER] against [BUDGET] with the supplied quantity increment, slippage and fee units. Separate quoted notional from after-cost debit and both sides of a round trip. Treat the calculation as an estimate and add no execution permission requirement.
 
-### 276. Find the cash trough at actual withdrawal times
+### 280. Find the cash trough at actual withdrawal times
 
 > Use [DATED CASH EVENTS] to calculate the lowest modeled available balance and the largest gap to my planning floor. Preserve actual withdrawal demand times and trade settlement availability; keep future stock grants outside cash funding. Disclose missing confirmations and broker buying-power evidence.
 
-### 277. Project interest with an intermediate withdrawal
+### 281. Project interest with an intermediate withdrawal
 
 > Project [CASH PLAN] using the supplied annual-effective rate and exact event dates. Remove withdrawals when they occur, disclose the day-count basis and reconcile opening cash, flows, interest and ending cash. Do not infer borrowing after an unfunded cash shortfall.
 
-### 278. Reconcile gross vesting, taxes, shares and cash
+### 282. Reconcile gross vesting, taxes, shares and cash
 
 > Reconcile [RSU GRANTS] into gross shares, shares withheld, shares sold for taxes and net shares. Show future assumed values separately from observed settled sale proceeds, without pooling different dates into current portfolio concentration or treating tax withholding as the final tax liability.
 
-### 279. Reconcile portfolio denominators
+### 283. Reconcile portfolio denominators
 
 > Look through [POSITIONS AND FUNDS], compare declared account equity with identified assets and explicit cash, and show unexplained differences. Label concentration against each denominator. Model supplied contribution-only changes at explicit unchanged marks without assuming that a no-sales example makes concentration permanent.
 
-### 280. Separate session and lifetime performance
+### 284. Separate session and lifetime performance
 
 > Review [POSITIONS AND TRADES] for session P&L only where prior marks, flows, distributions, fees and session timing support it. Keep cost-basis unrealized P&L separate. Show gross and net trade statistics and decline unsupported attribution of losses to investment versus execution causes.
 
-### 281. Reconcile owner cash without unsupported addbacks
+### 285. Reconcile owner cash without unsupported addbacks
 
 > Build the explicit cash bridge for [FINANCIAL RECORDS]: reported CFO, all capex, maintenance-only cash, growth reinvestment, acquisitions, working capital and SBC treatment. Separate earnings adjustments from cash adjustments and retain missing cash timing or tax evidence as unresolved.
 
-### 282. Distinguish acquisition cash from deal value
+### 286. Distinguish acquisition cash from deal value
 
 > Model [ACQUISITION SCENARIOS] with stated synergy ramps, delays, integration cash and financing tax treatment. Calculate share dilution and incremental cash by year. Compute total deal NPV only from a separately complete acquisition cash-flow contract; do not equate negative interim synergy cash with destruction of deal value.
 
-### 283. Build terminal valuation and reinvestment sensitivities
+### 287. Build terminal valuation and reinvestment sensitivities
 
 > Run [VALUATION CONTRACT] with its explicit revenue, margin, shares, debt, exit multiples, capex and working-capital assumptions. Retain terminal share price, dividends, both-side costs, total return and present value as distinct fields. Calculate the declared sensitivities and expose missing interim cash flow or financing assumptions.
 
-### 284. Reconcile splits, dividends and return windows
+### 288. Reconcile splits, dividends and return windows
 
 > Calculate price and non-reinvested total returns from [CORPORATE ACTIONS AND MARKS]. Preserve old/new share basis and dividend dates, and do not claim a requested terminal return when its final mark is missing. Keep provider EPS publication dates attached to their own security and period.
 
-### 285. Test a causal dual moving-average strategy
+### 289. Test a causal dual moving-average strategy
 
 > Run the explicit dual-SMA long/cash strategy on [COMPLETED DAILY BARS] with my fast/slow windows, next-open delay, costs, capital fraction and terminal policy. Retain every declared variant, pending unfilled orders, both-side fees and marked equity. Check that later data changes cannot change earlier signals or fills.
 
-### 286. Preserve the opening-range baseline
+### 290. Preserve the opening-range baseline
 
 > Run the supported opening-range breakout on [COMPLETED INTRADAY BARS], retaining its strategy identity, opening-bar count, cadence, volume rule, next-open timing, sizing, stops, target and buffered exit. Report the exact parameters and input hash without substituting a different range or enabling shorts.
 
-### 287. Check whether a study contains forward observations
+### 291. Check whether a study contains forward observations
 
 > Assess [PAPER STUDY] against its protocol window, freeze time, decision/outcome availability, data kind and implementation evidence. Keep synthetic, retrospective and inadmissible rows out of the declared forward count. Compare supplied code identities and change records without claiming that matching prose proves fill agreement.
 
-### 288. Check risk and numerical explanations
+### 292. Check risk and numerical explanations
 
 > Compare [COVARIANCE MATRICES OR HEDGE SCENARIOS] using the supported arithmetic checks. Show individual variance multipliers, ratio changes, every option-expiry payoff and assumed residual hedge sensitivity. Use typed comparisons for numerical statements, retaining unknown units, exact inequality boundaries and declared floating-point tolerances. Distinguish supplied scenario rows from algebraically established payoff-model properties; state the price domain, hedge coverage and costs, and separate conditional model bounds from real-world guarantees.
 
-### 289. Verify complete model-alignment evidence
+### 293. Verify complete model-alignment evidence
 
 > Evaluate [TWO FROZEN MODEL RUNS] on request fidelity, helper invocation, complete artifacts, numerical replay and the final explanation separately. Keep original failed runs, review every new response against the allowed evidence and report remaining gaps. Do not present matching calculations as a guarantee of identical future investment decisions.
 
@@ -1401,43 +1417,43 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Investor to quant. Guides: [source bound workflow](references/source-bound-workflow.md), [evidence semantics](references/evidence-semantics.md), [ranking alignment](references/ranking-alignment.md).
 
-### 290. Run research from original fields
+### 294. Run research from original fields
 
 > Analyze these supplied files through the source-bound workflow. Bind the calculation inputs to exact source fields, identify unused material inputs, and return the generated report with assumptions and unresolved questions.
 
-### 291. Audit a report projection
+### 295. Audit a report projection
 
 > Verify whether this numeric report preserves every canonical fact from its source bundle, including rejections and unknowns. Show any altered, missing or added fields and preserve valid custom facts.
 
-### 292. Reconcile price and earnings identity
+### 296. Reconcile price and earnings identity
 
 > Before comparing these valuation multiples, check security identity, currency, fiscal period, accounting definition and split basis. Distinguish missing metadata from a demonstrated mismatch.
 
-### 293. Handle imprecise catalysts
+### 297. Handle imprecise catalysts
 
 > The contract renewal is known only to a year and the earnings event only to a month. Compare those ranges with my intended hold without inventing event dates.
 
-### 294. Separate facts from inferred states
+### 298. Separate facts from inferred states
 
 > Review the quoted borrow fee, review flag, proposed gold labels and performance residual. Tell me which states are evidenced and which availability, selection, adjudication or causal claims remain unknown.
 
-### 295. Replay the matching scorer
+### 299. Replay the matching scorer
 
 > Identify the scoring profile bound to this retained snapshot, replay only its compatible installed scorer, and distinguish the requested production route from a separately labeled historical diagnostic.
 
-### 296. Compare decisions without false agreement
+### 300. Compare decisions without false agreement
 
 > Compare these two ranked research outputs on candidates, scores, horizon, preferences and reviewed decisions. Treat dimensions missing on both sides as unknown, not agreement.
 
-### 297. Check numeric conclusions against artifacts
+### 301. Check numeric conclusions against artifacts
 
 > Use result pointers to verify these stated conclusions against the actual calculation outputs. Preserve the units, denominators, horizons and nested evidence states in the final answer.
 
-### 298. Review after the last cash event
+### 302. Review after the last cash event
 
 > Reconcile the complete cash path through every deferred purchase and withdrawal. Show unknown intraday settlement ordering and signed shortfalls rather than stopping at an earlier favorable balance.
 
-### 299. Respect an offline research scope
+### 303. Respect an offline research scope
 
 > Analyze only the attached frozen data, with no network acquisition. Run all supported calculations, retain missing source limitations, and separate that offline result from any proposed future data collection.
 
@@ -1446,23 +1462,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Intermediate to quant. Guides: [technical toolkit](references/technical-toolkit.md), [analysis contracts](references/analysis-contracts.md).
 
-### 300. Compute a declared indicator set
+### 304. Compute a declared indicator set
 
 > Analyze [TICKER] for a [HOLDING PERIOD] using my dated OHLCV file. Compute EMA, RSI, MACD, Bollinger bands, ATR, ADX, stochastic, OBV and Ichimoku with explicit periods, seed conventions, warmup nulls and price-adjustment basis. Retain the frozen calculation and distinguish observations from trade hypotheses.
 
-### 301. Compare session and anchored VWAP
+### 305. Compare session and anchored VWAP
 
 > Using these intraday bars and explicit exchange-session labels, compare session VWAP with VWAP anchored at [TIMESTAMP]. Explain the volume/price basis and do not reconstruct intraday VWAP from daily bars.
 
-### 302. Plot declared levels and candle patterns
+### 306. Plot declared levels and candle patterns
 
 > Render an SVG chart from my retained OHLCV bars with moving averages and Bollinger bands. Show the supplied Fibonacci swing and causal support/resistance, report candlestick rule definitions, and label bar-based volume profile as an approximation.
 
-### 303. Replay an indicator hypothesis after costs
+### 307. Replay an indicator hypothesis after costs
 
 > Freeze this indicator hypothesis and parameters before evaluation. Replay close-time signals at subsequent bar opens using supplied costs, preserve missing/warmup periods, and compare with buy-and-hold. Do not choose parameters using the evaluation period.
 
-### 304. Inspect supplied market depth
+### 308. Inspect supplied market depth
 
 > Calculate spread and size imbalance from this timestamped depth snapshot. Keep the result separate from historical OHLCV indicators and explain why the snapshot cannot establish executable liquidity or a durable signal.
 
@@ -1471,27 +1487,27 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Intermediate to expert. Guides: [fundamental toolkit](references/fundamental-toolkit.md), [analysis contracts](references/analysis-contracts.md).
 
-### 305. Compare accounting screen variants
+### 309. Compare accounting screen variants
 
 > Using attached comparable annual financials, calculate Piotroski, Altman and Beneish where applicable. Freeze the exact model variants and asset denominators, cite each source fact, and retain missing values and invalid domains instead of filling them.
 
-### 306. Reconcile operating forecasts and DCF
+### 310. Reconcile operating forecasts and DCF
 
 > Build a five-year annual forecast from my explicit operating and financing assumptions. Reconcile income, cash and balance sheets; calculate FCFF and FCFE valuations with the appropriate discount basis and an explicit equity bridge. Report omitted accounting items.
 
-### 307. Solve price-implied cash growth
+### 311. Solve price-implied cash growth
 
 > Use reverse DCF to solve the constant cash-flow growth implied by [PRICE] under my supplied assumptions. Preserve the growth bracket, terminal cash convention, discount rate and share basis; report failure if the target is outside the bracket.
 
-### 308. Compare three valuation approaches
+### 312. Compare three valuation approaches
 
 > Apply dividend discount, residual income and sum-of-parts to these supplied inputs. Keep enterprise value, total equity and per-share value distinct, and show where the business model or evidence makes a method inapplicable.
 
-### 309. Evaluate accounting ratios consistently
+### 313. Evaluate accounting ratios consistently
 
 > Compute ROIC, PEG, liquidity, interest coverage, margins and DuPont ROE from these statements. State growth units, average-versus-ending balance choices and reasons for any unavailable result.
 
-### 310. Simulate declared valuation assumptions
+### 314. Simulate declared valuation assumptions
 
 > Run a seeded Monte Carlo valuation using my explicit triangular discount-rate, terminal-growth and cash-flow-multiplier assumptions. Retain the distributions and seed; label the output as scenario quantiles rather than estimated probabilities.
 
@@ -1500,23 +1516,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Intermediate to quant. Guides: [sentiment toolkit](references/sentiment-toolkit.md), [analysis contracts](references/analysis-contracts.md).
 
-### 311. Separate sentiment by company and aspect
+### 315. Separate sentiment by company and aspect
 
 > Analyze these retained articles by company and by revenue, earnings, balance sheet, guidance and governance. Bind each score to its exact text span and timestamp; keep ambiguous targets, missing aspects and contradictory evidence visible.
 
-### 312. Measure dated sentiment changes
+### 316. Measure dated sentiment changes
 
 > Build a sentiment series at these declared cutoffs with explicit source weights, half-life and event deduplication. Use prior observations only for normalization, and keep unknown sentiment separate from neutral or balanced evidence.
 
-### 313. Use an optional local financial classifier
+### 317. Use an optional local financial classifier
 
 > Check whether my locally supplied, version-pinned sentiment model and runtime are available and permitted for my stated use. Verify model-file hashes and label mapping, infer on bound spans without downloads, and report unavailable components without substituting another model.
 
-### 314. Evaluate sentiment calibration and performance
+### 318. Evaluate sentiment calibration and performance
 
 > Evaluate supplied prediction probabilities against held-out labels, then replay a frozen long/cash sentiment rule over these subsequent return intervals with costs. Report calibration and incremental performance separately; do not infer profitability from classification accuracy.
 
-### 315. Combine declared research signals
+### 319. Combine declared research signals
 
 > Combine my normalized sentiment, technical and positioning observations using explicit fixed weights and information cutoffs. Report coverage and unavailable features; do not describe the composite as a trained or validated trading policy.
 
@@ -1525,19 +1541,19 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Quant. Guides: [factor toolkit](references/factor-toolkit.md), [analysis contracts](references/analysis-contracts.md).
 
-### 316. Normalize a dated sector cross-section
+### 320. Normalize a dated sector cross-section
 
 > Winsorize these point-in-time fundamental metrics within sectors at explicit quantiles and compute population z-scores. Preserve membership dates, missing data, small groups and constant features.
 
-### 317. Attribute returns to Fama French factors
+### 321. Attribute returns to Fama French factors
 
 > Fit FF3 and FF5 to my aligned decimal returns and factor observations. Preserve geography and frequency, report per-period alpha, exposures and residual variation, and avoid claiming in-sample attribution is predictive alpha.
 
-### 318. Measure generic style exposure risk
+### 322. Measure generic style exposure risk
 
 > Using supplied exposures, factor covariance and specific variances, decompose this portfolio variance and residualize scores against declared styles. Distinguish this generic implementation from proprietary Barra data and models.
 
-### 319. Explore fundamental structure without leakage
+### 323. Explore fundamental structure without leakage
 
 > Fit PCA and seeded k-means on this training-only fundamental matrix and apply the saved transformation to held-out rows. Report scaling, convergence and stability limitations before treating clusters as economic peers.
 
@@ -1546,23 +1562,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Quant. Guides: [derivatives toolkit](references/derivatives-toolkit.md), [multiasset platform](references/multiasset-platform.md).
 
-### 320. Value a vanilla American option
+### 324. Value a vanilla American option
 
 > Price this supplied vanilla option with explicit exercise style, continuous dividend yield, risk-free rate and CRR steps. Compare increasingly fine grids, retain residual differences, and state unsupported discrete dividends or deliverables.
 
-### 321. Recover model-implied volatility
+### 325. Recover model-implied volatility
 
 > Given this observed option premium per underlying unit, solve implied volatility under the supplied model, bracket and price tolerance. Preserve nonconvergence or nonidentifiability; do not substitute a price model or infer realized volatility.
 
-### 322. Separate FX forward from forecast
+### 326. Separate FX forward from forecast
 
 > Compute the covered-interest forward from these explicitly oriented currency rates and compounding assumptions. Show domestic-per-foreign units, forward points and omitted basis/costs; do not label it a spot forecast.
 
-### 323. Reconcile bond value and accrued interest
+### 327. Reconcile bond value and accrued interest
 
 > Value my supplied complete fixed noncallable bond cashflows using the explicit yield and ACT365F discount clock. Show dirty value, accrued interest and clean price; state when my actual market convention is unsupported.
 
-### 324. Reconcile futures variation and costs
+### 328. Reconcile futures variation and costs
 
 > Reconcile this linear futures settlement series using the exact multiplier, tick, contract count and currency rounding. Include negative prices and fees, and distinguish variation P&L from funded notional, margin and physical delivery.
 
@@ -1571,23 +1587,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Quant. Guides: [paper exchange](references/paper-exchange.md), [platform readiness](references/platform-readiness.md), [multiasset platform](references/multiasset-platform.md).
 
-### 325. Replay hypothetical multi-asset events
+### 329. Replay hypothetical multi-asset events
 
 > Replay this paper-only event packet containing equities, bonds, spot crypto, futures and funded FX. Reconcile cash, receivables, positions, fees and currency translation. Do not infer fills from price touches or present the scenario as a broker execution.
 
-### 326. Test cancellation and restart scenarios
+### 330. Test cancellation and restart scenarios
 
 > Use these fictional order/fill/cancellation events to test partial fills, cancellation races, duplicate delivery and deterministic full-journal restart. Preserve failures and explain which native-host recovery behaviors remain untested.
 
-### 327. Model explicit option exercise
+### 331. Model explicit option exercise
 
 > Replay my long vanilla option exercise/expiry scenario with exact strike, multiplier, exercise style and deliverable. Reconcile strike cash and underlying shares; do not infer automatic exercise or short assignment.
 
-### 328. Audit production scope by asset class
+### 332. Audit production scope by asset class
 
 > Assess the supplied evidence catalog for stocks/ETFs, options, futures, FX, bonds and crypto on my existing native host. Separate research, paper and live coverage. Retain missing and conflicting evidence and never equate mathematical support with broker support.
 
-### 329. Check actual native host support
+### 333. Check actual native host support
 
 > Inspect only available read-only native-host capabilities for my requested asset/order/session. Distinguish observed schemas from dated product documentation. Report unsupported or unverified scope without inventing another broker or placing trades.
 
@@ -1596,15 +1612,15 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Quant. Guides: [time series toolkit](references/time-series-toolkit.md).
 
-### 330. Simulate a declared GBM scenario
+### 334. Simulate a declared GBM scenario
 
 > Simulate these supplied GBM assumptions with explicit price basis, measure, drift, volatility, horizon, grid and seed. Distinguish real-world assumptions from risk-neutral pricing, preserve model units and show analytic versus sampled moments. Do not infer a calibrated forecast.
 
-### 331. Measure causal trend derivatives
+### 335. Measure causal trend derivatives
 
 > Calculate backward price velocity and acceleration on these irregular timestamps with explicit time and value units. Preserve warmup, availability and price-adjustment conventions; do not use future observations or describe finite differences as exact instantaneous derivatives.
 
-### 332. Normalize a fixed pair without leakage
+### 336. Normalize a fixed pair without leakage
 
 > Fit the supplied fixed-pair OLS relationship using only the frozen training window, then normalize the holdout spread using training residual dispersion. Retain conditioning failures and distinguish spread z-scores from cointegration, arbitrage or executable short trades.
 
@@ -1613,51 +1629,51 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Quantitative researcher. Guides: [portable quant](references/portable-quant.md), [costed bar replay](references/costed-bar-replay.md), [vintage eligibility](references/vintage-eligibility.md), [terminal return coverage](references/terminal-return-coverage.md).
 
-### 333. Inspect local capability
+### 337. Inspect local capability
 
 > Check this host with scripts/research_preflight.py and the existing workbench operation catalog. Distinguish bundled point-in-time selection and costed bar replay from optional statsmodels, QuantLib and VADER calculations. Report package integrity, actual installed versions and unavailable operations. Importability alone is not a completed calculation; use the local skill without a backend or service.
 
-### 334. Select historical revisions
+### 338. Select historical revisions
 
 > Use examples/point-in-time-data.json as the format for my supplied observations and run data.asof_snapshot at [AS_OF]. Retain instrument IDs, event and availability timestamps, revision IDs, units, currency and source declarations. Show selected revisions, exclusion counts and hashes; explain that recorded availability and licensing are supplied claims, not independently verified facts. Use this timestamp-only route only with source-supported timestamps and metadata; otherwise preserve missing inputs and use the vintage eligibility audit.
 
-### 335. Bound historical value eligibility without invented times
+### 339. Bound historical value eligibility without invented times
 
 > Audit these supplied historical values and revisions using data.vintage_eligibility. For each exact value and basis, retain its source pointer, first publication, next superseding publication, and any explicitly declared inclusive basis start and exclusive basis end. Show dates before first publication, publication and amendment boundary days, and the intervening conditional window. Preserve date-only precision and unknown same-day availability; do not invent timestamps, assume an estimate revision from incompatible provider rows, or certify complete point-in-time research from a conditional window.
 
-### 336. Include a delisting return exactly once
+### 340. Include a delisting return exactly once
 
 > Audit my supplied delisting event and price/return series with data.terminal_return_coverage. Preserve the terminal return, verify event-specific provider methodology or reconciliation evidence for whether the series already includes it, and separate embedded, not embedded and unknown coverage. Do not infer inclusion from the series ending on the delisting date. Apply the event once when absent, avoid reapplication when included, and leave missing values or unknown coverage unresolved without assuming zero or a total loss. Keep this condition explicit in the final report.
 
-### 337. Fit a forecast explicitly
+### 341. Fit a forecast explicitly
 
 > Use my frozen observations in the format of examples/portable-quant-arima.json and run portable.arima. Keep the declared as-of time, currency, units, frequency, [p,d,q], trend, forecast steps, maxiter, diagnostic_lags and alpha explicit, with input_basis set to caller_declared_frozen_inputs. Report convergence, residual diagnostics, model-conditional intervals and runtime versions. Preserve failure instead of emitting an unconverged forecast; distinguish fitting from held-out accuracy or profitability.
 
-### 338. Test cointegration
+### 342. Test cointegration
 
 > Run portable.cointegration on my frozen aligned series using examples/portable-quant-cointegration.json as the format. Preserve y0 as dependent and y1 as regressor, their units, frequency, as-of time and currency, and the explicit trend, maxlag, autolag and significance settings. Set input_basis to caller_declared_frozen_inputs. Explain the no-cointegration null, unverified I(1) assumption, directional normalization and multiple-pair testing limits; significance alone does not establish a profitable pairs strategy.
 
-### 339. Price a vanilla option
+### 343. Price a vanilla option
 
 > Run portable.european using examples/portable-quant-european.json as the template for my supplied European call or put. Preserve spot, strike, volatility, flat continuous interest and dividend yields, currency and exact dates; evaluation_date must match the UTC as-of date and day_count must be Actual365Fixed. Report the QuantLib version, value per underlying unit and Greek units, including vega and rho per 1.0 absolute change and theta per year. State the limits for American exercise and discrete dividends.
 
-### 340. Compare named sentiment baseline
+### 344. Compare named sentiment baseline
 
 > Run portable.vader on my supplied English texts using the format in examples/portable-quant-vader.json, with explicit as-of time and currency. Preserve input order and the original neg, neu, pos and compound scores, and record the actual local package version. Explain that lexical tone does not establish entity-specific sentiment, publication timing or a calibrated financial prediction. If VADER is unavailable, retain that failure.
 
-### 341. Paper-test with costs
+### 345. Paper-test with costs
 
 > Run backtest.costed_bars on my frozen document using examples/costed-bar-replay.json as the template. Preserve as_of, currency, asset class, initial cash, quantity step, all bar and signal availability times, spread/slippage/fee basis points, fixed fee, participation and carry-or-cancel policy. Fill only at opens strictly after both the source close and signal availability, using prior available volume as a liquidity proxy. Reconcile partial fills, fees, cash, held position and final pending quantity; do not invent final liquidation or observed liquidity.
 
-### 342. Replay all six portable examples
+### 346. Replay all six portable examples
 
 > Run the unchanged fictional examples/portable-workbench.json through scripts/quant_workbench.py prepare, run and verify. Preserve each job document and the shared contract; save prepared inputs and the first result bundle in new files outside the installed skill folder. Show the outcome of all six operations, hashes and runtime versions, retaining errors and unavailable dependencies. A replayed rejection is not a successful calculation. Explain the examples as method checks, not market history or investment-performance evidence.
 
-### 343. Compare models on the same frozen packet
+### 347. Compare models on the same frozen packet
 
 > Prepare examples/portable-workbench.json once and compare Codex, Muse and Claude on that exact input-only packet and identical prompt, using the same skill candidate in fresh participant contexts. Withhold other participants' answers, accepted answers and correctness feedback. Preserve every first response, error, input hash and runtime version; verify calculations locally after collection. Report correct agreement separately from shared mistakes, interpretation differences and execution limits. Label comparisons exploratory when memory, blinding or environments differ; do not replace a failed attempt.
 
-### 344. Continue when an optional library is missing
+### 348. Continue when an optional library is missing
 
 > Check the requirements of my requested portable operations in this host. When an optional library is missing, preserve the explicit DEPENDENCY_UNAVAILABLE outcome and identify the affected operations. Continue unrelated bundled calculations that can actually run, retaining their inputs and outputs separately. Do not install packages, switch models, substitute another method or contact a backend. Tell me which work remains uncomputed and the local dependency it requires.
 
@@ -1666,27 +1682,27 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Intermediate to advanced. Guides: [model alignment hardening](references/model-alignment-hardening.md), [source bound workflow](references/source-bound-workflow.md), [model independent research](references/model-independent-research.md).
 
-### 345. Execute and verify a supplied request
+### 349. Execute and verify a supplied request
 
 > Run [REQUEST.json] through the installed single-command offline workflow in a new private directory. Preserve the original inputs, report actual execution and verification, and build the numerical answer from generated facts. Keep incomplete work and host export limitations explicit.
 
-### 346. Keep sale proceeds distinct from costs
+### 350. Keep sale proceeds distinct from costs
 
 > Using [TRADE REQUEST], calculate gross sale value, transaction costs and net proceeds. Preserve their distinct generated labels, units and result pointers in both the table and final explanation. Do not call costs spendable proceeds.
 
-### 347. Separate selected order from affordable maximum
+### 351. Separate selected order from affordable maximum
 
 > For [ORDER INPUTS], report the selected quantity and its debit and remaining cash separately from the maximum affordable quantity and its own debit and remainder. Distinguish per-share cost rates from aggregate costs.
 
-### 348. Check concentration with an incomplete account
+### 352. Check concentration with an incomplete account
 
 > Using [ACCOUNT INPUTS], distinguish known dollar exposure, known-equity concentration and full-account concentration. Retain numerator and denominator completeness and justify any bound explicitly. If unknown assets could change both, report the concentration as unresolved rather than choosing a bound direction.
 
-### 349. Compare hash scopes before claiming equality
+### 353. Compare hash scopes before claiming equality
 
 > Compare [HASH DESCRIPTORS] using their algorithms, canonicalization and exact object scopes. Do not equate contract identity with full-input identity. Report incompatible scopes, missing metadata and different digests separately.
 
-### 350. Audit execution and export evidence
+### 354. Audit execution and export evidence
 
 > Review [RETAINED RUN RECORDS] without editing them. Separate synthetic historical invocation records, observed current execution, numerical replay and files actually collected. Check active package version consistency and preserve any failure or unavailable export.
 
@@ -1695,27 +1711,27 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Research users and quantitative analysts. Guides: [backtest data storage](references/backtest-data-storage.md), [compact evidence](references/compact-evidence.md), [monthly portfolio validation](references/monthly-portfolio-validation.md).
 
-### 351. Resume a bounded historical download
+### 355. Resume a bounded historical download
 
 > Capture [DATA REQUESTS] in the explicit local storage root [ROOT], keeping immutable compressed responses and source metadata. Set disk and request-size limits. After a collector interruption, resume the same frozen run, reuse verified captures, and show which locks were recovered or still block progress. Reconcile requested, acquired and scored counts, identify genuine provider gaps, and tell me whether the resulting ranking is usable.
 
-### 352. Opt into portable reuse without stale history
+### 356. Opt into portable reuse without stale history
 
 > I opt into partial fetch using [PORTABLE BUNDLE] and [CURRENT SOURCE CHECKS]. Verify exact provider, security identity, date range, schema and adjustment conventions. Reuse only compatible verified data; refresh affected historical data when revisions or corporate actions invalidate reuse. Preserve original retrieval times and report the actual network and reuse counts.
 
-### 353. Narrow and archive an owned research dataset
+### 357. Narrow and archive an owned research dataset
 
 > From [OWNED DATA ROOT], retain only the historical member keys and benchmarks specified in [SCOPE]. Preserve raw source witnesses, coverage gaps and availability dates. Fully verify a compressed archive before deleting only the explicitly authorized owned expanded files. Keep unrelated files and skill release evidence intact.
 
-### 354. Run a large calculation with compact evidence
+### 358. Run a large calculation with compact evidence
 
 > Execute [SOURCE-BOUND REQUEST] using compact evidence mode in [OUTPUT ROOT]. Keep complete inputs, results and claim pointers recoverable, avoid repeating shared source objects in every report, verify the saved run and compare its numerical results with the equivalent legacy calculation.
 
-### 355. Compare fixed portfolios with changing monthly weights
+### 359. Compare fixed portfolios with changing monthly weights
 
 > Using [DATED PRICE PANEL] and [COMPLETE EXCHANGE CALENDAR], freeze ten candidate stock lists. Change weights monthly using a declared capped inverse-volatility rule, with next-session execution and explicit costs and cash treatment. Screen one year, freeze five finalists before accessing their five-year results, then select two under the same predefined ranking. Keep failed candidates visible and disclose overlapping windows and current-constituent selection bias.
 
-### 356. Check a monthly target rule before accounting
+### 360. Check a monthly target rule before accounting
 
 > Validate [MONTHLY TARGET REQUEST] for fixed composition, sufficient past-only observations, completed month ends and a genuine following execution session. Check the feasibility of stock caps and the pre-fee equity target, then pass supported decisions to native portfolio accounting without changing its cash and fee conventions.
 
@@ -1724,11 +1740,11 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Research users and quantitative analysts. Guides: [historical coverage recovery](references/historical-coverage-recovery.md).
 
-### 357. Repair a historical coverage gap
+### 361. Repair a historical coverage gap
 
 > Repair [DATASET] within [EXPLICIT STORAGE ROOT AND CAP]. Classify missing sessions, ticker renames, reused symbols, corporate events, membership errors and missing filings. Reuse verified source pointers, acquire only needed public evidence, preserve original artifacts, and report before/after gaps on the same denominator without inventing prices or publication times.
 
-### 358. Audit identity-qualified session coverage
+### 362. Audit identity-qualified session coverage
 
 > Run historical_coverage.py on [DECLARED COVERAGE CONTRACT]. Check issuer and share-class identity, dated typed mappings and per-security membership/listing intervals. Retain rejected mappings and missing sessions; distinguish a multi-source union of dates from a usable return series or point-in-time certification.
 
@@ -1737,27 +1753,27 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Investors comparing public disclosures and follower strategies. Guides: [SKILL](subskills/portfolio-following/SKILL.md), [portfolio follower sources](references/portfolio-follower-sources.md), [portfolio disclosure inputs](references/portfolio-disclosure-inputs.md), [portfolio follower calculations](references/portfolio-follower-calculations.md).
 
-### 359. Refresh public investor portfolios on demand
+### 363. Refresh public investor portfolios on demand
 
 > Refresh publicly available allocations for Berkshire, Pelosi-family disclosures, Scion, Pershing Square and other publicly listed Autopilot portfolios. Show holdings dates, publication dates, allocation denominators and unavailable sources; do not create a recurring schedule.
 
-### 360. Model a long-only inverse recommendation sleeve
+### 364. Model a long-only inverse recommendation sleeve
 
 > Using these dated original recommendations and my supplied sleeve budget, build a long-only inverse Cramer proposal. Preserve stale and ambiguous signals, aggregate overlaps, show costs and cash, and distinguish proposed trades from actual orders.
 
-### 361. Compare corrected disclosures without duplicate signals
+### 365. Compare corrected disclosures without duplicate signals
 
 > Compare this newly retrieved disclosure against the previous checkpoint. Identify amendments, withdrawals and new source records without treating the initial baseline as newly executed trades or inventing exact weights from amount ranges.
 
-### 362. Normalize supplied public disclosures
+### 366. Normalize supplied public disclosures
 
 > Normalize [RETAINED 13F FILINGS OR PUBLIC TRANSACTION DISCLOSURES] at [CUTOFF]. Reconcile source value units, cover-page totals, dated security mappings and the disclosed owner or reporting manager. Keep excluded options, unmapped securities, amount ranges and amendments visible; do not infer exact political-trade quantities, personal wealth weights or a complete replacement basket from an incomplete filing.
 
-### 363. Build overlapping follower sleeves
+### 367. Build overlapping follower sleeves
 
 > Using [NORMALIZED PUBLIC DISCLOSURES], [RECONCILED FOLLOWER BASELINES] and [SLEEVE BUDGETS], calculate a long-only USD common-stock target portfolio under my declared weighting, source-age and position-cap rules. Aggregate duplicate securities, retain cap overflow as cash and preserve frozen or unavailable-source holdings. Separate disclosed source allocations from my proposed targets and show issuer overlap across share classes separately.
 
-### 364. Prepare a cash-funded follower rebalance
+### 368. Prepare a cash-funded follower rebalance
 
 > Turn [FOLLOWER TARGETS] into proposals using [RECONCILED HOLDINGS], dated unadjusted quotes, settled cash, pending receivables, fees and quantity increments. Propose selling only shares attributed to the follower scope, including when I own unrelated shares of the same ticker. Fund buys only from spendable settled cash; show deferred trades, rounding cash and estimated unsettled sale proceeds without treating proposals as orders.
 
@@ -1766,19 +1782,19 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers working from supplied offline data. Guides: [quant data contracts](references/quant-data-contracts.md), [holdings event ledger](references/holdings-event-ledger.md), [risk diagnostics](references/risk-diagnostics.md), [experiment registry](references/experiment-registry.md).
 
-### 365. Compose historical study readiness
+### 369. Compose historical study readiness
 
 > Use [STUDY REQUEST], [SOURCE-BOUND SECURITY EPISODES], [FEATURE CONTRACT] and [OBSERVATION ARCHIVE] to assess historical and current-roster readiness. Retain required lookback gaps, revision cutoffs, held valuations and purpose usability; show the selected source records.
 
-### 366. Explain unresolved tax and cash differences
+### 370. Explain unresolved tax and cash differences
 
 > Replay these supplied holdings scenarios. Separate declared accruals and payments from unresolved event taxes, and explain cash differences without turning a comparator amount into an unknown liability.
 
-### 367. Assess cash for a withdrawal goal
+### 371. Assess cash for a withdrawal goal
 
 > Using [CONDITIONAL VARIANCE PATHS], [FULL-NOTIONAL WEIGHTS] and [WITHDRAWAL GOAL], show conditional cash-only coverage and supported risk horizons. Retain model diagnostics and distinguish modeled cash from verified availability and a calibrated funding probability.
 
-### 368. Retain executed experiment outcomes
+### 372. Retain executed experiment outcomes
 
 > Run this isolated local experiment sequence once, preserve failures and journal transitions, then write the result from captured outcomes. Keep plans separate from executed results and audit retained evidence without repeating stateful mutations.
 
@@ -1787,39 +1803,39 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers working with supplied source records and declared models. Guides: [scenario claims](references/scenario-claims.md), [source claims](references/source-claims.md), [news evidence](references/news-evidence.md), [report claims](references/report-claims.md), [reit sources](references/reit-sources.md), [final report](references/final-report.md).
 
-### 369. Test a claimed necessary scenario condition
+### 373. Test a claimed necessary scenario condition
 
 > For [MODEL] and [DECLARED FINITE PARAMETER DOMAIN], test [CONDITIONS] against [OBJECTIVES]. Retain joint and individual counterexamples, distinguish return and valuation goals, and state which claims extend only to the evaluated domain.
 
-### 370. Audit source presence and accounting claims
+### 374. Audit source presence and accounting claims
 
 > Use [PINNED ORIGINAL SOURCE CORPUS] to distinguish source-field candidates from an unbound adapter. Check whether [INCOME AND SHARE REFERENCES] support the claimed accounting metric, retaining diagnostic arithmetic separately from unresolved labels.
 
-### 371. Reconcile analyst corpus coverage
+### 375. Reconcile analyst corpus coverage
 
 > Audit [PINNED SUPPLIED CORPUS] with [DECLARED SEARCH TERMS], account for matching source spans and excluded records, then review the latest eligible analyst targets. State lexical coverage limits and unresolved source records before claiming the selected cohort is complete.
 
-### 372. Compare guidance with incomplete source clocks
+### 376. Compare guidance with incomplete source clocks
 
 > Compare [ORIGINAL GUIDANCE SOURCES] at [CUTOFF] using exact source bindings. Preserve fiscal period labels without inventing calendar dates, publication and observation roles, unknown dimensions and revisions. For withdrawn guidance, retain unknown prior ranges rather than substituting zero. Return supported descriptive arithmetic separately when a source-grounded disclosure-change claim cannot be established.
 
-### 373. Audit reported helper labels
+### 377. Audit reported helper labels
 
 > Compare [CLAIMED LABELS AND VALUES] with exact JSON pointers in [SAVED HELPER RESULT]. Retain unsupported claims and actual values without changing the result, rerunning the original analysis or treating the audit as source authentication.
 
-### 374. Bind report claims before publication
+### 378. Bind report claims before publication
 
 > Use [RETAINED HELPER OUTPUTS] to draft typed source-presence, scenario, accounting and cohort claims. Audit the exact saved draft for objective changes, unsupported labels, incomplete selection and unaudited prose. Preserve every limitation and publish only the reviewed unchanged draft; do not turn consistency into a source-truth or whole-report correctness claim.
 
-### 375. Preserve property disclosure meaning
+### 379. Preserve property disclosure meaning
 
 > Read [PINNED ORIGINAL PROPERTY DISCLOSURES] and distinguish source-known fraction meaning from unknown denominator scope, period and entity attribution. Retain conflicting or unbound observations without joining records by matching values.
 
-### 376. Compose an exact final research artifact
+### 380. Compose an exact final research artifact
 
 > Use [PINNED ORIGINAL SOURCES] and [SUPPORTED RESEARCH PLAN] to execute source reports, accounting claims and terminal-objective diagnostics. Compose the complete generated sections, separate necessary unaudited prose, and verify that [SAVED RESPONSE] matches the generated artifact exactly. Preserve failed attempts and unresolved findings; byte consistency is not a correctness or completeness grade.
 
-### 377. Keep objective conclusions tied to calculated evidence
+### 381. Keep objective conclusions tied to calculated evidence
 
 > Compose [PINNED TERMINAL RESEARCH] with required typed conclusions for [REQUESTED OBJECTIVES]. Distinguish supplied-row capital preservation, conditional mathematical minima and above-threshold probes from an unevaluated DCF closure question. Keep analyst judgments and additional unaudited interpretation explicit, and review the full answer for contradictions.
 
@@ -1828,15 +1844,15 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers reviewing supplied REIT disclosures. Guides: [supplied research](references/supplied-research.md), [reit reconciliation](references/reit-reconciliation.md), [reit sources](references/reit-sources.md), [final report](references/final-report.md), [original source lineage](references/original-source-lineage.md).
 
-### 378. Bind REIT operands and preserve property meaning
+### 382. Bind REIT operands and preserve property meaning
 
 > Use the complete supplied original-source manifest and its external hash to bind REIT monetary operands, reconcile FFO/AFFO/CFO and keep unknown capex overlap conditional. Preserve source-known property fraction meaning and unresolved denominator scope/time. Generate and replay the source report.
 
-### 379. Compose the exact final REIT response
+### 383. Compose the exact final REIT response
 
 > Compose the final REIT response from complete supported source reports. Verify the exact saved first-response bytes against retained originals and review any visibly unaudited prose separately.
 
-### 380. Audit original metadata identity
+### 384. Audit original metadata identity
 
 > Audit explicit scalar metadata mappings against this externally pinned original corpus. Retain declared values alongside unknown or conflicting lineage, without treating matching values as proof of accounting scope.
 
@@ -1845,23 +1861,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Research leads, analysts and teams evaluating a deployment. Guides: [answer review](references/answer-review.md), [buyer qualification](references/buyer-qualification.md), [institutional acceptance](references/institutional-acceptance.md), [INSTALL](INSTALL.md).
 
-### 381. Review the answer the analyst actually receives
+### 385. Review the answer the analyst actually receives
 
 > Review [ORIGINAL REQUEST, SOURCES AND EXACT DELIVERED ANSWER FILES] against [ADOPTED REVIEW PROTOCOL]. Retain itemized findings for currency, period, amount meaning, missing versus supplied-but-unreviewed evidence, omissions and prose/structured disagreement. Calculate coverage and the declared material-error tolerance using answer_review. Identify the reviewer type and preserve unsupported judgments; byte checks do not establish semantic truth.
 
-### 382. Qualify a research-assistant purchase
+### 386. Qualify a research-assistant purchase
 
 > Use the buyer qualification worksheet for [PROPOSED RESEARCH-ASSISTANT PURCHASE]. Specify the deliverable, price and maintenance terms, buyer workflow and comparison alternatives. Map supplied data, rights, confidentiality, operations and value evidence to existing native assessments. Report missing evidence and accountable owners. Apply alpha and execution requirements only where those capabilities are part of the purchase.
 
-### 383. Compare the total cost of analyst workflows
+### 387. Compare the total cost of analyst workflows
 
 > Compare [CURRENT WORKFLOW], [PROPOSED SKILL WORKFLOW] and [AGREED ALTERNATIVE] over [HORIZON AND EXPECTED VOLUME] with common inputs and prespecified criteria. Include work, review and correction effort plus onboarding, model, data, compute and support costs. Keep missing costs unknown and avoid double counting. Distinguish measured human productivity from automated-quality proxies and investment returns.
 
-### 384. Prepare evidence for a team deployment
+### 388. Prepare evidence for a team deployment
 
 > Using [BUYER HOST, DATA SCOPE AND RETAINED EVIDENCE], prepare a scoped qualification record for confidentiality, approved model/tool routes, data freshness and usage rights, restart and rollback, change monitoring and support. Reuse existing host controls and native skill assessors. Show observed failures and unrun checks, keep paid subscriptions optional, and do not infer permission for live orders or a recurring study.
 
-### 385. Set up the skill on a permitted host
+### 389. Set up the skill on a permitted host
 
 > Assess [HOST AND AVAILABLE RUNTIME] for this self-contained skill. Where the host permits dependency installation, use an isolated environment and the bundled requirements, then record actual preflight, fixture and relevant test results. Distinguish missing packages from operating-system incompatibility, direct pins from complete artifact locks, and executed host evidence from unrun templates. Keep unavailable features explicit and do not create a backend or background service.
 
@@ -1870,7 +1886,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers mapping supplied evidence to original requested topics. Guides: [source coverage](references/source-coverage.md).
 
-### 386. Deliver a source-bound coverage map
+### 390. Deliver a source-bound coverage map
 
 > Map the requested topics using the complete supplied corpus. Bind literal original-request topic spans and every original source, retain whole source quotations and explicit access/lineage gaps, and deliver the replayed complete Markdown and JSON files without an unbound factual summary. Keep missing evidence unresolved and prospective discovery unexecuted.
 
@@ -1879,11 +1895,11 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers comparing original analyst events and target histories. Guides: [analyst revisions](references/analyst-revisions.md), [source coverage](references/source-coverage.md).
 
-### 387. Compare source-bound analyst revisions
+### 391. Compare source-bound analyst revisions
 
 > Review the complete supplied analyst history using the native analyst-revision coverage profile. Compare target, EPS and revenue on their own dimensions, retain initiation claims that conflict with earlier firm coverage, distinguish raw corroboration from structured-only fields, and deliver the replayed whole Markdown/JSON pair with unresolved gaps intact.
 
-### 388. Review targets without revision events
+### 392. Review targets without revision events
 
 > Review every dated target record, including targets with no revision event. Preserve issuer and analyst scope, literal currency, basis and horizon labels; explicitly disposition incompatible or missing horizons and conflicting same-time observations. Deliver the complete source-bound Markdown/JSON pair without inferring duration equivalence or independent revision counts.
 
@@ -1892,11 +1908,11 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers reviewing supplied transaction rows and institutional snapshots. Guides: [insider disclosures](references/insider-disclosures.md), [source coverage](references/source-coverage.md).
 
-### 389. Preserve insider row units and mechanisms
+### 393. Preserve insider row units and mechanisms
 
 > Review every supplied insider transaction with its original code, footnote, transaction and filing date, row-local currency and identity limits. Separate awards, exercises and withholding from discretionary purchases or sales. Keep optional arithmetic conditional on listed rows and unknown units, and deliver the replayed complete Markdown/JSON pair.
 
-### 390. Compare reported snapshots and amendments
+### 394. Compare reported snapshots and amendments
 
 > Read every supplied institutional reporting period and filing. Resolve only explicit unambiguous same-scope amendment chains, retain superseded originals and availability dates, calculate scoped snapshot differences, and explain entity, security and current-position limits in the complete replayed answer. Keep unrelated insider currencies and identities unresolved.
 
@@ -1905,23 +1921,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Investors and researchers asking complete questions without managing internal tools. Guides: [ordinary research workflows](references/ordinary-research-workflows.md), [research review cycle](references/research-review-cycle.md), [filing documents](references/filing-documents.md).
 
-### 391. Analyze an earnings announcement
+### 395. Analyze an earnings announcement
 
 > Analyze [company] using the attached current report, earnings-release exhibit and earlier outlook. Explain the reported results and what changed in guidance, retaining periods, currencies and GAAP/non-GAAP distinctions. Handle the research tools and review yourself, correct material errors before delivery, and make missing evidence clear.
 
-### 392. Investigate an event and squeeze hypothesis
+### 396. Investigate an event and squeeze hypothesis
 
 > Investigate [ticker] and [event] as of [cutoff]. Read the actual announcement and available supporting filings, then assess the dated price/volume, short-interest, float and borrow evidence. Separate supported facts from the squeeze hypothesis, check the complete answer yourself and show the remaining gaps. Use free sources first; optional paid access only if already available and useful.
 
-### 393. Review and correct the complete research answer
+### 397. Review and correct the complete research answer
 
 > Check your complete draft against my original question and supplied sources. Review factual support, omitted topics, periods, units and contradictory conclusions; correct identified material problems and rerun affected calculations. Preserve the initial draft, use an independent reviewer if the host supports one, and show unresolved findings without asking me to fill out technical review forms.
 
-### 394. Read reported ownership from the actual filing
+### 398. Read reported ownership from the actual filing
 
 > Read this Schedule 13D or 13G document and its supplied amendments. Explain the supported facts for each reporting person, the reported security class and ownership/voting/dispositive fields, with precise source passages or XML locations. Keep missing facts and unresolved amendment relationships explicit; do not infer today's holdings or add overlapping reporting-person totals.
 
-### 395. Complete research when an exhibit is unavailable
+### 399. Complete research when an exhibit is unavailable
 
 > Analyze the supplied earnings or event documents. If a referenced exhibit or essential observation cannot be accessed, complete the supported parts and state exactly what remains unknown. Review the whole answer and keep those limitations visible rather than inventing the missing contents or treating the research as fully verified.
 
@@ -1930,27 +1946,27 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers refreshing earlier work or assessing event evidence on their chosen host. Guides: [research refresh](references/research-refresh.md), [options activity](references/options-activity.md), [workflow setup](references/workflow-setup.md).
 
-### 396. Update previous research on demand
+### 400. Update previous research on demand
 
 > Update this retained research bundle as of [cutoff]. Recheck the relevant permitted sources, preserve the earlier answer, recompute affected calculations and explain what changed. Distinguish verified unchanged information from anything you could not recheck. Handle the tools and review yourself.
 
-### 397. Handle a corrected or withdrawn source
+### 401. Handle a corrected or withdrawn source
 
 > Revisit this research using the attached corrected announcement and source-check evidence. Identify the affected facts and calculations, preserve the superseded analysis, and explain which conclusions changed or remain unresolved. Review the complete updated answer.
 
-### 398. Analyze supplied options activity
+### 402. Analyze supplied options activity
 
 > Analyze these permitted options-chain and trade-print exports as of [cutoff]. Preserve contract terms, multipliers, currencies and timestamps; separate quotes from trades, corrections from additional volume, and daily volume from dated open interest. Explain supported observations without inferring buyer intent or dealer positioning.
 
-### 399. Reassess squeeze evidence with dated float
+### 403. Reassess squeeze evidence with dated float
 
 > Use these dated float-share and short-interest observations, borrow snapshots and market records to reassess the squeeze hypothesis for [ticker]. Reconcile security identity, share basis and reporting dates before calculating ratios. Keep conflicts and missing evidence visible; free sources first, paid access only if already supplied and useful.
 
-### 400. Set up this workflow on the current host
+### 404. Set up this workflow on the current host
 
 > Prepare this skill for [earnings research/event research/research refresh/options activity] on the current host. Check the tools and dependencies actually available, run a bounded representative exercise when permitted, and resolve recoverable setup issues. Report any missing capability and supported fallback without requiring a backend.
 
-### 401. Recover from unavailable tools or sources
+### 405. Recover from unavailable tools or sources
 
 > Complete the supported parts of this research with the tools and supplied files available here. Diagnose the missing dependency or source access, choose a supported fallback, and preserve the failed attempt and remaining limitations. Do not claim another host or unavailable capability has been tested.
 
@@ -1959,19 +1975,19 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers using free sources and retained observations. Guides: [paper screening and pricing](references/paper-screening-and-pricing.md), [analyst research](references/analyst-research.md), [news and guidance](references/news-and-guidance.md), [financial normalization](references/financial-normalization.md), [strategy playbook](references/strategy-playbook.md).
 
-### 402. Audit a low-risk paper shortlist
+### 406. Audit a low-risk paper shortlist
 
 > Repeat this lowest-expected-shortfall screen as of the supplied cutoff. Show names with empty earnings calendars, pending deals, shell-company status or pinned prices before ranking. Check conflicting provider recommendations and negative-base revisions. Show which names remain eligible and why.
 
-### 403. Reconcile a missing paper mark
+### 407. Reconcile a missing paper mark
 
 > Using the retained closes and status checks, reconstruct the common selection anchor and the paper marks. Show carried prices with their prior bar dates, unresolved halts, and later corrections. Keep the original as-of valuation alongside the revision.
 
-### 404. Review finalists from mixed sources
+### 408. Review finalists from mixed sources
 
 > Batch the finalists, retain provider-specific analyst consensus, import the supplied news and compare material flags with the visible source text. Report which issuer metrics are verified against filings, which are vendor observations, and whether eight quarters support a TTM comparison.
 
-### 405. Compare exit rules and risk inputs
+### 409. Compare exit rules and risk inputs
 
 > Freeze equal-weight sizing with the supplied cap and costs. Compare the supplied mean-reversion exits and sector-rotation rules on identical holdouts. For requested GARCH and daily French factors, check dependencies, source vintage and aligned sessions before reporting model results.
 

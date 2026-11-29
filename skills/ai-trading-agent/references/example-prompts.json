@@ -865,7 +865,8 @@
         "references/financial-normalization.md",
         "references/quant-workbench.md",
         "references/quant-data-contracts.md",
-        "references/source-access.md"
+        "references/source-access.md",
+        "references/nasdaq-night-session.md"
       ],
       "prompts": [
         {
@@ -915,6 +916,10 @@
         {
           "title": "Research with optional subscriptions across every tool",
           "prompt": "Research [REQUEST] using relevant accessible free sources by default across market data, fundamentals, news, analysts, options, macro, portfolio/risk and historical/backtest tools. I may provide existing paid access through the host. Use it only where it adds useful freshness, fields or coverage, preserving primary-source attribution and actual entitlement. If paid access is missing, expired or capped, continue supported free research and calculations and report the exact remaining gaps. Do not require a purchase, start a trial, infer a working API from a dashboard subscription or label delayed data live. Preserve any explicit offline or source-exclusive contract."
+        },
+        {
+          "title": "Audit Nasdaq overnight bars",
+          "prompt": "I have a regular-hours OHLCV export and a separate Nasdaq night feed. For the trade date December 7, 2026, audit their 15-minute coverage through 03:55 ET. Identify the expected closing stub, missing intervals, and what the regular-hours file can establish."
         }
       ]
     },
@@ -982,7 +987,8 @@
       "guides": [
         "references/quant-workbench.md",
         "references/research-methods.md",
-        "references/strategy-playbook.md"
+        "references/strategy-playbook.md",
+        "references/nasdaq-night-session.md"
       ],
       "prompts": [
         {
@@ -1012,6 +1018,10 @@
         {
           "title": "Run the daily trend baseline",
           "prompt": "Run the bundled daily SMA research baseline on [AUDITED DAILY DATA]. Use its actual chronological rules and costs, compare it with a passive baseline and explain why a successful replay does not establish a profitable strategy."
+        },
+        {
+          "title": "Replay the night-to-morning transition",
+          "prompt": "Replay a paper limit order near the end of the Nasdaq night session. Carry any unfilled quantity through the cutoff according to its actual terms. Evaluate Monday's 09:30 ET opening-range breakout separately and show which bars and costs support each result."
         }
       ]
     },
@@ -1152,7 +1162,8 @@
         "references/short-term-trading.md",
         "references/strategy-playbook.md",
         "references/portfolio-decision-calculations.md",
-        "references/planning-input-roles.md"
+        "references/planning-input-roles.md",
+        "references/nasdaq-night-session.md"
       ],
       "prompts": [
         {
@@ -1182,6 +1193,14 @@
         {
           "title": "Handle losses and closing risk",
           "prompt": "Review today's marked positions, trades and pending orders. Explain realized/unrealized losses, gap and closing risk, and possible responses as advice. Report the actual host/broker state without imposing a new-entry stop or requiring a monitoring lease."
+        },
+        {
+          "title": "Research an overnight catalyst",
+          "prompt": "It is 21:30 ET on Sunday, December 6, 2026. Build a paper watchlist from the supplied Nasdaq quotes, news and analyst changes available by that time. Show each observation's timestamp, session and trade date. Use comparable night-session volume and spreads, and tell me where the feed is missing."
+        },
+        {
+          "title": "Check a Nasdaq night-session handoff",
+          "prompt": "Review this proposed Nasdaq night limit order against the exact broker, account, instrument, halt status and time in force. Show the evidence and the session cutoff. If the host only advertises extended hours, explain what eligibility remains unknown. Prepare the handoff for review."
         }
       ]
     },

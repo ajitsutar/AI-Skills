@@ -10,6 +10,7 @@ import argparse
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 import json
+from pathlib import Path
 import sys
 
 
@@ -78,7 +79,8 @@ def order_denomination(payload, requested_basis):
     }
 
 
-def handoff(payload=None, *, source='execution_handoff', submission_evidence=None, requested_basis=None):
+def handoff(payload=None, *, source='execution_handoff', submission_evidence=None, requested_basis=None,
+            xnas_night=None):
     """Return an informational handoff, never execution permission or a refusal.
 
     Any research state, order basis or missing optional fact is passed through.
@@ -95,6 +97,10 @@ def handoff(payload=None, *, source='execution_handoff', submission_evidence=Non
         result['order_denomination'] = denomination
     if submission_evidence is not None:
         result['submission_capabilities'] = describe_submission(submission_evidence)
+    if xnas_night is not None:
+        from nasdaq_night_orders import assess
+        order = payload.get('arguments', payload) if isinstance(payload, dict) else {}
+        result['xnas_night_assessment'] = assess(order, xnas_night)
     return result
 
 
@@ -171,15 +177,27 @@ def cli(source='execution_handoff'):
     # Old callers can keep their operation/runtime arguments during migration.
     # They are descriptive only: no path is opened and no operation is executed.
     parser.add_argument('legacy_arguments', nargs='*')
-    parser.add_argument('--describe-submission', action='store_true',
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--describe-submission', action='store_true',
                         help='Read three evidence dimensions from standard input and report their observed statuses')
+    mode.add_argument('--xnas-night', type=Path, metavar='CONTEXT.json',
+                      help='Assess an explicit Nasdaq Night Session plan against supplied evidence as of its timestamp')
     parser.add_argument('--order-basis', choices=('native-dollar-market', 'share-quantity-market'),
                         help='Describe the requested denomination even when a conceptual workflow supplies no amount')
     args = parser.parse_args()
     raw = sys.stdin.read()
-    payload = json.loads(raw) if raw.strip() else {}
-    result = (handoff(source=source, submission_evidence=payload, requested_basis=args.order_basis) if args.describe_submission
-              else handoff(payload, source=source, requested_basis=args.order_basis))
+    read_json = json.loads
+    if args.xnas_night:
+        from execution_policy import parse_json
+        read_json = parse_json
+    payload = read_json(raw) if raw.strip() else {}
+    if args.describe_submission:
+        result = handoff(source=source, submission_evidence=payload, requested_basis=args.order_basis)
+    else:
+        night = read_json(args.xnas_night.read_text(encoding='utf-8-sig')) if args.xnas_night else None
+        if args.xnas_night and not isinstance(night, dict):
+            parser.error('--xnas-night requires a JSON evidence object')
+        result = handoff(payload, source=source, requested_basis=args.order_basis, xnas_night=night)
     if args.legacy_arguments:
         result['legacy_arguments_not_executed'] = args.legacy_arguments
     print(json.dumps(redact_private(result), indent=2, allow_nan=False))
