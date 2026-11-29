@@ -20,6 +20,77 @@ discretionary final recommendation. For broad fundamental acquisition, follow
 arithmetic and research coverage before the strict evidence review described here.
 Public candidates and Eligible selections are distinct outputs.
 
+## Prepare a blinded A/B comparison
+
+When the deliverable is a comparison design, provide the runnable common inputs
+and the coordinator's procedure even if no model has answered. Prepare the
+complete campaign with its original job IDs and raw data, explicit defaults,
+units, seeds, cutoff, model instructions, commands and response schema. For a
+workbench campaign, prepare the job document once. Give each arm the same
+`run` and `verify` commands for it. State where to retain the first text answer,
+structured rows, unrounded bundle, command streams and runtime details.
+
+Use `scripts/blind_comparison.py PLAN.json --plan-sha256 HASH --source-root DIR
+--skill-sha256 MANIFEST_HASH --output COMMON.zip` to create one ZIP to deliver
+unchanged to both arms. PLAN is a private allowlist, for example
+`{"inputs":[{"path":"campaign.json","sha256":"…","roles":["contract","raw_input"]},{"path":"instructions.md","sha256":"…","roles":["commands","response_schema"]}]}`.
+The archive preserves the complete manifest-listed skill under `skill/` and
+each listed input under `inputs/`. Write commands for that layout. Supply both
+original raw inputs and any prepared configuration. Inspect the listed bytes for
+answer keys, personal paths and prior results before delivery. Role declarations
+and hashes identify chosen files and cannot determine their meaning. Return
+the archive and its digest, leaving the input plan, assignments and rubric in
+private coordinator custody.
+
+1. Randomly assign opaque labels to fresh isolated sessions. Keep the mapping
+   with a coordinator outside both sessions and the evaluator's view. Record the
+   delivered digest, actual model/effort when exposed, dependency versions,
+   access, context limitations, and wall-clock runtime per arm. Preserve the
+   exact first answers and tool outputs with receipt times and hashes. Give the
+   evaluator anonymized copies and retain the originals privately.
+2. Grade each arm against the contract, raw evidence and independently checked
+   reference calculations before comparing arms. Join on every requested job ID
+   and operation. For each numeric field record raw values, units, basis and the
+   prespecified absolute/relative tolerance. Record exact rejection statuses,
+   reasons, excluded identities and nested partial results separately. Compare
+   decisions, thresholds and resulting actions explicitly. Matching a wrong
+   value or decision cannot earn correctness. Keep missing, extra and rejected
+   rows and report denominators.
+3. Score each explanation separately for evidence use, linking calculations to
+   conclusions, and appropriate uncertainty. Retain a reason for each score.
+   Freeze individual grades and discrepancies before revealing identities. If an
+   arm is missing, report which outputs exist and leave pairwise agreement and
+   the winner unevaluated. A local rehearsal may establish reference values only.
+
+For a job-based campaign, deliver the common ZIP and a separate private
+coordinator package before collecting answers. After building the common ZIP, run
+`python -B scripts/blind_evaluation.py prepare COMMON.zip DIGEST inputs/CAMPAIGN.json COORDINATOR.zip`.
+This opens the common ZIP, checks its inventory and bundled skill, and derives
+blank A, B and pair worksheets from its job roster. Give the coordinator both
+verified paths and hashes. Keep COORDINATOR.zip in private custody. Unpack a
+working copy of its worksheets there when real answers arrive. If a required
+file cannot be built or retained, identify the missing file and the observed
+failure. A local numerical replay supplies a private reference for later grading.
+
+To generate one worksheet separately, use `python -B scripts/blind_evaluation.py MODE COMMON.zip DIGEST inputs/CAMPAIGN.json OUTPUT.json` with `A`, `B` or `pair`. Keep the worksheets outside the participant ZIP.
+For a captured evidence run on Windows, unpack to a short canonical private root
+before the first command and keep that same helper and evidence path through seal and export.
+
+Privately retain the unmodified first response and capture receipt per arm. The
+receipt records when and where it was collected, runtime, configuration, access
+and custody limitations. Fill each arm sheet independently with relative-file
+references `{"path":"...","sha256":"..."}` for `original` and `receipt`. For
+every job and dimension enter `pass`, `fail`, `unresolved` or `not_applicable`
+and the supporting finding, including values/tolerance or an explicit reason.
+Freeze both sheets. With identities still blinded, the comparison reviewer binds
+each frozen grade file in `grade_files` and records `agree`, `disagree`,
+`unresolved` or `not_applicable` with evidence for each row. A missing
+arm's grade file stays null. Save the completed pair sheet outside the kit; run
+`python -B scripts/blind_evaluation.py compare COMMON.zip DIGEST inputs/CAMPAIGN.json REPORT.json --pair-sheet PAIR.json --private-root DIR`.
+Return the requested private kit/blank evaluator to the coordinator with paths,
+hashes and execution limitations. Evidence identity, grading and cross-arm
+agreement are separate fields; researcher review is needed for all judgments.
+
 ## Establish the actual implementation and experiment
 
 Read the supplied package's `VERSION` and `SKILL.md`, run

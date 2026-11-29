@@ -1,5 +1,9 @@
 """Run retained offline quant requests and export a canonical, replayable report.
 
+To prepare a blinded comparison, use the design command on the input campaign:
+  python -B scripts/quant_report.py design CAMPAIGN --private-output-dir EXISTING_PRIVATE_DIR
+It creates common.zip for both arms and coordinator.zip for private custody and evaluation.
+
 Accepts the existing workbench document. A job may instead supply inputs_source
 {path, sha256, pointer}; its entire input object is selected from that local JSON
 file without overrides. Operations are always explicit and allowlisted. This
@@ -166,6 +170,8 @@ def build(raw, source_reader, include_source_text=False, compact_evidence=False)
 
 
 def run(source, output, include_source_text=False, compact_evidence=False):
+    from review_packet import no_links
+    original_source, original_output = source, output
     source, output = report_facts.local_path(source), report_facts.local_path(output)
     require(not output.is_relative_to(ROOT), 'OUTPUT_OUTSIDE_SKILL_REQUIRED')
     require(not output.exists(), 'NEW_OUTPUT_DIRECTORY_REQUIRED')
@@ -175,13 +181,38 @@ def run(source, output, include_source_text=False, compact_evidence=False):
         report_facts.local_path(path)
         return report_facts.local_path(source.parent / path).read_bytes()
 
-    artifacts = build(source.read_bytes(), read_source, include_source_text, compact_evidence)
+    raw = source.read_bytes()
+    artifacts = build(raw, read_source, include_source_text, compact_evidence)
+    request = report_facts.strict_json(raw)
+    archives = {}
+    if workbench.comparison_requested(request.get('contract')):
+        from blind_design import delivery
+        no_links(original_output)
+        no_links(original_source)
+        # Only the selected job inputs belong in the common kit. Source containers, paths,
+        # computed results and any report artifacts are private to the original run.
+        participant_raw = raw
+        if any('inputs_source' in job for job in request['jobs']):
+            participant_raw = artifacts['prepared.json']
+        archives, binding = delivery(participant_raw, output.parent)
+        receipt = report_facts.strict_json(artifacts.pop('receipt.json'))
+        receipt['comparison_delivery'] = binding
+        artifacts['receipt.json'] = encoded(receipt)
     if compact_evidence:
         store = evidence_storage.ArtifactStore(output, create=True)
+        if archives:
+            output.chmod(0o700)
+        for name, content in archives.items():
+            from institutional_research import _publish
+            _publish(output/name, content)
         for name, content in artifacts.items():
             store.write(name, content)
         return report_facts.strict_json(artifacts['receipt.json'])
-    output.mkdir()  # Exclusive, after all analysis: never overwrite a prior run.
+    output.mkdir(mode=0o700 if archives else 0o777)  # Exclusive, after analysis.
+    if archives:
+        from institutional_research import _publish
+        for name, content in archives.items():
+            _publish(output/name, content)
     for name, content in artifacts.items():
         with (output / name).open('xb') as handle:
             handle.write(content)
@@ -210,6 +241,24 @@ def verify(directory, storage=None, prefix=''):
                 or re.fullmatch(r'source-\d{4,}\.json', name), 'ARTIFACT_NAME_INVALID')
         require(sha(reader.read(name)) == expected_hash, 'ARTIFACT_HASH_MISMATCH')
     raw = reader.read('request.json')
+    if 'comparison_delivery' in receipt:
+        from blind_comparison import checked_bytes
+        from review_packet import no_links
+        from io import BytesIO
+        from zipfile import ZipFile
+        binding = receipt['comparison_delivery']
+        request = report_facts.strict_json(raw)
+        require(workbench.comparison_requested(request['contract']) and binding['observed_arms'] == []
+                and binding['pair_status'] == 'UNEVALUATED' and binding['common_kit'] == 'common.zip'
+                and binding['private_worksheets'] == 'coordinator.zip', 'COMPARISON_DELIVERY_BINDING_MISMATCH')
+        participant_raw = reader.read('prepared.json') if any('inputs_source' in j for j in request['jobs']) else raw
+        common = checked_bytes(no_links(directory/'common.zip'), binding['kit_sha256'])
+        private = checked_bytes(no_links(directory/'coordinator.zip'), binding['private_worksheets_sha256'])
+        with ZipFile(BytesIO(common)) as kit, ZipFile(BytesIO(private)) as worksheets:
+            require(kit.read('inputs/campaign.json') == participant_raw and sha(participant_raw) == binding['input_sha256']
+                    and sha(kit.read('skill/PACKAGE-MANIFEST.json')) == binding['skill_manifest_sha256']
+                    and all(report_facts.strict_json(worksheets.read(n+'.json'))['kit_sha256'] == binding['kit_sha256']
+                            for n in ('A','B','pair')), 'COMPARISON_ARCHIVE_BINDING_MISMATCH')
     materialized, sources, source_artifacts = resolve_request(raw, lambda path, index: reader.read(f'source-{index:04d}.json'))
     prepared, bindings = prepare_request(materialized)
     require(set(expected) == set(source_artifacts) | {'prepared.json', 'bindings.json', 'bundle.json', 'facts.json', 'analysis.json', 'report.md'}, 'ARTIFACT_SET_MISMATCH')
@@ -237,16 +286,27 @@ def verify(directory, storage=None, prefix=''):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('run', 'verify'))
+    parser.add_argument('command', choices=('run', 'verify', 'design'))
     parser.add_argument('input')
     parser.add_argument('--private-output-dir')
     parser.add_argument('--include-source-text', action='store_true')
     parser.add_argument('--compact-evidence', action='store_true', help='Compressed source-bound artifacts and on-demand full fact projection.')
     args = parser.parse_args()
     try:
-        if args.command == 'run':
-            require(args.private_output_dir is not None, 'PRIVATE_OUTPUT_DIRECTORY_REQUIRED')
-            run(args.input, args.private_output_dir, args.include_source_text, args.compact_evidence)
+        if args.command == 'design':
+            require(args.private_output_dir and not args.include_source_text and not args.compact_evidence, 'DESIGN_NEEDS_EXISTING_PRIVATE_DIRECTORY')
+            from blind_design import design
+            result = design(Path(args.input), Path(args.private_output_dir))
+            print(json.dumps(result, indent=2))
+        elif args.command == 'run':
+            if args.private_output_dir is None:
+                parser.error('run requires --private-output-dir NEW_DIRECTORY. Repeat the same command with '
+                             'a new directory beneath a private parent you choose. No report or archives were written. '
+                             'For comparison kits alone, use the design command printed by workbench prepare '
+                             'for the original raw campaign and an existing coordinator-only directory.')
+            result = run(args.input, args.private_output_dir, args.include_source_text, args.compact_evidence)
+            if 'comparison_delivery' in result:
+                print('Comparison prepared in the private report directory. Give common.zip to each arm and retain coordinator.zip privately. No arm outcomes have been observed.')
         else:
             require(args.private_output_dir is None and not args.include_source_text and not args.compact_evidence, 'VERIFY_OPTIONS_INVALID')
             result = verify(args.input)

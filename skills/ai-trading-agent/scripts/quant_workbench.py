@@ -1,6 +1,9 @@
 """Versioned, replayable offline quant jobs with an explicit operation allowlist.
 
 No input-supplied imports, expressions, executable code, URLs or order actions.
+To prepare a blind comparison before either arm answers, run
+quant_workbench.py design CAMPAIGN --private-output-dir EXISTING_PRIVATE_DIR.
+Give each arm the same common.zip and keep coordinator.zip with the evaluator.
 Cross-model agreement means identical inputs/contracts plus verified calculations.
 Use report BUNDLE --private-output-dir DIRECTORY --expected-sha256 RECEIPT_HASH
 to render source-bound job pointers and modeled-equity facts from retained bytes.
@@ -14,6 +17,7 @@ import inspect
 import json
 import math
 import platform
+import re
 import sys
 from pathlib import Path
 from numpy.linalg import LinAlgError
@@ -279,6 +283,23 @@ def implementation_hash():
     return digest(sources)
 
 
+def comparison_requested(contract):
+    """Prefer an explicit mode; recognize structured cross-model test purpose identifiers."""
+    if not isinstance(contract, dict):
+        return False
+    if 'comparison_mode' in contract:
+        return contract['comparison_mode'] in ('blind', 'cross_model')
+    purpose = contract.get('purpose')
+    if not isinstance(purpose, str) or not re.fullmatch(r'[A-Za-z]+(?:[_-][A-Za-z]+)*', purpose):
+        return False
+    words = purpose.upper().replace('-', '_').split('_')
+    if any(word in ('NO', 'NOT', 'NON', 'DISABLE', 'DISABLED', 'WITHOUT') for word in words):
+        return False
+    cross_model = any(pair == ('CROSS', 'MODEL') for pair in zip(words, words[1:]))
+    return (cross_model or 'BLIND' in words or 'BLINDED' in words) and any(
+        word in ('TEST', 'COMPARISON', 'EVALUATION') for word in words)
+
+
 def operation_catalog():
     """Describe actual allowlisted interfaces; no guessed model-specific defaults."""
     operations = {}
@@ -288,6 +309,10 @@ def operation_catalog():
             'required': [k for k, p in parameters.items() if p.default is inspect.Parameter.empty],
             'defaults': {k: p.default for k, p in parameters.items() if p.default is not inspect.Parameter.empty}}
     return {'implementation_sha256': implementation_hash(), 'operations': operations,
+            'blind_comparison': {
+                'prepare': 'quant_workbench.py design CAMPAIGN --private-output-dir EXISTING_PRIVATE_DIR',
+                'distribution': 'Give the same common.zip to each arm. Keep coordinator.zip private.',
+                'assessment': 'Grade each original independently, then compare. A run or replay checks one bundle.'},
             'scope': 'Offline computations only; required observations are not supplied by these defaults.'}
 
 
@@ -520,13 +545,36 @@ def compare(left, right):
             'limitation': 'Tests calculation/rejection compatibility only; does not test model-selected data, narrative, strategy alpha or future investment results.'}
 
 
+def comparison_command(source):
+    """Render the local design command without printing absolute paths or campaign contents."""
+    import os
+    import shlex
+
+    def argument(path, variable):
+        try:
+            relative = os.path.relpath(path, Path.cwd())
+        except ValueError:  # Inputs on different Windows volumes
+            relative = None
+        if relative is None or not Path(path).absolute().is_relative_to(Path.cwd().parent) or any(ord(c) < 32 or ord(c) == 127 for c in relative):
+            return '$env:' + variable if os.name == 'nt' else '"$' + variable + '"'
+        if os.name == 'nt':
+            return "'" + relative.replace("'", "''") + "'"
+        return shlex.quote(relative)
+
+    script = argument(Path(__file__).resolve(), 'WORKBENCH_SCRIPT')
+    campaign = argument(source, 'ORIGINAL_CAMPAIGN')
+    private = '$env:PRIVATE_DIR' if os.name == 'nt' else '"$' + '{PRIVATE_DIR:?Choose an existing coordinator-only directory}"'
+    return f'python -B {script} design {campaign} --private-output-dir {private}'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['operations', 'prepare', 'run', 'verify', 'compare', 'report'])
+    parser.add_argument('command', choices=['operations', 'prepare', 'run', 'verify', 'compare', 'design', 'report'])
     parser.add_argument('input', nargs='?', type=Path)
     parser.add_argument('other', nargs='?', type=Path)
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--private-output-dir', type=Path, help='Existing private destination for stored report artifacts')
+    parser.add_argument('--private-output-dir', type=Path,
+                        help='Existing private destination for comparison archives or stored report artifacts')
     parser.add_argument('--expected-sha256', help='Original source receipt digest for report')
     parser.add_argument('--verify-existing', action='store_true', help='Compare existing report artifacts to the supplied source')
     args = parser.parse_args()
@@ -539,17 +587,51 @@ def main():
         return
     if args.expected_sha256 is not None or args.verify_existing:
         parser.error('--expected-sha256 and --verify-existing apply only to report')
-    if args.private_output_dir is not None:
-        parser.error('--private-output-dir applies only to report')
+    if args.command == 'design':
+        if args.input is None or args.private_output_dir is None or args.other or args.output:
+            parser.error('Use design CAMPAIGN --private-output-dir EXISTING_PRIVATE_DIR')
+        from blind_design import design
+        print(json.dumps(design(args.input, args.private_output_dir), indent=2, allow_nan=False))
+        return
+    if args.private_output_dir is not None and args.command not in ('prepare', 'run'):
+        parser.error('--private-output-dir is available with design, prepare, run or report')
     if args.command != 'operations':
         require(args.input is not None, 'INPUT_REQUIRED')
-        document = json.loads(args.input.read_text(encoding='utf-8-sig'))
+        raw = args.input.read_bytes()
+        document = json.loads(raw.decode('utf-8-sig'))
     if args.command == 'operations':
         result = operation_catalog()
-    elif args.command == 'prepare':
-        result = prepare(document)
-    elif args.command == 'run':
-        result = freeze(document)
+    elif args.command in ('prepare', 'run'):
+        comparing = comparison_requested(document.get('contract'))
+        if args.private_output_dir is not None and not comparing:
+            parser.error('A private comparison directory requires a declared comparison campaign.')
+        if args.private_output_dir is not None:
+            from review_packet import no_links, root_path
+            private = root_path(args.private_output_dir)
+            targets = {private/'common.zip', private/'coordinator.zip'}
+            protected = {no_links(args.input).resolve()}
+            if args.output:
+                output = no_links(args.output)
+                require(not output.exists() and output.parent.is_dir() and not output.resolve().is_relative_to(ROOT), 'NEW_EXTERNAL_OUTPUT_REQUIRED')
+                protected.add(output.resolve())
+            require(targets.isdisjoint(protected), 'SEPARATE_SOURCE_AND_DELIVERABLES_REQUIRED')
+        result = prepare(document) if args.command == 'prepare' else freeze(document)
+        if comparing:
+            if args.private_output_dir is not None:
+                from blind_design import checked_participant_contract, design_bytes
+                checked_participant_contract(raw)
+                design_bytes(raw, private)
+                print('Comparison prepared. Give common.zip to each arm and retain coordinator.zip privately.', file=sys.stderr)
+            else:
+                print('Comparison files pending. Set PRIVATE_DIR to an existing coordinator-only directory. '
+                      'Use the same interpreter and working directory. If the command references '
+                      'WORKBENCH_SCRIPT or ORIGINAL_CAMPAIGN, set that variable to the corresponding original path.', file=sys.stderr)
+                print(comparison_command(args.input), file=sys.stderr)
+                if args.command == 'run':
+                    print('If the selected input is a prepared derivative, use the design command printed by prepare '
+                          'for the original raw campaign instead.', file=sys.stderr)
+                print('Deliver common.zip to both arms and keep coordinator.zip private. '
+                      'No participant results are needed to prepare the files.', file=sys.stderr)
     elif args.command == 'verify':
         stored_report_command = ('To report from the original stored bytes, use quant_workbench.py report "' +
                                  str(args.input) + '" --private-output-dir EXISTING_PRIVATE_DIR --expected-sha256 ORIGINAL_RECEIPT_HASH')
@@ -561,7 +643,8 @@ def main():
             raise
         print(stored_report_command, file=sys.stderr)
     else:
-        require(args.other is not None, 'SECOND_BUNDLE_REQUIRED')
+        require(args.other is not None, 'SECOND_BUNDLE_REQUIRED for comparing completed calculations. '
+                'To prepare both arms before answers arrive, use design CAMPAIGN --private-output-dir EXISTING_PRIVATE_DIR.')
         result = compare(document, json.loads(args.other.read_text(encoding='utf-8-sig')))
     if args.output:
         require(not args.output.resolve().is_relative_to(ROOT), 'OUTPUT_OUTSIDE_SKILL_REQUIRED')
