@@ -115,7 +115,7 @@ not just `SKILL.md`. Everything specific to that skill stays in that folder.
 | Skill folder | Installation |
 |---|---|
 | [concert-ticket-checkout](skills/concert-ticket-checkout) | [Guide](skills/concert-ticket-checkout/INSTALL.md) |
-| [create-guitar-karaoke](skills/create-guitar-karaoke) | [Guide](skills/create-guitar-karaoke/INSTALL.md) |
+| [create-guitar-karaoke](skills/create-guitar-karaoke) | [Guide](skills/create-guitar-karaoke/INSTALL.md) · [Prompt examples](skills/create-guitar-karaoke/EXAMPLE-PROMPTS.md) |
 | [create-karaoke-video](skills/create-karaoke-video) | [Guide](skills/create-karaoke-video/INSTALL.md) |
 | [deal-watch-alerts](skills/deal-watch-alerts) | [Guide](skills/deal-watch-alerts/INSTALL.md) |
 | [linkedin-knowledge-digest](skills/linkedin-knowledge-digest) | [Guide](skills/linkedin-knowledge-digest/INSTALL.md) |

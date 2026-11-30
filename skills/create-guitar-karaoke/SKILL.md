@@ -9,6 +9,8 @@ Create a practice MP3 from a lawfully obtained song, keep the vocals and other i
 
 Resolve `scripts/` and `references/` relative to this `SKILL.md`, never relative to the current working directory.
 
+For copy-ready requests, see [Guitar karaoke prompt examples](EXAMPLE-PROMPTS.md). Use the target-and-timing table there when someone asks what they can make or how to ask for a particular mix.
+
 ## Resolve the Request
 
 Identify four things before processing:
