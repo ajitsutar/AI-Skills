@@ -7,6 +7,8 @@ description: Build, run, or amend recurring deal watches for specific targets or
 
 ## Overview
 
+For prompts you can adapt to start, test, or change a watch, see [Example prompts](EXAMPLE-PROMPTS.md).
+
 Use `targeted` mode to find offers that meet saved requirements. Use `hottest` mode to find noteworthy offers without a predetermined item or price cap. Popularity selects what to inspect; only current merchant evidence can qualify an offer.
 
 ## Quick Workflow

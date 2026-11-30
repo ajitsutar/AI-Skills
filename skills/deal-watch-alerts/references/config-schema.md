@@ -182,13 +182,4 @@ Use this shape when handing candidates to `scripts/deal_memory.py`:
 }
 ```
 
-## Example User Prompt
-
-```text
-Use $deal-watch-alerts to watch:
-- Use hottest mode with discovery from credible current deal feeds.
-- Exclude the makers and categories in my saved config, not my chat history.
-- Also check my explicitly configured target against its own cap and required contents.
-- Notify: post in chat and send SMS through my email-to-SMS gateway
-- Memory file: ./deal_alert_memory.json
-```
+For user-facing requests that map to these fields, see [Example prompts](../EXAMPLE-PROMPTS.md).

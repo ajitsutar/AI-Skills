@@ -1,5 +1,7 @@
 # Install deal-watch-alerts
 
+Already installed? [Choose an example prompt](EXAMPLE-PROMPTS.md) for the kind of watch you want.
+
 This folder is the complete skill source package. Keep `SKILL.md` and all its
 subfolders together. No files from another skill or the repository root are
 required to use it. Runtime tools, Python/Node packages, model downloads and
