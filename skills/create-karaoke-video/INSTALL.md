@@ -27,6 +27,8 @@ license does not replace the terms of separately installed tools, models, or fon
 
 ## Codex or another Agent Skills host
 
+After installation, choose a starter from [Karaoke video prompt examples](EXAMPLE-PROMPTS.md).
+
 Copy this entire `create-karaoke-video` folder into the skills directory used by your host.
 Do not install two copies of the same skill. Select `$create-karaoke-video` in Codex, or use
 your host's skill selector. `agents/openai.yaml` supplies Codex presentation metadata.

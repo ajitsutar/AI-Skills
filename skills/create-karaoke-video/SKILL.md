@@ -20,7 +20,9 @@ Minimum useful inputs:
 - Lyrics pasted in chat or provided as a text file.
 - Vocal-removal preference: remove vocals, keep original audio, or make both.
 
-Prompt template to offer users:
+For copyable prompts by audio mode, timing source, separator, preview, or export, see [Karaoke video prompt examples](EXAMPLE-PROMPTS.md).
+
+Quick start:
 
 ```text
 Use the create-karaoke-video skill to create a YouTube-ready karaoke video from this audio file:
