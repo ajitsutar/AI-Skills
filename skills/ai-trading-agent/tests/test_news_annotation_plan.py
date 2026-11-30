@@ -4,12 +4,12 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from annotation_kit import testing_plan
+import annotation_kit
 
 
 class NewsAnnotationPlanTests(unittest.TestCase):
     def test_blinded_plan_and_outcomes_remain_unpopulated(self):
-        plan = testing_plan([{'id':'source-one','prediction':'confidential prediction','outcome':18431}])
+        plan = annotation_kit.testing_plan([{'id':'source-one','prediction':'confidential prediction','outcome':18431}])
         self.assertNotIn('confidential prediction',json.dumps(plan))
         self.assertNotIn('18431',json.dumps(plan))
         self.assertEqual(plan['scored_units'],0)

@@ -3,6 +3,7 @@ import argparse
 import io
 import json
 from pathlib import Path, PurePosixPath
+import re
 import zipfile
 
 from institutional_research import _publish
@@ -17,6 +18,37 @@ def checked_bytes(path, digest):
     data = read(path)
     require(raw_hash(data) == digest, 'FROZEN_BYTES_DIFFER')
     return data
+
+
+def frontmatter_prefix(data):
+    """Exact bytes through the closing YAML delimiter, including its line ending."""
+    opening = re.match(rb'---\r?\n', data)
+    if opening:
+        closing = re.compile(rb'^---\r?\n', re.MULTILINE).search(data, opening.end())
+        if closing:
+            return data[:closing.end()]
+    return b''
+
+
+def skill_member_bytes(skill, name, digest, manifest):
+    path = relative(skill, name)
+    if name != 'SKILL.md' or 'skill_md_frontmatter' not in manifest:
+        return checked_bytes(path, digest)
+    installed = read(path)
+    if raw_hash(installed) == digest:
+        return installed
+
+    header = manifest['skill_md_frontmatter']
+    require(isinstance(header, str), 'FROZEN_BYTES_DIFFER')
+    header = header.encode('utf-8')
+    require(header and frontmatter_prefix(header) == header, 'FROZEN_BYTES_DIFFER')
+    # Some loaders also consume the single blank line between metadata and body.
+    newline = b'\r\n' if header.endswith(b'\r\n') else b'\n'
+    for separator in (b'', newline):
+        canonical = header + separator + installed
+        if raw_hash(canonical) == digest:
+            return canonical
+    raise ValueError('FROZEN_BYTES_DIFFER')
 
 
 def portable_name(value):
@@ -37,7 +69,8 @@ def build(plan_file, plan_sha256, source_root, skill_sha256, output, skill_root=
     require(isinstance(plan, dict) and set(plan) == {'inputs'} and isinstance(plan['inputs'], list),
             'EXPLICIT_PARTICIPANT_INPUT_ALLOWLIST_REQUIRED')
     manifest = checked_bytes(skill/'PACKAGE-MANIFEST.json', skill_sha256)
-    files = strict_json(manifest)['files']
+    metadata = strict_json(manifest)
+    files = metadata['files']
     require(isinstance(files, dict) and files and 'PACKAGE-MANIFEST.json' not in files, 'INVALID_SKILL_MANIFEST')
     roles = set()
     names = set()
@@ -54,7 +87,7 @@ def build(plan_file, plan_sha256, source_root, skill_sha256, output, skill_root=
 
         add('skill/PACKAGE-MANIFEST.json', manifest)
         for name, digest in sorted(files.items()):
-            add('skill/'+portable_name(name), checked_bytes(relative(skill, name), digest))
+            add('skill/'+portable_name(name), skill_member_bytes(skill, name, digest, metadata))
         for row in plan['inputs']:
             require(isinstance(row, dict) and set(row) == {'path', 'sha256', 'roles'}
                     and isinstance(row['roles'], list) and row['roles'] and set(row['roles']) <= ROLES,

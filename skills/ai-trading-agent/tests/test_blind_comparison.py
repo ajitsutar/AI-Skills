@@ -11,7 +11,7 @@ from uuid import uuid4
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from blind_comparison import build
+from blind_comparison import build, frontmatter_prefix
 from blind_evaluation import DIMENSIONS, campaign, compare, prepare, template
 
 
@@ -65,6 +65,74 @@ class BlindKitTests(unittest.TestCase):
         (self.skill/'SKILL.md').write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError,'FROZEN_BYTES_DIFFER'):
             self.make('one.zip')
+
+    def test_stripped_frontmatter_produces_the_exact_pristine_archive(self):
+        source = self.skill / 'SKILL.md'
+        for label, newline in [('lf', b'\n'), ('crlf', b'\r\n')]:
+            header = newline.join([b'---', b'name: sample', b'description: Test', b'---', b''])
+            body = b'# Instructions' + newline + b'Keep this whitespace.  ' + newline
+            canonical = header + newline + body
+            self.assertEqual(frontmatter_prefix(canonical), header)
+            self.manifest = json.dumps({'files': {'SKILL.md': digest(canonical)},
+                                        'skill_md_frontmatter': header.decode('utf-8')}).encode()
+            (self.skill / 'PACKAGE-MANIFEST.json').write_bytes(self.manifest)
+            source.write_bytes(canonical)
+            self.make(label + '-pristine.zip')
+            expected = (self.root / (label + '-pristine.zip')).read_bytes()
+            for number, installed in enumerate([newline + body, body]):
+                with self.subTest(line_ending=label, separator_retained=number == 0):
+                    source.write_bytes(installed)
+                    name = f'{label}-host-{number}.zip'
+                    self.make(name)
+                    self.assertEqual((self.root / name).read_bytes(), expected)
+                    with zipfile.ZipFile(self.root / name) as kit:
+                        self.assertEqual(kit.read('skill/SKILL.md'), canonical)
+                    self.assertEqual(source.read_bytes(), installed)
+
+    def test_only_the_root_skill_metadata_can_be_recovered(self):
+        header = b'---\nname: sample\ndescription: Test\n---\n'
+        body = b'# Instructions\nPreserve every substantive byte.\n'
+        canonical = header + b'\n' + body
+        member = self.skill / 'SKILL.md'
+        nested = self.skill / 'subskill' / 'SKILL.md'
+        nested.parent.mkdir()
+        nested.write_bytes(canonical)
+        data = {'files': {'SKILL.md': digest(canonical), 'subskill/SKILL.md': digest(canonical)},
+                'skill_md_frontmatter': header.decode('utf-8')}
+
+        def set_manifest(values):
+            self.manifest = json.dumps(values).encode()
+            (self.skill / 'PACKAGE-MANIFEST.json').write_bytes(self.manifest)
+
+        def rejected():
+            with self.assertRaisesRegex(ValueError, 'FROZEN_BYTES_DIFFER'):
+                self.make('bad.zip')
+            self.assertFalse((self.root / 'bad.zip').exists())
+
+        set_manifest(data)
+        for installed in (body.replace(b'Preserve', b'Change'), body.rstrip(), b'\n\n' + body,
+                          body.replace(b'\n', b'\r\n'), canonical.replace(b'name: sample', b'name: edited')):
+            with self.subTest(installed=installed):
+                member.write_bytes(installed)
+                rejected()
+        member.write_bytes(body)
+        set_manifest(dict(data, skill_md_frontmatter=header.decode().replace('sample', 'other')))
+        rejected()
+        # Claiming a substantive line as part of the recovery header would restore
+        # the original hash if the boundary were not independently checked.
+        set_manifest(dict(data, skill_md_frontmatter=(header + b'\n# Instructions\n').decode()))
+        member.write_bytes(body.split(b'\n', 1)[1])
+        rejected()
+        set_manifest({'files': data['files']})
+        member.write_bytes(body)
+        rejected()
+        set_manifest(data)
+        nested.write_bytes(body)
+        rejected()
+        nested.write_bytes(canonical)
+        (self.inputs / 'SKILL.md').write_bytes(body)
+        self.rows.append(dict(path='SKILL.md', sha256=digest(canonical), roles=['raw_input']))
+        rejected()
 
     def test_evaluator_roles_missing_inputs_and_traversal(self):
         for invalid_roles in (['answer_key'], ['commands']):

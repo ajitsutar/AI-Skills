@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "skill_version": "5.15.0",
-  "input_fingerprint_sha256": "46bc5fa0457ed7553957679ef7b7fdb11e5d9e87b7ca7630d70705e9efa9a623",
+  "skill_version": "5.15.1",
+  "input_fingerprint_sha256": "4d9c514d6d697600a38332ffa9af4cac1bcc2d93ca53c7ffa4f51a36d849560b",
   "input_file_count": 455,
   "catalog_sha256": "33a92a029bf1924eedb148697490decc909a1192b4489f7aed89463c3ecfcba0",
-  "readme_sha256": "88a5a7a766a050868b180059002956cc162cfbc6cae74344c2b62433bf2e1f7f",
+  "readme_sha256": "a3f986b72a98fdff6dcd989ac307d9c0b5c5ebdd66f6e5d3090537042617d729",
   "examples_sha256": "6c71b57ebaea41fffdba77b1e38fc499afb8102928fd09f16dc85aedbc4f8a75",
   "section_count": 56,
   "example_count": 409,

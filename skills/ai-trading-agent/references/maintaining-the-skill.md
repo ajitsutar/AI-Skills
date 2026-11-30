@@ -49,7 +49,11 @@ start comparisons, schedules or publication merely to perform this review.
    ```
 
 5. Rebuild PACKAGE-MANIFEST.json and any standalone ZIP only after the generated
-   documentation is current. Include the catalog, release_docs.py and DOCS-STATE.json
+   documentation is current. Populate the manifest's `skill_md_frontmatter` string
+   from `blind_comparison.frontmatter_prefix((root / 'SKILL.md').read_bytes()).decode('utf-8')`
+   using the pristine source. Keep the SHA-256 of the complete file in
+   `files["SKILL.md"]`. This lets frozen comparisons restore the exact published
+   bytes on hosts that remove the header. Include the catalog, release_docs.py and DOCS-STATE.json
    so the check works from this skill folder alone. Run the check again in the
    packaged copy. Keep personal data, source archives and runtime state out of it.
 
