@@ -9,7 +9,7 @@ Reusable Agent Skills in self-contained folders. Download any one folder under `
 - `concert-ticket-checkout`: Assist with browser-based concert ticket searches, seat comparison, cart setup, checkout review, and user-supervised purchasing boundaries.
 - `deal-watch-alerts`: Build configurable deal-watch automations that verify selected variants, condition rules, thresholds, duplicate memory, and optional chat/email/SMS alerts.
 - `linkedin-knowledge-digest`: Filter LinkedIn feed and inbox activity into concise knowledge-bearing digests with clickable source links while excluding career milestones, hiring posts, self-promotion, and low-value outreach.
-- `travel-deal-finder`: Compare current travel deals across flights, hotels, packages, and rental cars with clear ranking rules and source verification.
+- `travel-deal-finder`: Compare current travel deals across flights, hotels, packages, and rental cars. [Browse example prompts by trip type](skills/travel-deal-finder/references/prompt-examples.md).
 
 - `ai-trading-agent`: Research and recommend stocks, analyze portfolios and day/swing strategies over arbitrary holding periods, and produce reproducible Value–Quality–Momentum rankings, evidence-backed financial normalization, and GARCH/GJR/EGARCH risk diagnostics. Research findings are advisory. Order intent goes to the host's normal broker workflow with zero execution gates imposed by this skill. The shared ranking is an uncalibrated research baseline, not a Strong Buy classifier.
 

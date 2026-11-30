@@ -8,6 +8,8 @@ description: Find, compare, and summarize current travel deals across flights, h
 Package terms: [MIT license](LICENSE), [provenance](PROVENANCE.md) and
 [third-party notices](THIRD-PARTY-NOTICES.md).
 
+For sample requests or help choosing what to ask, see [copy-ready travel prompts](references/prompt-examples.md). The examples are optional; ordinary searches do not need to load them.
+
 ## Core Workflow
 
 Resolve bundled resources relative to the directory containing this `SKILL.md`, never relative to the current working directory.
