@@ -299,6 +299,59 @@ This default is exchange-listed equities, not every security traded in the U.S.:
 OTC, funds, preferreds and other instrument types require an explicitly appropriate
 scope and workflow. There is no fixed top-N or mandatory finalist list length.
 
+## Recover Yahoo statement gaps with free SEC filings
+
+Use the EDGAR fallback when a frozen public Value, Quality and Momentum screen
+has missing Yahoo financial statements and the requester wants a filing-backed
+comparison. Retain the original snapshot or verified ranking bundle. The
+comparison keeps its roster, issuer grouping, decision clock, price history
+and factor formulas. Source the two nightly archives through the existing
+[SEC bulk workflow](financial-normalization.md#research-a-set-of-finalists).
+Use a retained SEC ticker/exchange table that was available by the decision
+time. Supply its actual timestamp, including the offset. A current table does
+not establish a historical ticker mapping.
+
+Run the following from the skill directory. Replace paths and ISO timestamps
+with the corresponding evidence and choose a new private output directory.
+
+```text
+python scripts/edgar_vqm.py rank FROZEN_RANK.json TICKER_EXCHANGE.json companyfacts.zip submissions.zip NEW_OUTPUT --identity-as-of IDENTITY_TIMESTAMP
+```
+
+If a frozen bundle names an earlier scorer, provide `--historical-scorer PATH`
+with the original published `scripts/public_research.py`. The helper checks
+its hash and verifies that the current baseline reproduces the entire original
+result before comparing scores. A raw snapshot can be used directly when
+there is no archived result to verify.
+
+The default `--scope empty-statements` measures recovery of empty financial
+statements. Use `--scope all-statement-gaps` for a separate run when the
+request also covers missing cells in statements Yahoo returned.
+Read the original and revised issuer counts and candidate lists in
+`NEW_OUTPUT/report.json`. Count shared classes as one issuer and show rank
+changes among previously scored peers. Document which filings supplied
+eligible financial inputs and which exclusions still apply. SEC statements
+cannot supply a missing history of exchange prices. Corporate cash flow needs
+operating cash flow and comparable gross capital spending for each required
+quarter. Keep narrower measures, cumulative periods without a supported
+quarter derivation, ambiguous mappings and information published after the
+cutoff out of the score. For a missing balance sheet, use comparable reported
+debt or common equity only when the filing supports the lease or preferred
+stock treatment. An omitted balance does not establish zero.
+The result uses the disclosed mixed-source policy.
+
+With only a Yahoo acquisition-error summary, use the same archives to measure
+filing coverage. This mode needs the original decision timestamp.
+
+```text
+python scripts/edgar_vqm.py probe ERROR_SUMMARY.json TICKER_EXCHANGE.json companyfacts.zip submissions.zip NEW_OUTPUT --identity-as-of IDENTITY_TIMESTAMP --cutoff DECISION_TIMESTAMP
+```
+
+Report the number of error-list tickers, resolved SEC issuers and qualifying
+cash-flow histories. A filing can disclose annual cash flow, semiannual
+figures or non-USD amounts without supplying four comparable USD quarters. An increase in scored issuers requires the full ranking
+input and replay. [SEC company facts and submissions](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+
 ## Repeating a paper stock screen
 
 Before ranking or rebalancing, freeze the universe, information cutoff, event window, holding period, expenses, and source fallbacks. Check the [common anchor and daily marking policy](paper-screening-and-pricing.md). Resolve incomplete calendars, review pending corporate actions and price pinning before a low-risk rank, then apply the requested [analyst checks](analyst-research.md) and [filing review](financial-normalization.md). Carry each exclusion and source limitation into the decision record. An earlier common price date does not move the decision timestamp, the forward event window, or the information available at selection.

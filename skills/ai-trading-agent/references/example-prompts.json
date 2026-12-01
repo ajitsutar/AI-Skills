@@ -459,6 +459,14 @@
         {
           "title": "Check recommendation language",
           "prompt": "Audit [REPORT] against its actual research evidence. Separate research candidates from reviewed selections and identify unsupported Strong Buy, full-universe, return or confidence claims."
+        },
+        {
+          "title": "Recover missing Yahoo statements from SEC filings",
+          "prompt": "Using my frozen Yahoo screen and free SEC EDGAR filings available by its original decision time, recover missing financial statements where the definitions and quarters match. Rerank the same universe and show which additional unique issuers scored, which fell short and why, and how the top ranks changed."
+        },
+        {
+          "title": "Check what a filing backfill actually recovered",
+          "prompt": "I have the Yahoo error list and SEC records. Show which missing fields the filings support, their reporting periods and filing dates. Tell me whether the supplied evidence can establish an increase in scored issuers and identify any original screen inputs needed to measure it."
         }
       ]
     },

@@ -1,0 +1,11 @@
+{
+  "profile_id": "public-vqm-edgar-fallback",
+  "profile_version": "1.0.0",
+  "calculation_profile": "public-vqm-discovery",
+  "assurance": "MIXED_YAHOO_AND_SEC_STANDARD_FACTS_DISCOVERY_ONLY",
+  "source_order": ["original frozen Yahoo snapshot", "SEC Companyfacts joined to submissions at the decision cutoff"],
+  "identity": "Dated SEC exchange ticker table, unique symbol/CIK and compatible known exchange. Conflicting issuer or share-class mappings remain unresolved.",
+  "accounting": "Fill missing corporate or financial statement cells only from the supported SEC concepts, in USD and for the matching fiscal period. Preserve observed Yahoo values and its original errors. No fill for prices, security type, taxonomy, currency, enterprise value or market cap.",
+  "comparison": "Replay the original roster, share-class selection, peer minimum, field formulas and weights. Count new issuer IDs in the complete revised review queue. A source-only probe has no rank coverage result.",
+  "execution_authorized": false
+}

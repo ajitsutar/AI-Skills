@@ -4,7 +4,7 @@ description: Investment recommendations, reproducible equity and multi-asset res
 ---
 
 # AI Trading Agent
-Package version: **5.15.3 - November 30, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
+Package version: **5.16.0 - November 30, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
 This skill researches investments, explains evidence and prepares host actions. Every execution task, including each scheduled task, has its own private persistent policy bound to its stable `task_id`; there is no global execution policy. New task policies default to `paper`. Read that task's policy and verify its identity
 against the current host task before actions; see [execution modes](references/execution-modes.md). Its `mode` is `paper`,
 `approval` or `autonomous`: respectively simulate only, require order approval,
@@ -239,7 +239,7 @@ Large new public-VQM runs can optionally use
 [history-first acquisition](references/research-campaign.md#optional-history-first-acquisition)
 to avoid financial requests for a documented missing-history exclusion. It keeps
 the full universe and does not turn skipped statements into collected evidence.
-
+To recover Yahoo statement gaps on the frozen universe or inspect an error list, use the [free SEC EDGAR fallback](references/research-campaign.md#recover-yahoo-statement-gaps-with-free-sec-filings).
 The strict filing-based `vqm-fundamental` route remains available separately.
 For a retained snapshot, use [ranking alignment](references/ranking-alignment.md)
 to identify its bound profile and compatible scorer. A mismatch with the public

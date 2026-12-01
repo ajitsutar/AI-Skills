@@ -6,13 +6,13 @@ import os
 import re
 import sys
 import time
-from collections import Counter
 from pathlib import Path
 from urllib.request import Request, build_opener
 from zipfile import BadZipFile, ZipFile
 
 import filing_documents
 from deterministic_rank import digest
+from edgar_statement_facts import BulkMembers
 from filing_extract import extract_html
 from financial_normalize import ADAPTER_FIELDS, normalize, policy
 from primary_financial_data import cik_number, extract
@@ -66,23 +66,6 @@ def acquire_bulk(output):
                           'retrieved_at': filing_documents.now()}
         _save(root / (name + '.receipt.json'), receipts[name])
     return receipts
-
-
-class BulkMembers:
-    """Read named members without expanding either nightly archive."""
-
-    def __init__(self, archive):
-        self.archive = archive
-        self.count = Counter(archive.namelist())
-
-    def read(self, name):
-        if self.count[name] != 1:
-            raise ValueError('MISSING_OR_AMBIGUOUS_BULK_MEMBER:' + name)
-        info = self.archive.getinfo(name)
-        if info.file_size > 64 * 1024 * 1024:
-            raise ValueError('SEC_MEMBER_EXCEEDS_64_MIB')
-        raw = self.archive.read(info)
-        return json.loads(raw), hashlib.sha256(raw).hexdigest()
 
 
 def _save(path, obj):
