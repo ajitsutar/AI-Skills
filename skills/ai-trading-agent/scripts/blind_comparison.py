@@ -3,11 +3,11 @@ import argparse
 import io
 import json
 from pathlib import Path, PurePosixPath
-import re
 import zipfile
 
 from institutional_research import _publish
 from report_facts import strict_json
+from research_preflight import canonical_member_bytes, frontmatter_prefix
 from review_packet import encode, no_links, raw_hash, read, relative, require, root_path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,35 +20,11 @@ def checked_bytes(path, digest):
     return data
 
 
-def frontmatter_prefix(data):
-    """Exact bytes through the closing YAML delimiter, including its line ending."""
-    opening = re.match(rb'---\r?\n', data)
-    if opening:
-        closing = re.compile(rb'^---\r?\n', re.MULTILINE).search(data, opening.end())
-        if closing:
-            return data[:closing.end()]
-    return b''
-
-
 def skill_member_bytes(skill, name, digest, manifest):
-    path = relative(skill, name)
-    if name != 'SKILL.md' or 'skill_md_frontmatter' not in manifest:
-        return checked_bytes(path, digest)
-    installed = read(path)
-    if raw_hash(installed) == digest:
-        return installed
-
-    header = manifest['skill_md_frontmatter']
-    require(isinstance(header, str), 'FROZEN_BYTES_DIFFER')
-    header = header.encode('utf-8')
-    require(header and frontmatter_prefix(header) == header, 'FROZEN_BYTES_DIFFER')
-    # Some loaders also consume the single blank line between metadata and body.
-    newline = b'\r\n' if header.endswith(b'\r\n') else b'\n'
-    for separator in (b'', newline):
-        canonical = header + separator + installed
-        if raw_hash(canonical) == digest:
-            return canonical
-    raise ValueError('FROZEN_BYTES_DIFFER')
+    installed = read(relative(skill, name))
+    canonical = canonical_member_bytes(name, installed, digest, manifest)
+    require(canonical is not None, 'FROZEN_BYTES_DIFFER')
+    return canonical
 
 
 def portable_name(value):

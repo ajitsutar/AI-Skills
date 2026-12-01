@@ -70,6 +70,38 @@ CAPABILITY_FILES = {
 }
 
 
+def frontmatter_prefix(data):
+    """Exact bytes through the closing YAML delimiter, including its line ending."""
+    opening = re.match(rb'---\r?\n', data)
+    if opening:
+        closing = re.compile(rb'^---\r?\n', re.MULTILINE).search(data, opening.end())
+        if closing:
+            return data[:closing.end()]
+    return b''
+
+
+def canonical_member_bytes(name, installed, digest, manifest):
+    """Return bytes matching the published digest, or None on any mismatch."""
+    if hashlib.sha256(installed).hexdigest() == digest:
+        return installed
+    header = manifest.get('skill_md_frontmatter')
+    if name != 'SKILL.md' or not isinstance(header, str):
+        return None
+    try:
+        header = header.encode('utf-8')
+    except UnicodeEncodeError:
+        return None
+    if not header or frontmatter_prefix(header) != header:
+        return None
+    # Some loaders also consume the single blank line between metadata and body.
+    newline = b'\r\n' if header.endswith(b'\r\n') else b'\n'
+    for separator in (b'', newline):
+        canonical = header + separator + installed
+        if hashlib.sha256(canonical).hexdigest() == digest:
+            return canonical
+    return None
+
+
 def active_package_versions(text):
     """Read active display labels, excluding fenced examples and quoted history."""
     labels = []
@@ -108,22 +140,36 @@ def direct_release_member(path, verified_directories):
     return False
 
 
+def read_release_version(root):
+    path = root / 'VERSION'
+    try:
+        if path.is_file() and direct_release_member(path, {root}):
+            return path.read_text(encoding='utf-8').strip()
+    except (OSError, UnicodeDecodeError):
+        pass
+    return None
+
+
 def package_integrity(root=None):
     root = Path(ROOT if root is None else root).resolve()
     try:
         manifest_path = root / 'PACKAGE-MANIFEST.json'
         verified_directories = {root}
         for required in (manifest_path, root / 'VERSION', root / 'SKILL.md'):
-            if not direct_release_member(required, verified_directories):
+            if not required.is_file() or not direct_release_member(required, verified_directories):
                 return {'status': 'INVALID', 'errors': ['MISSING_OR_UNSAFE:' + required.name]}
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
         if not isinstance(manifest['files'], dict):
             raise ValueError('Expected package member hashes')
         errors = []
-        version = (root / 'VERSION').read_text(encoding='utf-8').strip()
-        if manifest['version'] != version:
+        version = read_release_version(root)
+        if version is None or manifest['version'] != version:
             errors.append('VERSION_MISMATCH')
-        labels = active_package_versions((root / 'SKILL.md').read_text(encoding='utf-8-sig'))
+        try:
+            labels = active_package_versions((root / 'SKILL.md').read_text(encoding='utf-8-sig'))
+        except UnicodeDecodeError:
+            errors.append('SKILL_MD_INVALID_UTF8')
+            labels = []
         if not labels:
             errors.append('SKILL_PACKAGE_VERSION_MISSING')
         if len(labels) > 1:
@@ -144,7 +190,7 @@ def package_integrity(root=None):
                     or not direct_release_member(path, verified_directories)):
                 errors.append('MISSING_OR_UNSAFE:' + name)
                 continue
-            if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            if canonical_member_bytes(name, path.read_bytes(), expected, manifest) is None:
                 errors.append('HASH_MISMATCH:' + name)
         result = {'status': 'VERIFIED' if not errors else 'INVALID', 'errors': errors,
                   'manifest_sha256': hashlib.sha256(manifest_path.read_bytes()).hexdigest()}
@@ -179,7 +225,7 @@ def check():
     missing = sorted({p for paths in missing_by_capability.values() for p in paths})
     available = lambda names: all(dependencies[n]['status'] == 'IMPORTABLE' for n in names)
     integrity = package_integrity()
-    return {'skill_version': (ROOT / 'VERSION').read_text(encoding='utf-8').strip(),
+    return {'skill_version': read_release_version(ROOT),
             'deployment_assessment': deployment_inventory(),
             'free_market_evidence': 'AVAILABLE_PUBLIC_OR_SUPPLIED_INPUTS_ACCESS_NOT_CERTIFIED' if integrity['status'] == 'VERIFIED' and not missing_by_capability['free_market_evidence'] else 'UNAVAILABLE',
             'market_flow_and_positioning': 'AVAILABLE_SUPPLIED_DATED_INPUTS_NO_CAUSAL_SQUEEZE_CONFIRMATION' if integrity['status'] == 'VERIFIED' and not missing_by_capability['market_flow_and_positioning'] else 'UNAVAILABLE',

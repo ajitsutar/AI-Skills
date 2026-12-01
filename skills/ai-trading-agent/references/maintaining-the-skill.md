@@ -52,8 +52,9 @@ start comparisons, schedules or publication merely to perform this review.
    documentation is current. Populate the manifest's `skill_md_frontmatter` string
    from `blind_comparison.frontmatter_prefix((root / 'SKILL.md').read_bytes()).decode('utf-8')`
    using the pristine source. Keep the SHA-256 of the complete file in
-   `files["SKILL.md"]`. This lets frozen comparisons restore the exact published
-   bytes on hosts that remove the header. Include the catalog, release_docs.py and DOCS-STATE.json
+   `files["SKILL.md"]`. Package preflight (including the GARCH check) and frozen
+   comparisons use this digest to verify the exact published bytes when a host
+   removes the header. Include the catalog, release_docs.py and DOCS-STATE.json
    so the check works from this skill folder alone. Run the check again in the
    packaged copy. Keep personal data, source archives and runtime state out of it.
 
