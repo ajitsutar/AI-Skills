@@ -2,14 +2,14 @@
   "distribution": "Self-contained portable skill; no backend.",
   "hash_algorithm": "SHA-256",
   "package": "ai-trading-agent",
-  "version": "5.15.2",
+  "version": "5.15.3",
   "files": {
     ".gitignore": "d27e6417794e1ef293b0442d173c44e16dc62b7a9cbf37d51c611994f616c781",
     "agents/openai.yaml": "b07407e07a049fca9413461896ff93b00f20fcdb8449a2d2223e9147368c90c7",
     "agents/plugin/robinhood-trading-agent.md": "3c41de1f544330065e08bd89f89e2dd6d73ae5bf49ed6914d22e0509993f42a0",
     "agents/robinhood-trading-agent.md": "b1c0aaea597941fd642d1f79d61aab18730e4ea853354735b8bbae07613e5cda",
     "ARCH-LICENSE.txt": "c6e622bd89db4e13315f4e91605ff96fcbb9012d78ee74e429855870b203eed6",
-    "DOCS-STATE.json": "f38d591213713d945ae8d556b59539fdfd3c9d115414503f77c2d195c2d56d35",
+    "DOCS-STATE.json": "458b5a54250a3c5340c52ee649a60d63f63a1dc0bde339fff4f525916f69d803",
     "environments/windows-cp312-core/dependency-inventory.json": "ac1e887774639ac231a040b0d24ac0573b6796245e00866973248428ef775a54",
     "environments/windows-cp312-core/requirements.lock.txt": "e658908f98042f6789ef032072c947c81fdece614439717a55920ce429f33ea0",
     "environments/windows-cp312-core/sbom.cdx.json": "ce18400d1ef1f5dbb4f9a58b3426d67cf76d9a38b86bd0cf54b66a0f6854830a",
@@ -187,7 +187,7 @@
     "references/ordinary-research-workflows.md": "37b792f4c8503faa48b93732d8979a7362ef5b9a929550d1e9968c9a2d8f2418",
     "references/original-source-lineage.md": "6d4686c693b09407b29396c873e0e38884f7c6f9faf0647111814f3a759a7477",
     "references/paper-exchange.md": "0567da5026fdc5df4851f72c78fd36f219a96e61544d48dc2757914c98784f9d",
-    "references/paper-screening-and-pricing.md": "e53acbfd01fc7917fa4a8ab5e0342afdccb54eb055efb2119ba298bca9b0b328",
+    "references/paper-screening-and-pricing.md": "59dce0e65c67efed3f190ed25dac4a98c9fb569514aa6f21f87f8aa705053405",
     "references/partial-fetch.md": "2a8a128632b22a589dcdb37099cc5d48e6c0b0a63d7283c166a290590a25edf1",
     "references/personal-setup.md": "547742bf10e42e9398a9053683aca00e7b1443fbfcd934692fbbc0d9f6bb19e6",
     "references/planning-comparison.md": "3096960e664a1b1bdda61ca6d4e211488143fbbbe36abe6c177c2138b17bee53",
@@ -446,7 +446,7 @@
     "scripts/vqm_diagnostics.py": "2eafa8fa711b1764027506ad701ee2693aa6d77970e5bf4f56fd5c6b54207827",
     "scripts/vqm_research.py": "4654ee11dce93dc8b74e175752bcb8b832cdf52c7224fb1619017d3319931bfa",
     "scripts/workbench_source.py": "38ecdc2c879b17d18fae5cffa3d47b9ceb0691f84146ba8b6aac863b74d6ce65",
-    "SKILL.md": "a7b6ded16bb70ac159a031855cc331c4dfcbc3076c41dae4a24740fb5411aa06",
+    "SKILL.md": "678ca101a039c8d9b56e399ddf51bc393a1d2775eee42aa5da95ad6dab5769b7",
     "SOURCES.md": "6d3e74e5563e7be6eb7a376897e8fffedc70bccb0aa4c0fcb27e0cc543fa9c33",
     "subskills/portfolio-following/SKILL.md": "d468a36e0fb71ebf655b841fc88784bcc252956a0778f04977f0c5b442d326c1",
     "templates/autonomous-mandate.md": "fd20a7d8250a50cf752b22936105df22825865ed845c9791a7576a774f2b8d47",
@@ -723,7 +723,7 @@
     "tests/test_workflow_prepare.py": "1f213308d5b96a78752fd8db3db67bc44c0cc687054969bb55379b792e25a5c3",
     "tests/test_workflow_state_order.py": "6f98bab1210abdb481d595736183c65cdce7a0c06e5a0b28675a83b4b4c5e256",
     "THIRD-PARTY-NOTICES.md": "eddfaa014f20e68b60aa6c7aca7493d3b1ee5d0be6aba70b258e4ac2ccddbfb0",
-    "VERSION": "ae7cf7d8298c88a9490cf55b030c68090b2d65ea636816c9d39b4271ec767177"
+    "VERSION": "66f372d2439aaaefcbe56136ccba51ba7893bb1fc06a5a2bb2ccfe3ec6353aa8"
   },
   "skill_md_frontmatter": "---\nname: ai-trading-agent\ndescription: Investment recommendations, reproducible equity and multi-asset research, portfolio risk, derivatives calculations, paper-event replay and native broker handoff across holding periods. Use for investment decisions, quantitative strategy evaluation, research and paper testing, and assessing evidence for actual host capabilities.\n---\n"
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "skill_version": "5.15.2",
-  "input_fingerprint_sha256": "a54dfbea71696619440267cc34278a6d6c37a2cd1d8a886f80a10eb9aa393be9",
+  "skill_version": "5.15.3",
+  "input_fingerprint_sha256": "f6642553d0e08fdd97cd388e32b053cca96540abb76b026a2c344c4eeadc8058",
   "input_file_count": 455,
   "catalog_sha256": "33a92a029bf1924eedb148697490decc909a1192b4489f7aed89463c3ecfcba0",
   "readme_sha256": "da3af7dc4ffa1305cf7a95e1e87ee3b06d396a6d03aadd8e59880e8e0383e383",
