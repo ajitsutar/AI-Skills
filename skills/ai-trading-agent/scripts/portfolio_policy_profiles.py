@@ -126,7 +126,7 @@ def sector_rotation(s, weights, p):
     ranking = s.get("sector_momentum", {})
     sectors = s.get("sectors", {})
     valid = {k:row for k, row in ranking.items() if isinstance(row, dict)
-             and finite(row.get("r21")) and finite(row.get("r63"))}
+             and all(finite(row.get(field)) and row[field] >= -1 for field in ("r21", "r63"))}
     n = len(valid)
     if n < p["minimum_groups"]:
         return weights, "Insufficient groups with complete sector returns"

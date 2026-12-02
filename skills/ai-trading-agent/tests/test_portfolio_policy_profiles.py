@@ -64,6 +64,14 @@ class PolicyTests(unittest.TestCase):
                   "sector_momentum":{n:{"r21":r,"r63":r} for n,r in zip(("one","two","three","four"),(.3,.2,.1,-.2))}})
         name="relative-strength-sector-rotation"
         self.assertEqual(decide(name,b)["replacements"],{"X":"A"})
+        for field in ("r21", "r63"):
+            with self.subTest(field=field):
+                laggard = b["sector_momentum"]["four"]
+                laggard[field] = -1.5
+                self.assertEqual(decide(name, b)["weights"], b["holdings"])
+                laggard[field] = -1
+                self.assertEqual(decide(name, b)["replacements"], {"X": "A"})
+                laggard[field] = -.2
         b["sector_momentum"]["one"]["r63"]=-.4
         self.assertEqual(decide(name,b)["weights"],b["holdings"])
 
