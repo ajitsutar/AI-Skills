@@ -56,6 +56,8 @@ def check(source: Path, structure_only: bool = False) -> None:
                     raise RuntimeError("Node is required to test the LinkedIn skill")
                 commands.append([node, str(copied / test)])
             if source.name in {"ai-trading-agent", "robinhood-ai-trading-agent"}:
+                # Use the tzdata release pinned in the trading skill test requirements.
+                env["PYTHONTZPATH"] = ""
                 commands.append([sys.executable, "-X", "utf8", "-B", "-m", "unittest",
                                  "discover", "-s", str(copied / "tests"), "-v"])
             for command in commands:
