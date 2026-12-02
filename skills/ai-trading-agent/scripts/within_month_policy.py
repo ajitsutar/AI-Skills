@@ -1,62 +1,25 @@
-"""Score matched, nonoverlapping portfolio windows on an asymmetric benchmark goal."""
-
+"""Legacy input adapter for archived matched-window packets."""
 import argparse
-from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 import json
 from pathlib import Path
+
+from matched_policy_returns import summarize as matched_summary
 
 
 POLICIES = ("hold", "exit_to_cash", "exit_and_replace")
 
 
-def read_return(row, key):
-    value = row[key]
-    if isinstance(value, bool) or not isinstance(value, (int, float, str, Decimal)):
-        raise ValueError(f"Missing or invalid decimal return: {key}")
-    try:
-        number = Decimal(str(value))
-    except InvalidOperation as error:
-        raise ValueError(f"Invalid decimal return: {key}") from error
-    if not number.is_finite() or number < -1:
-        raise ValueError(f"Invalid unleveraged return: {key}")
-    return number
-
-
 def summarize(rows):
-    """Report regime counts and paired disagreements on one cost/sample specification."""
     if not isinstance(rows, list) or not rows:
         raise ValueError("Supply a nonempty array of matched windows")
-    regimes = {}
-    for label in ("spy_down", "spy_up", "spy_flat"):
-        regimes[label] = {
-            "windows": 0,
-            "successes": dict.fromkeys(POLICIES, 0),
-            "versus_hold": {
-                policy: {"challenger_only": 0, "hold_only": 0}
-                for policy in POLICIES if policy != "hold"
-            },
-        }
-    previous_end = None
-    for row in rows:
-        if not isinstance(row, dict) or not isinstance(row.get("starting_book_id"), str) or not row["starting_book_id"].strip():
-            raise ValueError("Each window needs its shared frozen starting-book identifier")
-        start, end = date.fromisoformat(row["start"]), date.fromisoformat(row["end"])
-        if start > end or (previous_end is not None and start <= previous_end):
-            raise ValueError("Windows must be ordered and nonoverlapping")
-        previous_end = end
-        spy, vug = read_return(row, "spy"), read_return(row, "vug")
-        label = "spy_up" if spy > 0 else "spy_down" if spy < 0 else "spy_flat"
-        hurdle = max(spy, vug) if spy > 0 else Decimal(0)
-        group = regimes[label]
-        group["windows"] += 1
-        passed = {policy: read_return(row, policy) > hurdle for policy in POLICIES}
-        for policy, won in passed.items():
-            group["successes"][policy] += int(won)
-        for policy, differences in group["versus_hold"].items():
-            differences["challenger_only"] += int(passed[policy] and not passed["hold"])
-            differences["hold_only"] += int(passed["hold"] and not passed[policy])
-    return {"regimes": regimes, "total_windows": len(rows)}
+    # These literal column names and sign rules belong to the archived input format.
+    objective = {"regime":"spy", "comparators":["spy","vug"], "up":"beat_all", "down":"profit", "flat":"profit"}
+    windows = [{"start":r["start"], "end":r["end"], "starting_book_id":r["starting_book_id"],
+                "benchmarks":{k:r[k] for k in ("spy","vug")}, "strategies":{k:r[k] for k in POLICIES}} for r in rows]
+    result = matched_summary({"objective":objective, "windows":windows})
+    result["regimes"] = {"spy_"+k:v for k,v in result["regimes"].items()}
+    return result
 
 
 def main():

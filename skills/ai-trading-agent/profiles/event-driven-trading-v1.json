@@ -1,0 +1,13 @@
+{
+  "profile_id": "event-driven-trading",
+  "version": "1.0.0",
+  "activation": "explicit_opt_in",
+  "execution_authorized": false,
+  "horizon": "caller_supplied",
+  "cadence": "daily",
+  "parameters": {
+    "event_kind": "comparable_reported_diluted_eps_yoy",
+    "minimum_absolute_change": 0.2,
+    "challenger_depth": 20
+  }
+}

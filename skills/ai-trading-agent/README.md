@@ -1,6 +1,6 @@
 # AI Trading Agent
 
-The [optional within-month portfolio policy](references/within-month-policy.md) applies to a caller-supplied starting basket. Its scoring helper compares holding, exiting to cash and replacing positions on the same dates against an absolute-profit or dual-benchmark objective.
+Use the [six optional portfolio management policies](references/portfolio-policy-profiles.md) to compute research targets and compare matched returns against the selected goal over a caller-supplied horizon.
 
 If Yahoo returns empty financial statements, [recover missing fields from free
 SEC filings](references/research-campaign.md#recover-yahoo-statement-gaps-with-free-sec-filings)

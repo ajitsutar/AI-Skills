@@ -1,0 +1,14 @@
+{
+  "profile_id": "risk-budgeted-sizing",
+  "version": "1.0.0",
+  "activation": "explicit_opt_in",
+  "execution_authorized": false,
+  "horizon": "caller_supplied",
+  "cadence": "weekly",
+  "parameters": {
+    "lookback": 63,
+    "shrinkage": 0.5,
+    "issuer_cap": 0.25,
+    "weight_band": 0.02
+  }
+}

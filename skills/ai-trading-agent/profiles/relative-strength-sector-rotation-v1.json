@@ -1,0 +1,13 @@
+{
+  "profile_id": "relative-strength-sector-rotation",
+  "version": "1.0.0",
+  "activation": "explicit_opt_in",
+  "execution_authorized": false,
+  "horizon": "caller_supplied",
+  "cadence": "weekly",
+  "parameters": {
+    "minimum_groups": 4,
+    "leader_fraction": 0.25,
+    "challenger_depth": 20
+  }
+}

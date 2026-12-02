@@ -1,0 +1,21 @@
+{
+  "profile_id": "benchmark-aware-active",
+  "version": "1.0.0",
+  "activation": "explicit_opt_in",
+  "execution_authorized": false,
+  "horizon": "caller_supplied",
+  "cadence": "weekly",
+  "parameters": {
+    "lookback": 63,
+    "issuer_cap": 0.25,
+    "weight_band": 0.02,
+    "minimum_tracking_error_reduction": 0.005,
+    "blend_grid": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ]
+  }
+}

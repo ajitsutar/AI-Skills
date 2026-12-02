@@ -1717,11 +1717,11 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 ## Compressed historical data and staged portfolio experiments
 
-**Audience:** Research users and quantitative analysts. Guides: [backtest data storage](references/backtest-data-storage.md), [compact evidence](references/compact-evidence.md), [monthly portfolio validation](references/monthly-portfolio-validation.md), [within month policy](references/within-month-policy.md).
+**Audience:** Research users and quantitative analysts. Guides: [backtest data storage](references/backtest-data-storage.md), [compact evidence](references/compact-evidence.md), [monthly portfolio validation](references/monthly-portfolio-validation.md), [portfolio policy profiles](references/portfolio-policy-profiles.md).
 
-### 357. Compare within-month policies on identical starting baskets
+### 357. Compare portfolio policies on identical starting baskets
 
-> Score [MATCHED MONTH WINDOWS] for holding, exit to cash and exit plus replacement. Show down-SPY months with positive net returns, up-SPY months that strictly beat SPY and VUG, and paired disagreements with holding. Identify missing point-in-time inputs and the scope of any optional policy recommendation.
+> Choose among the six optional portfolio policies for [HORIZON]. Score [MATCHED WINDOWS] against [REGIME REFERENCE, COMPARATORS AND CONDITIONS] and compare paired outcomes with holding. Report data gaps, costs and how the choice was made before any new decisions.
 
 ### 358. Resume a bounded historical download
 

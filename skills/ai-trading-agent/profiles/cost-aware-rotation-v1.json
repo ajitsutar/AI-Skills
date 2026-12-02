@@ -1,0 +1,14 @@
+{
+  "profile_id": "cost-aware-rotation",
+  "version": "1.0.0",
+  "activation": "explicit_opt_in",
+  "execution_authorized": false,
+  "horizon": "caller_supplied",
+  "cadence": "weekly",
+  "parameters": {
+    "lookback": 21,
+    "incumbent_rank": 10,
+    "challenger_depth": 5,
+    "buffer": 0.01
+  }
+}

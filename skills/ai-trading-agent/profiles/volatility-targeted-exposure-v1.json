@@ -1,0 +1,13 @@
+{
+  "profile_id": "volatility-targeted-exposure",
+  "version": "1.0.0",
+  "activation": "explicit_opt_in",
+  "execution_authorized": false,
+  "horizon": "caller_supplied",
+  "cadence": "weekly",
+  "parameters": {
+    "lookback": 21,
+    "annual_target": 0.15,
+    "exposure_band": 0.05
+  }
+}
