@@ -4,7 +4,7 @@ description: Investment recommendations, reproducible equity and multi-asset res
 ---
 
 # AI Trading Agent
-Package version: **5.16.0 - November 30, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
+Package version: **5.16.1 - December 1, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
 This skill researches investments, explains evidence and prepares host actions. Every execution task, including each scheduled task, has its own private persistent policy bound to its stable `task_id`; there is no global execution policy. New task policies default to `paper`. Read that task's policy and verify its identity
 against the current host task before actions; see [execution modes](references/execution-modes.md). Its `mode` is `paper`,
 `approval` or `autonomous`: respectively simulate only, require order approval,
@@ -403,8 +403,8 @@ portfolio simulation and model monitoring. Retain inputs and outputs for replay.
 Unsupported models or missing data limit those analyses; they do not create a
 skill-level trading prohibition.
 
-For historical monthly stock reselection or changing portfolio weights, read
-[monthly portfolio validation](references/monthly-portfolio-validation.md).
+For historical monthly stock reselection or changing weights, use [monthly portfolio validation](references/monthly-portfolio-validation.md).
+For within-month management or matched hold, cash and replacement comparisons, use the [optional portfolio policy](references/within-month-policy.md).
 Distinguish actual archived decisions from retrospective model narration, fixed
 holdings from reselection, and a frozen price-rule control from an AI test.
 

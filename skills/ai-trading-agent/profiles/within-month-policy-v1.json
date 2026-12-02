@@ -1,0 +1,33 @@
+{
+  "profile_id": "within-month-policy",
+  "profile_version": "1.0.0",
+  "activation": "explicit_opt_in",
+  "execution_authorized": false,
+  "entry_basket": "caller_supplied_frozen_holdings_and_cash",
+  "window": "caller_supplied_start_and_end_sessions",
+  "management_policy": "hold",
+  "policy_status": "provisional_low_turnover_baseline",
+  "hold": {
+    "in_window_discretionary_sales": false,
+    "in_window_discretionary_replacements": false,
+    "restore_starting_weights": false,
+    "corporate_actions": "book_actual_entitlements_and_non_elective_changes",
+    "overriding_instructions": "retain_binding_task_rules_and_report_any_conflict",
+    "endpoint": "mark_at_the_agreed_clock_without_an_automatic_liquidation"
+  },
+  "comparison_policies": ["hold", "exit_to_cash", "exit_and_replace"],
+  "objective": {
+    "benchmark_a": "SPY",
+    "benchmark_b": "VUG",
+    "spy_down": "net_portfolio_return > 0",
+    "spy_flat": "net_portfolio_return > 0",
+    "spy_up": "net_portfolio_return > max(SPY_total_return, VUG_total_return)"
+  },
+  "measurement": {
+    "prices": "matched_total_return_clocks",
+    "portfolio": "net_of_declared_costs",
+    "comparison": "identical_starting_fills_shares_and_cash",
+    "precision": "compare_unrounded_returns"
+  },
+  "scope": "Within-month management overlay. Selection does not override an existing task's constraints or create broker authority."
+}

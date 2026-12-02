@@ -1959,9 +1959,14 @@
       "guides": [
         "references/backtest-data-storage.md",
         "references/compact-evidence.md",
-        "references/monthly-portfolio-validation.md"
+        "references/monthly-portfolio-validation.md",
+        "references/within-month-policy.md"
       ],
       "prompts": [
+        {
+          "title": "Compare within-month policies on identical starting baskets",
+          "prompt": "Score [MATCHED MONTH WINDOWS] for holding, exit to cash and exit plus replacement. Show down-SPY months with positive net returns, up-SPY months that strictly beat SPY and VUG, and paired disagreements with holding. Identify missing point-in-time inputs and the scope of any optional policy recommendation."
+        },
         {
           "title": "Resume a bounded historical download",
           "prompt": "Capture [DATA REQUESTS] in the explicit local storage root [ROOT], keeping immutable compressed responses and source metadata. Set disk and request-size limits. After a collector interruption, resume the same frozen run, reuse verified captures, and show which locks were recovered or still block progress. Reconcile requested, acquired and scored counts, identify genuine provider gaps, and tell me whether the resulting ranking is usable."

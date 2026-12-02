@@ -2,7 +2,7 @@
 
 <!-- Generated from references/example-prompts.json with scripts/release_docs.py. -->
 
-411 examples across 56 workflows, from first-time investing to quantitative research.
+412 examples across 56 workflows, from first-time investing to quantitative research.
 
 Start any prompt with **Use the ai-trading-agent skill.** Replace
 bracketed inputs with your own data. Choose a section below; you do not need to
@@ -62,7 +62,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 | [Explicit time-series scenarios and diagnostics](#explicit-time-series-scenarios-and-diagnostics) | Quant | 3 |
 | [Portable quant methods without a backend](#portable-quant-methods-without-a-backend) | Quantitative researcher | 12 |
 | [Checked calculations and model comparisons](#checked-calculations-and-model-comparisons) | Intermediate to advanced | 6 |
-| [Compressed historical data and staged portfolio experiments](#compressed-historical-data-and-staged-portfolio-experiments) | Research users and quantitative analysts | 6 |
+| [Compressed historical data and staged portfolio experiments](#compressed-historical-data-and-staged-portfolio-experiments) | Research users and quantitative analysts | 7 |
 | [Historical identity and coverage recovery](#historical-identity-and-coverage-recovery) | Research users and quantitative analysts | 2 |
 | [Public portfolio following](#public-portfolio-following) | Investors comparing public disclosures and follower strategies | 6 |
 | [Source study and withdrawal evidence](#source-study-and-withdrawal-evidence) | Researchers working from supplied offline data | 4 |
@@ -1717,29 +1717,33 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 ## Compressed historical data and staged portfolio experiments
 
-**Audience:** Research users and quantitative analysts. Guides: [backtest data storage](references/backtest-data-storage.md), [compact evidence](references/compact-evidence.md), [monthly portfolio validation](references/monthly-portfolio-validation.md).
+**Audience:** Research users and quantitative analysts. Guides: [backtest data storage](references/backtest-data-storage.md), [compact evidence](references/compact-evidence.md), [monthly portfolio validation](references/monthly-portfolio-validation.md), [within month policy](references/within-month-policy.md).
 
-### 357. Resume a bounded historical download
+### 357. Compare within-month policies on identical starting baskets
+
+> Score [MATCHED MONTH WINDOWS] for holding, exit to cash and exit plus replacement. Show down-SPY months with positive net returns, up-SPY months that strictly beat SPY and VUG, and paired disagreements with holding. Identify missing point-in-time inputs and the scope of any optional policy recommendation.
+
+### 358. Resume a bounded historical download
 
 > Capture [DATA REQUESTS] in the explicit local storage root [ROOT], keeping immutable compressed responses and source metadata. Set disk and request-size limits. After a collector interruption, resume the same frozen run, reuse verified captures, and show which locks were recovered or still block progress. Reconcile requested, acquired and scored counts, identify genuine provider gaps, and tell me whether the resulting ranking is usable.
 
-### 358. Opt into portable reuse without stale history
+### 359. Opt into portable reuse without stale history
 
 > I opt into partial fetch using [PORTABLE BUNDLE] and [CURRENT SOURCE CHECKS]. Verify exact provider, security identity, date range, schema and adjustment conventions. Reuse only compatible verified data; refresh affected historical data when revisions or corporate actions invalidate reuse. Preserve original retrieval times and report the actual network and reuse counts.
 
-### 359. Narrow and archive an owned research dataset
+### 360. Narrow and archive an owned research dataset
 
 > From [OWNED DATA ROOT], retain only the historical member keys and benchmarks specified in [SCOPE]. Preserve raw source witnesses, coverage gaps and availability dates. Fully verify a compressed archive before deleting only the explicitly authorized owned expanded files. Keep unrelated files and skill release evidence intact.
 
-### 360. Run a large calculation with compact evidence
+### 361. Run a large calculation with compact evidence
 
 > Execute [SOURCE-BOUND REQUEST] using compact evidence mode in [OUTPUT ROOT]. Keep complete inputs, results and claim pointers recoverable, avoid repeating shared source objects in every report, verify the saved run and compare its numerical results with the equivalent legacy calculation.
 
-### 361. Compare fixed portfolios with changing monthly weights
+### 362. Compare fixed portfolios with changing monthly weights
 
 > Using [DATED PRICE PANEL] and [COMPLETE EXCHANGE CALENDAR], freeze ten candidate stock lists. Change weights monthly using a declared capped inverse-volatility rule, with next-session execution and explicit costs and cash treatment. Screen one year, freeze five finalists before accessing their five-year results, then select two under the same predefined ranking. Keep failed candidates visible and disclose overlapping windows and current-constituent selection bias.
 
-### 362. Check a monthly target rule before accounting
+### 363. Check a monthly target rule before accounting
 
 > Validate [MONTHLY TARGET REQUEST] for fixed composition, sufficient past-only observations, completed month ends and a genuine following execution session. Check the feasibility of stock caps and the pre-fee equity target, then pass supported decisions to native portfolio accounting without changing its cash and fee conventions.
 
@@ -1748,11 +1752,11 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Research users and quantitative analysts. Guides: [historical coverage recovery](references/historical-coverage-recovery.md).
 
-### 363. Repair a historical coverage gap
+### 364. Repair a historical coverage gap
 
 > Repair [DATASET] within [EXPLICIT STORAGE ROOT AND CAP]. Classify missing sessions, ticker renames, reused symbols, corporate events, membership errors and missing filings. Reuse verified source pointers, acquire only needed public evidence, preserve original artifacts, and report before/after gaps on the same denominator without inventing prices or publication times.
 
-### 364. Audit identity-qualified session coverage
+### 365. Audit identity-qualified session coverage
 
 > Run historical_coverage.py on [DECLARED COVERAGE CONTRACT]. Check issuer and share-class identity, dated typed mappings and per-security membership/listing intervals. Retain rejected mappings and missing sessions; distinguish a multi-source union of dates from a usable return series or point-in-time certification.
 
@@ -1761,27 +1765,27 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Investors comparing public disclosures and follower strategies. Guides: [SKILL](subskills/portfolio-following/SKILL.md), [portfolio follower sources](references/portfolio-follower-sources.md), [portfolio disclosure inputs](references/portfolio-disclosure-inputs.md), [portfolio follower calculations](references/portfolio-follower-calculations.md).
 
-### 365. Refresh public investor portfolios on demand
+### 366. Refresh public investor portfolios on demand
 
 > Refresh publicly available allocations for Berkshire, Pelosi-family disclosures, Scion, Pershing Square and other publicly listed Autopilot portfolios. Show holdings dates, publication dates, allocation denominators and unavailable sources; do not create a recurring schedule.
 
-### 366. Model a long-only inverse recommendation sleeve
+### 367. Model a long-only inverse recommendation sleeve
 
 > Using these dated original recommendations and my supplied sleeve budget, build a long-only inverse Cramer proposal. Preserve stale and ambiguous signals, aggregate overlaps, show costs and cash, and distinguish proposed trades from actual orders.
 
-### 367. Compare corrected disclosures without duplicate signals
+### 368. Compare corrected disclosures without duplicate signals
 
 > Compare this newly retrieved disclosure against the previous checkpoint. Identify amendments, withdrawals and new source records without treating the initial baseline as newly executed trades or inventing exact weights from amount ranges.
 
-### 368. Normalize supplied public disclosures
+### 369. Normalize supplied public disclosures
 
 > Normalize [RETAINED 13F FILINGS OR PUBLIC TRANSACTION DISCLOSURES] at [CUTOFF]. Reconcile source value units, cover-page totals, dated security mappings and the disclosed owner or reporting manager. Keep excluded options, unmapped securities, amount ranges and amendments visible; do not infer exact political-trade quantities, personal wealth weights or a complete replacement basket from an incomplete filing.
 
-### 369. Build overlapping follower sleeves
+### 370. Build overlapping follower sleeves
 
 > Using [NORMALIZED PUBLIC DISCLOSURES], [RECONCILED FOLLOWER BASELINES] and [SLEEVE BUDGETS], calculate a long-only USD common-stock target portfolio under my declared weighting, source-age and position-cap rules. Aggregate duplicate securities, retain cap overflow as cash and preserve frozen or unavailable-source holdings. Separate disclosed source allocations from my proposed targets and show issuer overlap across share classes separately.
 
-### 370. Prepare a cash-funded follower rebalance
+### 371. Prepare a cash-funded follower rebalance
 
 > Turn [FOLLOWER TARGETS] into proposals using [RECONCILED HOLDINGS], dated unadjusted quotes, settled cash, pending receivables, fees and quantity increments. Propose selling only shares attributed to the follower scope, including when I own unrelated shares of the same ticker. Fund buys only from spendable settled cash; show deferred trades, rounding cash and estimated unsettled sale proceeds without treating proposals as orders.
 
@@ -1790,19 +1794,19 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers working from supplied offline data. Guides: [quant data contracts](references/quant-data-contracts.md), [holdings event ledger](references/holdings-event-ledger.md), [risk diagnostics](references/risk-diagnostics.md), [experiment registry](references/experiment-registry.md).
 
-### 371. Compose historical study readiness
+### 372. Compose historical study readiness
 
 > Use [STUDY REQUEST], [SOURCE-BOUND SECURITY EPISODES], [FEATURE CONTRACT] and [OBSERVATION ARCHIVE] to assess historical and current-roster readiness. Retain required lookback gaps, revision cutoffs, held valuations and purpose usability; show the selected source records.
 
-### 372. Explain unresolved tax and cash differences
+### 373. Explain unresolved tax and cash differences
 
 > Replay these supplied holdings scenarios. Separate declared accruals and payments from unresolved event taxes, and explain cash differences without turning a comparator amount into an unknown liability.
 
-### 373. Assess cash for a withdrawal goal
+### 374. Assess cash for a withdrawal goal
 
 > Using [CONDITIONAL VARIANCE PATHS], [FULL-NOTIONAL WEIGHTS] and [WITHDRAWAL GOAL], show conditional cash-only coverage and supported risk horizons. Retain model diagnostics and distinguish modeled cash from verified availability and a calibrated funding probability.
 
-### 374. Retain executed experiment outcomes
+### 375. Retain executed experiment outcomes
 
 > Run this isolated local experiment sequence once, preserve failures and journal transitions, then write the result from captured outcomes. Keep plans separate from executed results and audit retained evidence without repeating stateful mutations.
 
@@ -1811,39 +1815,39 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers working with supplied source records and declared models. Guides: [scenario claims](references/scenario-claims.md), [source claims](references/source-claims.md), [news evidence](references/news-evidence.md), [report claims](references/report-claims.md), [reit sources](references/reit-sources.md), [final report](references/final-report.md).
 
-### 375. Test a claimed necessary scenario condition
+### 376. Test a claimed necessary scenario condition
 
 > For [MODEL] and [DECLARED FINITE PARAMETER DOMAIN], test [CONDITIONS] against [OBJECTIVES]. Retain joint and individual counterexamples, distinguish return and valuation goals, and state which claims extend only to the evaluated domain.
 
-### 376. Audit source presence and accounting claims
+### 377. Audit source presence and accounting claims
 
 > Use [PINNED ORIGINAL SOURCE CORPUS] to distinguish source-field candidates from an unbound adapter. Check whether [INCOME AND SHARE REFERENCES] support the claimed accounting metric, retaining diagnostic arithmetic separately from unresolved labels.
 
-### 377. Reconcile analyst corpus coverage
+### 378. Reconcile analyst corpus coverage
 
 > Audit [PINNED SUPPLIED CORPUS] with [DECLARED SEARCH TERMS], account for matching source spans and excluded records, then review the latest eligible analyst targets. State lexical coverage limits and unresolved source records before claiming the selected cohort is complete.
 
-### 378. Compare guidance with incomplete source clocks
+### 379. Compare guidance with incomplete source clocks
 
 > Compare [ORIGINAL GUIDANCE SOURCES] at [CUTOFF] using exact source bindings. Preserve fiscal period labels without inventing calendar dates, publication and observation roles, unknown dimensions and revisions. For withdrawn guidance, retain unknown prior ranges rather than substituting zero. Return supported descriptive arithmetic separately when a source-grounded disclosure-change claim cannot be established.
 
-### 379. Audit reported helper labels
+### 380. Audit reported helper labels
 
 > Compare [CLAIMED LABELS AND VALUES] with exact JSON pointers in [SAVED HELPER RESULT]. Retain unsupported claims and actual values without changing the result, rerunning the original analysis or treating the audit as source authentication.
 
-### 380. Bind report claims before publication
+### 381. Bind report claims before publication
 
 > Use [RETAINED HELPER OUTPUTS] to draft typed source-presence, scenario, accounting and cohort claims. Audit the exact saved draft for objective changes, unsupported labels, incomplete selection and unaudited prose. Preserve every limitation and publish only the reviewed unchanged draft; do not turn consistency into a source-truth or whole-report correctness claim.
 
-### 381. Preserve property disclosure meaning
+### 382. Preserve property disclosure meaning
 
 > Read [PINNED ORIGINAL PROPERTY DISCLOSURES] and distinguish source-known fraction meaning from unknown denominator scope, period and entity attribution. Retain conflicting or unbound observations without joining records by matching values.
 
-### 382. Compose an exact final research artifact
+### 383. Compose an exact final research artifact
 
 > Use [PINNED ORIGINAL SOURCES] and [SUPPORTED RESEARCH PLAN] to execute source reports, accounting claims and terminal-objective diagnostics. Compose the complete generated sections, separate necessary unaudited prose, and verify that [SAVED RESPONSE] matches the generated artifact exactly. Preserve failed attempts and unresolved findings; byte consistency is not a correctness or completeness grade.
 
-### 383. Keep objective conclusions tied to calculated evidence
+### 384. Keep objective conclusions tied to calculated evidence
 
 > Compose [PINNED TERMINAL RESEARCH] with required typed conclusions for [REQUESTED OBJECTIVES]. Distinguish supplied-row capital preservation, conditional mathematical minima and above-threshold probes from an unevaluated DCF closure question. Keep analyst judgments and additional unaudited interpretation explicit, and review the full answer for contradictions.
 
@@ -1852,15 +1856,15 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers reviewing supplied REIT disclosures. Guides: [supplied research](references/supplied-research.md), [reit reconciliation](references/reit-reconciliation.md), [reit sources](references/reit-sources.md), [final report](references/final-report.md), [original source lineage](references/original-source-lineage.md).
 
-### 384. Bind REIT operands and preserve property meaning
+### 385. Bind REIT operands and preserve property meaning
 
 > Use the complete supplied original-source manifest and its external hash to bind REIT monetary operands, reconcile FFO/AFFO/CFO and keep unknown capex overlap conditional. Preserve source-known property fraction meaning and unresolved denominator scope/time. Generate and replay the source report.
 
-### 385. Compose the exact final REIT response
+### 386. Compose the exact final REIT response
 
 > Compose the final REIT response from complete supported source reports. Verify the exact saved first-response bytes against retained originals and review any visibly unaudited prose separately.
 
-### 386. Audit original metadata identity
+### 387. Audit original metadata identity
 
 > Audit explicit scalar metadata mappings against this externally pinned original corpus. Retain declared values alongside unknown or conflicting lineage, without treating matching values as proof of accounting scope.
 
@@ -1869,23 +1873,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Research leads, analysts and teams evaluating a deployment. Guides: [answer review](references/answer-review.md), [buyer qualification](references/buyer-qualification.md), [institutional acceptance](references/institutional-acceptance.md), [INSTALL](INSTALL.md).
 
-### 387. Review the answer the analyst actually receives
+### 388. Review the answer the analyst actually receives
 
 > Review [ORIGINAL REQUEST, SOURCES AND EXACT DELIVERED ANSWER FILES] against [ADOPTED REVIEW PROTOCOL]. Retain itemized findings for currency, period, amount meaning, missing versus supplied-but-unreviewed evidence, omissions and prose/structured disagreement. Calculate coverage and the declared material-error tolerance using answer_review. Identify the reviewer type and preserve unsupported judgments; byte checks do not establish semantic truth.
 
-### 388. Qualify a research-assistant purchase
+### 389. Qualify a research-assistant purchase
 
 > Use the buyer qualification worksheet for [PROPOSED RESEARCH-ASSISTANT PURCHASE]. Specify the deliverable, price and maintenance terms, buyer workflow and comparison alternatives. Map supplied data, rights, confidentiality, operations and value evidence to existing native assessments. Report missing evidence and accountable owners. Apply alpha and execution requirements only where those capabilities are part of the purchase.
 
-### 389. Compare the total cost of analyst workflows
+### 390. Compare the total cost of analyst workflows
 
 > Compare [CURRENT WORKFLOW], [PROPOSED SKILL WORKFLOW] and [AGREED ALTERNATIVE] over [HORIZON AND EXPECTED VOLUME] with common inputs and prespecified criteria. Include work, review and correction effort plus onboarding, model, data, compute and support costs. Keep missing costs unknown and avoid double counting. Distinguish measured human productivity from automated-quality proxies and investment returns.
 
-### 390. Prepare evidence for a team deployment
+### 391. Prepare evidence for a team deployment
 
 > Using [BUYER HOST, DATA SCOPE AND RETAINED EVIDENCE], prepare a scoped qualification record for confidentiality, approved model/tool routes, data freshness and usage rights, restart and rollback, change monitoring and support. Reuse existing host controls and native skill assessors. Show observed failures and unrun checks, keep paid subscriptions optional, and do not infer permission for live orders or a recurring study.
 
-### 391. Set up the skill on a permitted host
+### 392. Set up the skill on a permitted host
 
 > Assess [HOST AND AVAILABLE RUNTIME] for this self-contained skill. Where the host permits dependency installation, use an isolated environment and the bundled requirements, then record actual preflight, fixture and relevant test results. Distinguish missing packages from operating-system incompatibility, direct pins from complete artifact locks, and executed host evidence from unrun templates. Keep unavailable features explicit and do not create a backend or background service.
 
@@ -1894,7 +1898,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers mapping supplied evidence to original requested topics. Guides: [source coverage](references/source-coverage.md).
 
-### 392. Deliver a source-bound coverage map
+### 393. Deliver a source-bound coverage map
 
 > Map the requested topics using the complete supplied corpus. Bind literal original-request topic spans and every original source, retain whole source quotations and explicit access/lineage gaps, and deliver the replayed complete Markdown and JSON files without an unbound factual summary. Keep missing evidence unresolved and prospective discovery unexecuted.
 
@@ -1903,11 +1907,11 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers comparing original analyst events and target histories. Guides: [analyst revisions](references/analyst-revisions.md), [source coverage](references/source-coverage.md).
 
-### 393. Compare source-bound analyst revisions
+### 394. Compare source-bound analyst revisions
 
 > Review the complete supplied analyst history using the native analyst-revision coverage profile. Compare target, EPS and revenue on their own dimensions, retain initiation claims that conflict with earlier firm coverage, distinguish raw corroboration from structured-only fields, and deliver the replayed whole Markdown/JSON pair with unresolved gaps intact.
 
-### 394. Review targets without revision events
+### 395. Review targets without revision events
 
 > Review every dated target record, including targets with no revision event. Preserve issuer and analyst scope, literal currency, basis and horizon labels; explicitly disposition incompatible or missing horizons and conflicting same-time observations. Deliver the complete source-bound Markdown/JSON pair without inferring duration equivalence or independent revision counts.
 
@@ -1916,11 +1920,11 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers reviewing supplied transaction rows and institutional snapshots. Guides: [insider disclosures](references/insider-disclosures.md), [source coverage](references/source-coverage.md).
 
-### 395. Preserve insider row units and mechanisms
+### 396. Preserve insider row units and mechanisms
 
 > Review every supplied insider transaction with its original code, footnote, transaction and filing date, row-local currency and identity limits. Separate awards, exercises and withholding from discretionary purchases or sales. Keep optional arithmetic conditional on listed rows and unknown units, and deliver the replayed complete Markdown/JSON pair.
 
-### 396. Compare reported snapshots and amendments
+### 397. Compare reported snapshots and amendments
 
 > Read every supplied institutional reporting period and filing. Resolve only explicit unambiguous same-scope amendment chains, retain superseded originals and availability dates, calculate scoped snapshot differences, and explain entity, security and current-position limits in the complete replayed answer. Keep unrelated insider currencies and identities unresolved.
 
@@ -1929,23 +1933,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Investors and researchers asking complete questions without managing internal tools. Guides: [ordinary research workflows](references/ordinary-research-workflows.md), [research review cycle](references/research-review-cycle.md), [filing documents](references/filing-documents.md).
 
-### 397. Analyze an earnings announcement
+### 398. Analyze an earnings announcement
 
 > Analyze [company] using the attached current report, earnings-release exhibit and earlier outlook. Explain the reported results and what changed in guidance, retaining periods, currencies and GAAP/non-GAAP distinctions. Handle the research tools and review yourself, correct material errors before delivery, and make missing evidence clear.
 
-### 398. Investigate an event and squeeze hypothesis
+### 399. Investigate an event and squeeze hypothesis
 
 > Investigate [ticker] and [event] as of [cutoff]. Read the actual announcement and available supporting filings, then assess the dated price/volume, short-interest, float and borrow evidence. Separate supported facts from the squeeze hypothesis, check the complete answer yourself and show the remaining gaps. Use free sources first; optional paid access only if already available and useful.
 
-### 399. Review and correct the complete research answer
+### 400. Review and correct the complete research answer
 
 > Check your complete draft against my original question and supplied sources. Review factual support, omitted topics, periods, units and contradictory conclusions; correct identified material problems and rerun affected calculations. Preserve the initial draft, use an independent reviewer if the host supports one, and show unresolved findings without asking me to fill out technical review forms.
 
-### 400. Read reported ownership from the actual filing
+### 401. Read reported ownership from the actual filing
 
 > Read this Schedule 13D or 13G document and its supplied amendments. Explain the supported facts for each reporting person, the reported security class and ownership/voting/dispositive fields, with precise source passages or XML locations. Keep missing facts and unresolved amendment relationships explicit; do not infer today's holdings or add overlapping reporting-person totals.
 
-### 401. Complete research when an exhibit is unavailable
+### 402. Complete research when an exhibit is unavailable
 
 > Analyze the supplied earnings or event documents. If a referenced exhibit or essential observation cannot be accessed, complete the supported parts and state exactly what remains unknown. Review the whole answer and keep those limitations visible rather than inventing the missing contents or treating the research as fully verified.
 
@@ -1954,27 +1958,27 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers refreshing earlier work or assessing event evidence on their chosen host. Guides: [research refresh](references/research-refresh.md), [options activity](references/options-activity.md), [workflow setup](references/workflow-setup.md).
 
-### 402. Update previous research on demand
+### 403. Update previous research on demand
 
 > Update this retained research bundle as of [cutoff]. Recheck the relevant permitted sources, preserve the earlier answer, recompute affected calculations and explain what changed. Distinguish verified unchanged information from anything you could not recheck. Handle the tools and review yourself.
 
-### 403. Handle a corrected or withdrawn source
+### 404. Handle a corrected or withdrawn source
 
 > Revisit this research using the attached corrected announcement and source-check evidence. Identify the affected facts and calculations, preserve the superseded analysis, and explain which conclusions changed or remain unresolved. Review the complete updated answer.
 
-### 404. Analyze supplied options activity
+### 405. Analyze supplied options activity
 
 > Analyze these permitted options-chain and trade-print exports as of [cutoff]. Preserve contract terms, multipliers, currencies and timestamps; separate quotes from trades, corrections from additional volume, and daily volume from dated open interest. Explain supported observations without inferring buyer intent or dealer positioning.
 
-### 405. Reassess squeeze evidence with dated float
+### 406. Reassess squeeze evidence with dated float
 
 > Use these dated float-share and short-interest observations, borrow snapshots and market records to reassess the squeeze hypothesis for [ticker]. Reconcile security identity, share basis and reporting dates before calculating ratios. Keep conflicts and missing evidence visible; free sources first, paid access only if already supplied and useful.
 
-### 406. Set up this workflow on the current host
+### 407. Set up this workflow on the current host
 
 > Prepare this skill for [earnings research/event research/research refresh/options activity] on the current host. Check the tools and dependencies actually available, run a bounded representative exercise when permitted, and resolve recoverable setup issues. Report any missing capability and supported fallback without requiring a backend.
 
-### 407. Recover from unavailable tools or sources
+### 408. Recover from unavailable tools or sources
 
 > Complete the supported parts of this research with the tools and supplied files available here. Diagnose the missing dependency or source access, choose a supported fallback, and preserve the failed attempt and remaining limitations. Do not claim another host or unavailable capability has been tested.
 
@@ -1983,19 +1987,19 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 **Audience:** Researchers using free sources and retained observations. Guides: [paper screening and pricing](references/paper-screening-and-pricing.md), [analyst research](references/analyst-research.md), [news and guidance](references/news-and-guidance.md), [financial normalization](references/financial-normalization.md), [strategy playbook](references/strategy-playbook.md).
 
-### 408. Audit a low-risk paper shortlist
+### 409. Audit a low-risk paper shortlist
 
 > Repeat this lowest-expected-shortfall screen as of the supplied cutoff. Show names with empty earnings calendars, pending deals, shell-company status or pinned prices before ranking. Check conflicting provider recommendations and negative-base revisions. Show which names remain eligible and why.
 
-### 409. Reconcile a missing paper mark
+### 410. Reconcile a missing paper mark
 
 > Using the retained closes and status checks, reconstruct the common selection anchor and the paper marks. Show carried prices with their prior bar dates, unresolved halts, and later corrections. Keep the original as-of valuation alongside the revision.
 
-### 410. Review finalists from mixed sources
+### 411. Review finalists from mixed sources
 
 > Batch the finalists, retain provider-specific analyst consensus, import the supplied news and compare material flags with the visible source text. Report which issuer metrics are verified against filings, which are vendor observations, and whether eight quarters support a TTM comparison.
 
-### 411. Compare exit rules and risk inputs
+### 412. Compare exit rules and risk inputs
 
 > Freeze equal-weight sizing with the supplied cap and costs. Compare the supplied mean-reversion exits and sector-rotation rules on identical holdouts. For requested GARCH and daily French factors, check dependencies, source vintage and aligned sessions before reporting model results.
 
