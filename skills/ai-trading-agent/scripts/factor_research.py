@@ -1,7 +1,7 @@
 """Original offline factor/statistical research. No proprietary model or data bundled."""
 from __future__ import annotations
 import numpy as np
-from quant_common import cli, covariance, integer, require, scalar, timestamp, vector
+from quant_common import center_scaled, cli, covariance, integer, require, scalar, timestamp, vector
 
 
 def matrix(values, name='matrix', columns=None, minimum_rows=1):
@@ -38,13 +38,15 @@ def normalize(rows, fields, as_of, lower=.01, upper=.99, min_group=3):
             x = np.array([v for _,v in known])
             lo, hi = np.quantile(x, [lower, upper], method='linear')
             clipped = np.clip(x, lo, hi)
-            mean, sd = float(clipped.mean()), float(clipped.std(ddof=0))
-            scores = (clipped-mean)/sd if sd > 0 else np.zeros(len(x))
+            mean, centered, scale = center_scaled(clipped)
+            scaled_sd = float(np.sqrt(np.mean(centered**2)))
+            sd = scale * scaled_sd
+            scores = centered / scaled_sd if scale else np.zeros(len(x))
             lookup = {key:float(z) for (key,_),z in zip(known,scores)}
             for r in group: results[r['id']]['values'][field] = lookup.get(r['id'])
             parameters.append({'sector':sector,'field':field,'n':len(x),'clip_lower':float(lo),
                                'clip_upper':float(hi),'mean':mean,'population_std':sd,
-                               'status':'CONSTANT_ZERO_SCORE' if sd == 0 else 'COMPUTED'})
+                               'status':'CONSTANT_ZERO_SCORE' if scale == 0 else 'COMPUTED'})
     return {'rows':sorted(results.values(),key=lambda r:r['id']),'excluded':excluded,
             'parameters':parameters,'method':'sector-winsor-linear-population-z-v1',
             'as_of':as_of,'lower':lower,'upper':upper,'min_group':min_group,

@@ -15,6 +15,7 @@ class ReitImplementationClosureTests(unittest.TestCase):
     def test_source_dependency_changes_invalidate_both_default_route_hashes(self):
         with tempfile.TemporaryDirectory(prefix='reit-closure-') as temp:
             root = Path(temp)
+            shutil.copyfile(workbench.ROOT / 'PACKAGE-MANIFEST.json', root / 'PACKAGE-MANIFEST.json')
             (root / 'scripts').mkdir()
             shutil.copytree(workbench.ROOT / 'profiles', root / 'profiles')
             (root / 'references').mkdir()

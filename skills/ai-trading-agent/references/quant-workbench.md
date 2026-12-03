@@ -24,6 +24,10 @@ input for a real market request.
 
 ## Verifying an archived or regenerated bundle
 
+The workbench and report projector use the same implementation fingerprint. It binds the complete shipped package manifest plus current Python helper sources and JSON resources under profiles, references and templates, by relative path and newline-normalized content. Package integrity and the external Python environment have separate checks. For an older fingerprint, verify with its archived release and compare a fresh run from the current release under the documented tolerances.
+
+A historical vintage job compares an exact inner cutoff to the contract instant. For a date-only query, the latest permitted date is the calendar date in the contract's supplied offset. Publication-day ambiguity stays explicit. A dated forward scenario needs its own appropriately dated contract. HAC inference rejects identical sample returns at any level. Factor attribution reserves the literal column name `intercept` for the fitted intercept and its standard error.
+
 Read the supplied generation and verification records before attributing the
 delivered file to a producer. Record the bytes and path of each source receipt
 you use. For a workbench bundle, check its embedded input, contract and result

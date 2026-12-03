@@ -20,6 +20,8 @@ import platform
 import re
 import sys
 from pathlib import Path
+
+import quant_identity
 from numpy.linalg import LinAlgError
 
 import investment_ops
@@ -249,39 +251,11 @@ MARKET_RESEARCH_OPERATIONS = {
 }
 # Acquisition and journal mutation remain explicit CLI actions, outside replay.
 OPERATIONS.update(MARKET_RESEARCH_OPERATIONS)
-MODULES = ('quant_workbench.py', 'quant_common.py', 'quant_validation.py',
-           'quant_portfolio.py', 'multi_asset_risk.py', 'investment_ops.py',
-           'primary_financial_data.py', 'price_audit.py', 'financial_normalize.py',
-           'filing_extract.py', 'deterministic_rank.py', 'portfolio_backtest.py', 'manager_monitor.py',
-           'analysis_checks.py', 'planning_alignment.py', 'financial_alignment.py', 'reit_provenance.py', 'reit_sources.py', 'source_lineage.py',
-           'portfolio_analytics.py', 'accounting_tools.py', 'strategy_research.py',
-           'strategy_lab.py', 'risk_engine.py', 'forward_evidence.py', 'report_facts.py',
-           'research_analytics.py', 'evidence_semantics.py', 'ranking_alignment.py',
-           'vqm_research.py', 'public_research.py', 'research_bundle.py', 'screen_review.py',
-           'horizon_review.py', 'cash_benchmark.py', 'trading_calendar.py', 'allocation_policy.py',
-           'portfolio_decision.py', 'planning_roles.py', 'portfolio_projection.py', 'planning_comparison.py', 'concentration_bounds.py',
-           'flow_normalization.py', 'price_comparison.py', 'recommendation_report.py', 'employer_reference.py',
-           'equity_cash_comparison.py', 'source_exposure.py', 'fund_comparison.py', 'technical_toolkit.py',
-           'fundamental_toolkit.py', 'sentiment_toolkit.py', 'factor_research.py',
-           'derivatives_toolkit.py', 'paper_exchange.py', 'nasdaq_night_orders.py', 'nasdaq_sessions.py',
-           'platform_readiness.py', 'time_series_toolkit.py',
-               'portable_quant.py', 'point_in_time_data.py', 'vintage_eligibility.py', 'terminal_return_coverage.py', 'costed_bar_replay.py', 'monthly_experiment.py',
-               'research_contracts.py', 'quant_data_contracts.py', 'research_readiness.py', 'source_strategy_readiness.py', 'security_master.py',
-               'price_refresh.py', 'holdings_ledger.py', 'analyst_adapter.py',
-               'risk_diagnostics.py', 'garch_volatility.py', 'experiment_registry.py', 'release_acceptance.py',
-               'portfolio_follower.py', 'portfolio_disclosures.py',
-               'market_sources.py', 'market_flow.py', 'institutional_research.py', 'options_activity.py')
+MODULES = quant_identity.script_names(ROOT)
 
 
 def implementation_hash():
-    sources = {f: (ROOT/'scripts'/f).read_text(encoding='utf-8') for f in MODULES}
-    sources['financial-normalization-v1.json'] = (ROOT/'profiles/financial-normalization-v1.json').read_text(encoding='utf-8')
-    sources['report-facts-v2.json'] = (ROOT/'profiles/report-facts-v2.json').read_text(encoding='utf-8')
-    for name in ('vqm-fundamental-v1.json', 'public-vqm-discovery-v1.json'):
-        sources[name] = (ROOT/'profiles'/name).read_text(encoding='utf-8')
-    sources['event-research-pilot.json'] = (ROOT/'profiles/event-research-pilot.json').read_text(encoding='utf-8')
-    sources['market-source-catalog.json'] = (ROOT/'references/market-source-catalog.json').read_text(encoding='utf-8')
-    return digest(sources)
+    return quant_identity.implementation_hash(ROOT)
 
 
 def comparison_requested(contract):
@@ -358,6 +332,8 @@ def run(document):
         require(isinstance(job['inputs'], dict), 'JOB_INPUT_OBJECT_REQUIRED')
         try:
             inputs = resolved_inputs(job['operation'], job['inputs'])
+            if job['operation'] == 'data.vintage_eligibility':
+                vintage_eligibility.check_contract_cutoff(inputs['document'], contract['as_of'])
             if job['operation'] in MARKET_RESEARCH_OPERATIONS:
                 payload = inputs['document']
                 require(timestamp(payload['as_of']) <= timestamp(contract['as_of']), 'FUTURE_MARKET_RESEARCH_CUTOFF')

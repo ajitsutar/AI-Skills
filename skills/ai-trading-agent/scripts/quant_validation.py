@@ -11,7 +11,7 @@ import numpy as np
 from scipy.stats import norm
 
 from forward_evidence import implementation_evidence
-from quant_common import cli, integer, require, scalar, series, timestamp, vector
+from quant_common import center_scaled, cli, integer, require, scalar, series, timestamp, vector
 
 
 def purged_walk_forward(samples, min_train, test_size, gap_seconds=0):
@@ -74,16 +74,17 @@ def hac_mean(returns, lags):
     n = len(x)
     require(n >= 3, 'INSUFFICIENT_OBSERVATIONS')
     integer(lags, 'lags', 0, n - 2)
-    centered = x - x.mean()
+    mean, centered, scale = center_scaled(x)
+    require(scale > 0, 'DEGENERATE_MEAN_VARIANCE')
     long_var = float(centered @ centered) / n
     for lag in range(1, lags + 1):
         long_var += 2 * (1 - lag / (lags + 1)) * float(centered[lag:] @ centered[:-lag]) / n
-    se = math.sqrt(max(0., long_var) / n)
+    se = scale * math.sqrt(max(0., long_var) / n)
     require(se > 0, 'DEGENERATE_MEAN_VARIANCE')
-    z = float(x.mean()) / se
-    return {'mean': float(x.mean()), 'standard_error_hac': se, 'lags': lags,
+    z = mean / se
+    return {'mean': mean, 'standard_error_hac': se, 'lags': lags,
             'z': z, 'two_sided_p': float(2 * norm.sf(abs(z))),
-            'ci95': [float(x.mean() - norm.ppf(.975) * se), float(x.mean() + norm.ppf(.975) * se)],
+            'ci95': [float(mean - norm.ppf(.975) * se), float(mean + norm.ppf(.975) * se)],
             'limitation': 'Asymptotic inference; lags and return frequency must be fixed before inspecting significance.'}
 
 
@@ -111,10 +112,10 @@ def sharpe_evidence(returns, trial_sharpes, effective_trials, iid_assumption_jus
     count = scalar(effective_trials, 'effective_trials', 1, len(trials))
     require(count == 1 or count >= 2, 'EFFECTIVE_TRIALS_MUST_BE_ONE_OR_AT_LEAST_TWO')
     require(type(iid_assumption_justified) is bool, 'IID_FLAG_REQUIRED')
-    std = float(x.std(ddof=1))
+    mean, centered, scale = center_scaled(x)
+    std = scale * math.sqrt(float(centered @ centered) / (len(x) - 1))
     require(std > 0, 'ZERO_VARIANCE')
-    sr = float(x.mean()) / std
-    centered = x - x.mean()
+    sr = mean / std
     popvar = float(np.mean(centered**2))
     skew = float(np.mean(centered**3) / popvar**1.5)
     kurt = float(np.mean(centered**4) / popvar**2)
@@ -158,6 +159,7 @@ def block_bootstrap(returns, block_length, replications=1000, seed=0):
 def factor_attribution(observations, factor_names, lags=0):
     dates, y = series(observations, 'excess_return', 20)
     require(factor_names and len(set(factor_names)) == len(factor_names), 'FACTOR_NAMES')
+    require('intercept' not in factor_names, 'RESERVED_FACTOR_NAME:intercept')
     X = np.array([[1.] + [scalar(r['factors'][f], f) for f in factor_names] for r in observations])
     n, k = X.shape
     integer(lags, 'lags', 0, n-2)

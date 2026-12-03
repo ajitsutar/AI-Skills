@@ -873,7 +873,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 ### 175. Measure uncertainty with serial dependence
 
-> Run HAC inference and a seeded block bootstrap on [ALIGNED NET-EXCESS RETURNS]. Declare lag and block choices before evaluating results, and compare uncertainty with a naive independent-observation assumption.
+> Run HAC inference and a seeded block bootstrap on [ALIGNED NET-EXCESS RETURNS]. Declare lag and block choices before evaluating results, and compare uncertainty with a naive independent-observation assumption. Identify constant series for which HAC inference is unavailable.
 
 ### 176. Control multiple testing
 
@@ -1230,7 +1230,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 ### 253. Replay a numerical research bundle
 
-> Verify [BUNDLE] and rerun its computations from frozen code, profile, data and parameters. Compare actual outputs using the documented numeric tolerance and exact decision/status checks.
+> Verify [BUNDLE] and rerun its computations from frozen code, profile, data and parameters. Compare actual outputs using the documented numeric tolerance and exact decision/status checks. Check the release and helper fingerprint before comparing the calculations.
 
 ### 254. Compare models on identical inputs
 
@@ -1551,7 +1551,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 ### 322. Normalize a dated sector cross-section
 
-> Winsorize these point-in-time fundamental metrics within sectors at explicit quantiles and compute population z-scores. Preserve membership dates, missing data, small groups and constant features.
+> Winsorize these point-in-time fundamental metrics within sectors at explicit quantiles and compute population z-scores. Preserve membership dates, missing data, small groups and constant features. Show neutral scores for sectors with identical clipped values.
 
 ### 323. Attribute returns to Fama French factors
 

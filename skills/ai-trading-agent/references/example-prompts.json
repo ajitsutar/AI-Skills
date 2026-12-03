@@ -948,7 +948,7 @@
         },
         {
           "title": "Measure uncertainty with serial dependence",
-          "prompt": "Run HAC inference and a seeded block bootstrap on [ALIGNED NET-EXCESS RETURNS]. Declare lag and block choices before evaluating results, and compare uncertainty with a naive independent-observation assumption."
+          "prompt": "Run HAC inference and a seeded block bootstrap on [ALIGNED NET-EXCESS RETURNS]. Declare lag and block choices before evaluating results, and compare uncertainty with a naive independent-observation assumption. Identify constant series for which HAC inference is unavailable."
         },
         {
           "title": "Control multiple testing",
@@ -1375,7 +1375,7 @@
       "prompts": [
         {
           "title": "Replay a numerical research bundle",
-          "prompt": "Verify [BUNDLE] and rerun its computations from frozen code, profile, data and parameters. Compare actual outputs using the documented numeric tolerance and exact decision/status checks."
+          "prompt": "Verify [BUNDLE] and rerun its computations from frozen code, profile, data and parameters. Compare actual outputs using the documented numeric tolerance and exact decision/status checks. Check the release and helper fingerprint before comparing the calculations."
         },
         {
           "title": "Compare models on identical inputs",
@@ -1755,7 +1755,7 @@
       "prompts": [
         {
           "title": "Normalize a dated sector cross-section",
-          "prompt": "Winsorize these point-in-time fundamental metrics within sectors at explicit quantiles and compute population z-scores. Preserve membership dates, missing data, small groups and constant features."
+          "prompt": "Winsorize these point-in-time fundamental metrics within sectors at explicit quantiles and compute population z-scores. Preserve membership dates, missing data, small groups and constant features. Show neutral scores for sectors with identical clipped values."
         },
         {
           "title": "Attribute returns to Fama French factors",

@@ -18,6 +18,21 @@ KEYS = {'value_id', 'source_ref', 'precision', 'as_of', 'first_publication',
 BOUNDS = ('first_publication', 'superseded_at', 'basis_from', 'basis_until')
 
 
+def check_contract_cutoff(document, contract_as_of):
+    """Date-only queries use the calendar date in the contract's supplied offset."""
+    outer = datetime.fromisoformat(contract_as_of.replace('Z', '+00:00'))
+    if not isinstance(document, dict):
+        return  # The assessor reports malformed documents.
+    if document.get('precision') == 'date':
+        future = date.fromisoformat(document['as_of']) > outer.date()
+    elif document.get('precision') == 'timestamp':
+        future = datetime.fromisoformat(timestamp(document['as_of']).replace('Z', '+00:00')) > outer
+    else:
+        return  # The assessor reports unsupported precision.
+    if future:
+        raise ValueError('FUTURE_VINTAGE_CUTOFF')
+
+
 def assess(document):
     """Intersect supplied publication and basis bounds, preserving unresolved days."""
     if type(document) is not dict or set(document) != KEYS:

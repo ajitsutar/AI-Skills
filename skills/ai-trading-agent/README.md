@@ -477,6 +477,8 @@ execution or broker order-state transitions.
 
 ## Quant and operational limits
 
+Historical vintage checks respect the workbench cutoff. Constant clipped sector observations receive neutral scores. A constant return series cannot support variance-based HAC inference or pass the strategy promotion check. The factor-attribution output reserves the name `intercept` for the fitted constant. See the [workbench replay contract](references/quant-workbench.md) for the implementation identity recorded on a result.
+
 Public news polling is not guaranteed high-frequency data. Sentiment triage is a
 deterministic research helper, not a calibrated return model. Historical validation
 needs appropriate vintages, realistic costs and untouched evaluation data.

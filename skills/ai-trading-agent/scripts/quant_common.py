@@ -25,6 +25,18 @@ def scalar(value, name='number', minimum=None, maximum=None):
     return value
 
 
+def center_scaled(values):
+    """Center in units of the sample range to retain small differences at a common level."""
+    origin = float(np.clip(0., values.min(), values.max()))
+    offsets = values - origin
+    scale = float(np.abs(offsets).max())
+    if scale == 0:
+        return origin, offsets, scale
+    offsets /= scale
+    average = float(offsets.mean())
+    return origin + scale * average, offsets - average, scale
+
+
 def integer(value, name, minimum=0, maximum=None):
     require(type(value) is int, 'INTEGER_REQUIRED:' + name)
     scalar(value, name, minimum, maximum)
