@@ -518,6 +518,7 @@ The [analysis contracts](references/analysis-contracts.md) route reproducible of
 
 - [Technical](references/technical-toolkit.md): explicit OHLCV indicators, sessions, chart geometry,
   SVG charts and costed next-bar replay. Supplied market-depth snapshots are not a live feed.
+- [Market valuation comparisons](references/market-valuation-comparisons.md) covers common equity and enterprise measures, their source bases and interpretation across providers.
 - [Fundamental](references/fundamental-toolkit.md): ratios and accounting screens, reconciled
   simplified forecasts, FCFF/FCFE DCF, reverse DCF, DDM, residual income, SOTP and seeded scenarios.
   Financial-statement explanations retain period-weighted EPS evidence, separate SBC

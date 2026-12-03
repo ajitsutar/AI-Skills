@@ -1683,6 +1683,7 @@
       "audience": "Intermediate to expert",
       "guides": [
         "references/fundamental-toolkit.md",
+        "references/market-valuation-comparisons.md",
         "references/analysis-contracts.md"
       ],
       "prompts": [

@@ -1493,7 +1493,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 ## Accounting quality and explicit valuation models
 
-**Audience:** Intermediate to expert. Guides: [fundamental toolkit](references/fundamental-toolkit.md), [analysis contracts](references/analysis-contracts.md).
+**Audience:** Intermediate to expert. Guides: [fundamental toolkit](references/fundamental-toolkit.md), [market valuation comparisons](references/market-valuation-comparisons.md), [analysis contracts](references/analysis-contracts.md).
 
 ### 311. Compare accounting screen variants
 

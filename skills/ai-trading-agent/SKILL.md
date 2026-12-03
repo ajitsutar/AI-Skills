@@ -4,7 +4,7 @@ description: Investment recommendations, reproducible equity and multi-asset res
 ---
 
 # AI Trading Agent
-Package version: **5.17.1 - December 1, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
+Package version: **5.17.2 - December 2, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
 This skill researches investments, explains evidence and prepares host actions. Every execution task, including each scheduled task, has its own private persistent policy bound to its stable `task_id`; there is no global execution policy. New task policies default to `paper`. Read that task's policy and verify its identity
 against the current host task before actions; see [execution modes](references/execution-modes.md). Its `mode` is `paper`,
 `approval` or `autonomous`: respectively simulate only, require order approval,
@@ -269,6 +269,7 @@ explicitly with `data.normalize_flows` and [flow-normalization.md](references/fl
 Run the installed normalizer; do not treat a missing input envelope as missing
 financial evidence or create a separate model-written TTM calculation.
 For statement comparisons, follow the [financial evidence contract](references/fundamental-toolkit.md#financial-statement-evidence); use [REIT reconciliation](references/reit-reconciliation.md) for FFO/AFFO/CFO differences, unknown capex overlap and source-bound metadata roles. Use [source claim checks](references/source-claims.md) for adapter-versus-source presence, EPS classification and configured supplied-corpus coverage before analyst-cohort claims; retain their generated facts and unresolved coverage in the answer.
+For cross-provider valuations, follow [market valuation comparisons](references/market-valuation-comparisons.md) to translate pricing discrepancies into investor-relevant measures.
 For peer valuation, also verify the [numerator and cash-flow basis](references/fundamental-toolkit.md#valuation-numerator-and-cash-flow-basis) before recommending a multiple, including custom arithmetic.
 Preserve EPS period/numerator basis and comparator provenance; do not infer SBC issuance or covenant definitions. Use supported `fundamental.calculate` ratios and raw opening/closing or gross-profit operands.
 Derived observations are executed calculations, not assumptions. Retain source bindings and derived results, and reconcile intermediate inputs and every final narrative metric. Historical trend claims need a separate same-metric current/prior evidence row, including in the conclusion.
