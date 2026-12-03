@@ -266,8 +266,7 @@ remain missing. Report incomplete research honestly without inventing certainty.
 For a recovery backlog, separate [value availability, normalization support and source assurance](references/financial-normalization.md#recovery-backlog-separate-calculation-support-from-source-assurance); missing original documents alone do not make a supported calculation unsupported.
 When the supplied financial observations are not already normalized, map them
 explicitly with `data.normalize_flows` and [flow-normalization.md](references/flow-normalization.md).
-Run the installed normalizer; do not treat a missing input envelope as missing
-financial evidence or create a separate model-written TTM calculation.
+Run the installed normalizer; do not treat a missing input envelope as missing financial evidence or create a separate model-written TTM calculation.
 For statement comparisons, follow the [financial evidence contract](references/fundamental-toolkit.md#financial-statement-evidence); use [REIT reconciliation](references/reit-reconciliation.md) for FFO/AFFO/CFO differences, unknown capex overlap and source-bound metadata roles. Use [source claim checks](references/source-claims.md) for adapter-versus-source presence, EPS classification and configured supplied-corpus coverage before analyst-cohort claims; retain their generated facts and unresolved coverage in the answer.
 For cross-provider valuations, follow [market valuation comparisons](references/market-valuation-comparisons.md) to translate pricing discrepancies into investor-relevant measures.
 For peer valuation, also verify the [numerator and cash-flow basis](references/fundamental-toolkit.md#valuation-numerator-and-cash-flow-basis) before recommending a multiple, including custom arithmetic.
