@@ -65,6 +65,10 @@ CAPABILITY_FILES = {
         ('vqm_research', 'screen_review', 'research_bundle', 'horizon_review', 'trading_calendar',
          'deterministic_rank', 'price_audit', 'cash_benchmark', 'risk_engine', 'financial_normalize', 'filing_extract')],
     'volatility': ['scripts/garch_volatility.py', 'scripts/price_audit.py'],
+    'historical_calendar': ['scripts/trading_calendar.py', 'scripts/research_calendar.py',
+                            'profiles/xnys-historical-sessions.json', 'profiles/america-new-york-zone.json'],
+    'volatility_baselines': ['scripts/volatility_baselines.py', 'scripts/price_audit.py'],
+    'retained_daily_bars': ['scripts/price_volume_intake.py', 'scripts/market_sources.py'],
     'allocation': ['scripts/benchmark_portfolio.py', 'scripts/deterministic_rank.py', 'scripts/price_audit.py',
                    'scripts/allocation_policy.py', 'references/allocation-policy.md'],
 }
@@ -225,7 +229,38 @@ def check():
     missing = sorted({p for paths in missing_by_capability.values() for p in paths})
     available = lambda names: all(dependencies[n]['status'] == 'IMPORTABLE' for n in names)
     integrity = package_integrity()
+    verified = integrity['status'] == 'VERIFIED'
+    def ready(*capabilities):
+        return verified and all(not missing_by_capability.get(name, []) for name in capabilities)
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+    try:
+        ZoneInfo('America/New_York')
+        eastern_available = True
+    except ZoneInfoNotFoundError:
+        eastern_available = False
+    scientific = available(['numpy', 'scipy'])
+    full_public = available(['yfinance', 'requests', 'lxml', 'pandas', 'exchange_calendars'])
+    calendar = ready('historical_calendar')
+    public_replay = calendar and ready('public_research')
+    workbench = ready('quant_workbench') and scientific
+    alignment = ready('research_alignment', 'quant_workbench') and scientific
+    routes = {
+        'historical_regular_sessions': {'available': calendar, 'archive_exchange': 'XNYS',
+            'start': '2000-01-01', 'end': '2026-12-03', 'source': 'exchange_calendars 4.13.2',
+            'unarchived_ranges_require_exchange_calendars': True},
+        'timezones': {'host_new_york_lookup': eastern_available,
+            'bundled_fallback_zones': ['America/New_York', 'UTC'] if calendar else []},
+        'native_vqm_snapshot': {'available': calendar and ready('shared_default'),
+            'input': 'Supplied normalized or supported legacy snapshot', 'script': 'scripts/vqm_research.py'},
+        'public_vqm_replay': {'available': public_replay, 'script': 'scripts/public_research.py rank'},
+        'fresh_public_vqm': {'dependencies_available': ready('public_research') and full_public,
+            'provider_access_verified': False, 'script': 'scripts/public_research_fetch.py'},
+        'supplied_daily_bars': {'available': ready('retained_daily_bars'), 'script': 'scripts/market_sources.py parse'},
+        'volatility_baselines': {'available': ready('volatility_baselines'),
+            'script': 'scripts/volatility_baselines.py', 'fits_garch': False},
+    }
     return {'skill_version': read_release_version(ROOT),
+            'research_routes': routes,
             'deployment_assessment': deployment_inventory(),
             'free_market_evidence': 'AVAILABLE_PUBLIC_OR_SUPPLIED_INPUTS_ACCESS_NOT_CERTIFIED' if integrity['status'] == 'VERIFIED' and not missing_by_capability['free_market_evidence'] else 'UNAVAILABLE',
             'market_flow_and_positioning': 'AVAILABLE_SUPPLIED_DATED_INPUTS_NO_CAUSAL_SQUEEZE_CONFIRMATION' if integrity['status'] == 'VERIFIED' and not missing_by_capability['market_flow_and_positioning'] else 'UNAVAILABLE',
@@ -239,9 +274,12 @@ def check():
             'alignment_hardening': 'AVAILABLE_REQUIRES_SUPPLIED_REQUEST' if integrity['status'] == 'VERIFIED' and not missing_by_capability['alignment_hardening'] and available(['numpy', 'scipy', 'lxml', 'tzdata']) else 'UNAVAILABLE',
             'research_handoff': 'AVAILABLE' if integrity['status'] == 'VERIFIED' and not missing_by_capability['research_handoff'] else 'UNAVAILABLE',
             'missing_files': missing, 'missing_by_capability': missing_by_capability, 'dependencies': dependencies,
-            'public_research': 'AVAILABLE' if not missing_by_capability['public_research'] and available(['yfinance', 'requests', 'lxml', 'pandas', 'exchange_calendars']) else 'UNAVAILABLE',
-            'shared_default': 'AVAILABLE' if not missing_by_capability['shared_default'] and available(['exchange_calendars', 'numpy', 'pandas', 'tzdata']) else 'UNAVAILABLE',
-            'volatility': 'AVAILABLE' if not missing_by_capability['volatility'] and available(['arch', 'numpy', 'pandas', 'scipy', 'statsmodels']) else 'SKIPPED_MISSING_COMPONENTS',
+            'public_research': ('AVAILABLE' if ready('public_research') and full_public else
+                                'AVAILABLE_FROZEN_REPLAY_ONLY' if public_replay else 'UNAVAILABLE'),
+            'shared_default': ('AVAILABLE' if not missing_by_capability['shared_default'] and available(['exchange_calendars', 'numpy', 'pandas', 'tzdata'])
+                               else 'AVAILABLE_FROZEN_VQM_ONLY' if routes['native_vqm_snapshot']['available'] else 'UNAVAILABLE'),
+            'volatility': ('AVAILABLE' if not missing_by_capability['volatility'] and available(['arch', 'numpy', 'pandas', 'scipy', 'statsmodels'])
+                           else 'AVAILABLE_BASELINES_ONLY' if routes['volatility_baselines']['available'] else 'SKIPPED_MISSING_COMPONENTS'),
             'allocation': 'AVAILABLE_REQUIRES_CALIBRATION' if not missing_by_capability['allocation'] and available(['numpy', 'scipy']) else 'UNAVAILABLE',
             'portable_optional_calculations': {
                 'arima_and_cointegration': 'IMPORTABLE_NOT_QUALIFIED' if available(['statsmodels']) else 'UNAVAILABLE',
@@ -249,8 +287,10 @@ def check():
                 'vader': 'IMPORTABLE_NOT_QUALIFIED' if available(['vaderSentiment']) else 'UNAVAILABLE'},
             'execution_authorized': False,
             'news_and_analyst_research': 'AVAILABLE_RESEARCH_ONLY_ACCESS_NOT_VERIFIED' if integrity['status'] == 'VERIFIED' and not missing_by_capability['news_and_analyst_research'] and available(['requests', 'tzdata']) else 'UNAVAILABLE',
-            'quant_workbench': 'AVAILABLE_RESEARCH_ONLY' if not missing_by_capability['quant_workbench'] and available(['numpy', 'scipy', 'lxml', 'tzdata']) else 'UNAVAILABLE',
-            'research_alignment': 'AVAILABLE_ADVISORY_ONLY' if integrity['status'] == 'VERIFIED' and not missing_by_capability['research_alignment'] and available(['numpy', 'scipy', 'lxml', 'tzdata']) else 'UNAVAILABLE',
+            'quant_workbench': ('AVAILABLE_RESEARCH_ONLY' if workbench and eastern_available and available(['lxml'])
+                                else 'AVAILABLE_CORE_OPERATIONS' if workbench else 'UNAVAILABLE'),
+            'research_alignment': ('AVAILABLE_ADVISORY_ONLY' if alignment and eastern_available and available(['lxml'])
+                                   else 'AVAILABLE_CORE_OPERATIONS' if alignment else 'UNAVAILABLE'),
             'limitations': 'Import checks are not execution evidence, market-data entitlement, performance validation or broker readiness'}
 
 

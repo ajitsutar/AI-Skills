@@ -351,6 +351,8 @@ nonfinite values, duplicate dates, partial captures and unfinished/future
 sessions cannot become eligible bars. Explicit supplied calendar declarations
 are checked for consistency, not authenticated as exchange truth.
 
+To reconcile a requested window, add `expected_xnys_range` with inclusive ISO `start` and `end` inside `bar_context`. Both bar facets for any in-range holiday, wrong session clock or duplicate are ineligible. The returned `session_coverage` distinguishes scheduled sessions, retained valid rows, unfinished sessions and rows eligible as of the research cutoff. Retain coverage gaps even when the provider marked the transfer complete. See [portable research replay](portable-research-replay.md).
+
 ## Shared-public indicative borrow
 
 `ibkr_shortstock` supports the documented retained `usa.txt` pipe format. The

@@ -3,7 +3,7 @@ import ast
 from collections import Counter, defaultdict
 from datetime import date, datetime, time
 import re
-from zoneinfo import ZoneInfo
+from research_calendar import research_zone
 
 from price_audit import timestamp
 from public_research import digest, profile, require
@@ -19,7 +19,7 @@ FINANCIALS = ('income', 'balance', 'cashflow')
 def completed_anchor(document, cutoff):
     day = date.fromisoformat(document['price_date'])
     decision = timestamp(cutoff)
-    zone = ZoneInfo('America/New_York')
+    zone = research_zone('America/New_York')
     require(day <= decision.astimezone(zone).date(), 'ANCHOR_AFTER_INFORMATION_CUTOFF')
     if document.get('fictional') is True:
         # Synthetic grids may include weekends and have a fixed 16:00 Eastern close.

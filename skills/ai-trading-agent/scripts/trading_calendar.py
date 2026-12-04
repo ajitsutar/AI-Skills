@@ -9,32 +9,62 @@ import argparse
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfoNotFoundError
+
+from research_calendar import archived_sessions, research_zone
 
 from risk_engine import canonical_hash, timestamp, positive
 
 
 def sessions(start, end, exchange="XNYS"):
-    import exchange_calendars as xcals
+    return _session_schedule(start, end, exchange)[0]
+
+
+def _session_schedule(start, end, exchange):
     first, last = str(start)[:10], str(end)[:10]
+    first = datetime.fromisoformat(first).date().isoformat()
+    last = datetime.fromisoformat(last).date().isoformat()
     if first > last:
         raise ValueError("Calendar range is reversed")
     # The library needs a nonempty construction range even for a holiday query.
     lower = (datetime.fromisoformat(first) - timedelta(days=7)).date().isoformat()
     upper = (datetime.fromisoformat(last) + timedelta(days=7)).date().isoformat()
-    cal = xcals.get_calendar(exchange, start=lower, end=upper)
+    try:
+        import exchange_calendars as xcals
+        cal = xcals.get_calendar(exchange, start=lower, end=upper)
+    except (ModuleNotFoundError, ZoneInfoNotFoundError) as exc:
+        if isinstance(exc, ModuleNotFoundError) and exc.name not in ('exchange_calendars', 'tzdata'):
+            raise
+        return archived_sessions(first, last, exchange, exc), 'bundled exchange_calendars 4.13.2 historical regular sessions'
     return [{"date": day.date().isoformat(), "open": row["open"].isoformat(),
              "close": row["close"].isoformat()}
-            for day, row in cal.schedule.loc[first:last].iterrows()]
+            for day, row in cal.schedule.loc[first:last].iterrows()], 'exchange_calendars'
 
 
 def session_for(when, exchange="XNYS"):
     when = timestamp(when) if isinstance(when, str) else when
-    day = when.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    day = when.astimezone(research_zone("America/New_York")).date().isoformat()
     records = sessions(day, day, exchange)
     if not records:
         return {"is_trading_day": False, "date": day, "exchange": exchange}
     return {"is_trading_day": True, "exchange": exchange, **records[0]}
+
+
+def completed_xnys_window(decision, lookup):
+    """Return the last 253 completed regular sessions at an aware decision instant."""
+    day = decision.astimezone(research_zone('America/New_York')).date()
+    start = (day - timedelta(days=550)).isoformat()
+    end = day.isoformat()
+    # Request the full buffer from the native backend when it is needed. Near
+    # the archive's first date the available portion can already supply 253 rows.
+    if start < '2000-01-01' <= end:
+        rows = [row for row in lookup('2000-01-01', end) if timestamp(row['close']) <= decision]
+        if len(rows) >= 253:
+            return rows[-253:]
+    rows = [row for row in lookup(start, end) if timestamp(row['close']) <= decision]
+    if len(rows) < 253:
+        raise ValueError('Need 253 completed XNYS sessions')
+    return rows[-253:]
 
 
 def audit_timestamps(observed, start_date, end_date, interval_minutes=None,
@@ -52,7 +82,8 @@ def audit_timestamps(observed, start_date, end_date, interval_minutes=None,
         raise ValueError("Intraday interval must be a positive whole minute count")
     cutoff = timestamp(through) if isinstance(through, str) else through
     expected = []
-    for session in sessions(start_date, end_date, exchange):
+    schedule, provider = _session_schedule(start_date, end_date, exchange)
+    for session in schedule:
         opening, closing = timestamp(session["open"]), timestamp(session["close"])
         if interval_minutes is None:
             expected.append(closing)
@@ -71,7 +102,7 @@ def audit_timestamps(observed, start_date, end_date, interval_minutes=None,
             "expected_rows": len(expected), "observed_rows": len(actual),
             "missing": sorted(t.isoformat() for t in missing),
             "unexpected": sorted(t.isoformat() for t in unexpected),
-            "exchange": exchange, "calendar_source": "exchange_calendars; confirm live session with broker"}
+            "exchange": exchange, "calendar_source": provider + "; confirm live session with broker"}
 
 
 def event_gate(document, symbol, policy, now=None, hold_until=None, entry_at=None):
@@ -107,7 +138,7 @@ def event_gate(document, symbol, policy, now=None, hold_until=None, entry_at=Non
     schedule = sessions((earliest - timedelta(days=180)).date().isoformat(),
                         (latest + timedelta(days=180)).date().isoformat(), policy.get("exchange", "XNYS"))
     dates = [s["date"] for s in schedule]
-    local_zone = ZoneInfo("America/New_York")
+    local_zone = research_zone("America/New_York")
 
     def date_index(when, direction):
         day = when.astimezone(local_zone).date().isoformat()

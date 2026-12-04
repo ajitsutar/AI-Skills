@@ -1,6 +1,6 @@
 """Free public market evidence: pure parsers/eligibility and explicit bounded CLI.
 
-No network or filesystem access occurs in normalize() or parse(). Source metadata
+normalize() and parse() never fetch data. Optional calendar checks read packaged research resources. Source metadata
 is a declaration, not authentication, licensing advice, or execution authority.
 """
 import argparse
@@ -797,6 +797,14 @@ def parse(document):
     result = normalize({"schema_version": document.get("schema_version"), "as_of": document.get("as_of"), "records": records})
     result["issues"].extend(issues)
     result["adapter"] = adapter
+    if adapter == "daily_bars_csv" and "session_coverage" in metadata:
+        coverage = metadata["session_coverage"]
+        eligible = {row["payload"]["session_date"] for row in result["records"]
+                    if row["eligible"] and row["payload"]["bar_type"] == "cumulative"
+                    and coverage["start"] <= row["payload"]["session_date"] <= coverage["end"]}
+        coverage["eligible_sessions_at_cutoff"] = len(eligible)
+        coverage["complete_requested_range_at_cutoff"] = (coverage["structurally_complete_requested_range"]
+            and len(eligible) == coverage["expected_completed_sessions"])
     if adapter == "sec_daily_index":
         metadata["identity_resolved_rows"] = sum(r["payload"].get("symbol_mapping_status") == "MATCHED_DECLARED_CIK_SYMBOL_MAPPING" for r in records)
         metadata["identity_unresolved_rows"] = len(records) - metadata["identity_resolved_rows"]

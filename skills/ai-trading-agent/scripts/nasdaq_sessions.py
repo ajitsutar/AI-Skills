@@ -1,13 +1,13 @@
 """Announced Nasdaq Stock Market equity sessions and end-labelled night bar coverage."""
 from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache
-from zoneinfo import ZoneInfo
+from research_calendar import research_zone
 
 from trading_calendar import sessions
 
 PROFILE = "nasdaq_23_5"
 NOTICE = "https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72"
-ET = ZoneInfo("America/New_York")
+ET = research_zone("America/New_York")
 FIRST_TRADE_DATE = date(2026, 12, 7)
 NIGHT_OPEN = time(21)
 NIGHT_CLOSE = time(3, 55)

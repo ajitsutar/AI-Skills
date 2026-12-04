@@ -22,12 +22,12 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
-from zoneinfo import ZoneInfo
+from research_calendar import research_zone
 
 from public_research import (digest, profile, incomplete_components, legacy_store_lock_failure,
                              history as validate_history, number, positive, nonnegative)
 from listed_universe import DIRECTORIES, build_universe
-from trading_calendar import sessions
+from trading_calendar import sessions, completed_xnys_window
 from incremental_research import PartialFetch
 from research_data_store import Store, StoreLockError
 
@@ -38,6 +38,13 @@ _provider_paused = False
 
 class NetworkPolicyError(RuntimeError):
     """A declared run boundary, not a retryable provider failure."""
+
+
+def installed_version(name):
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
 
 
 def network_mode():
@@ -148,7 +155,6 @@ def acquire_universe(folder, supplied=None, preset=None, price_date=None):
     network_mode()  # Invalid run declarations also reject otherwise-local work.
     if supplied is None:
         require_network()
-    import pandas as pd
     spec = universe_spec(preset, supplied)
     if supplied:
         data = json.loads(supplied.read_text(encoding='utf-8-sig'))
@@ -165,10 +171,11 @@ def acquire_universe(folder, supplied=None, preset=None, price_date=None):
             documents[kind] = response.content
             (folder / (kind + '.txt')).write_bytes(response.content)
         listing = build_universe(documents, price_date,
-            datetime.now(ZoneInfo('America/New_York')).date().isoformat())
+            datetime.now(research_zone('America/New_York')).date().isoformat())
         rows, evidence = listing['rows'], listing['evidence']
         evidence['retrieved_at'] = now()
     elif spec['name'] == 'sp500':
+        import pandas as pd
         url = 'https://stockanalysis.com/list/sp-500-stocks/'
         response = network_get(url, timeout=40); response.raise_for_status()
         (folder / 'constituents.html').write_bytes(response.content)
@@ -424,11 +431,12 @@ def resume_code_transition(original, current):
         return None  # Historical contracts predate acquisition-code recording.
     if old == current:
         return None
-    if original.get('component_store') is True:
-        spec = Path(__file__).resolve().parents[1] / 'profiles/component-store-resume-compatibility.json'
-        transition = json.loads(spec.read_text(encoding='utf-8'))
-        if old == transition['from'] and current == transition['to']:
-            return {'reason': 'REVIEWED_COMPONENT_STORE_RECOVERY', 'from': old, 'to': current}
+    spec = Path(__file__).resolve().parents[1] / 'profiles/component-store-resume-compatibility.json'
+    transition = json.loads(spec.read_text(encoding='utf-8'))
+    if old == transition['to'] and current == transition['portable_to']:
+        return {'reason': 'REVIEWED_RESEARCH_PORTABILITY', 'from': old, 'to': current}
+    if original.get('component_store') is True and old == transition['from'] and current in (transition['to'], transition['portable_to']):
+        return {'reason': 'REVIEWED_COMPONENT_STORE_RECOVERY', 'from': old, 'to': current}
     raise ValueError('RESUME_ACQUISITION_CODE_MISMATCH: use saved collector or start a new run')
 
 
@@ -452,15 +460,13 @@ def main():
     if not args.resume:
         folder.mkdir(parents=True, exist_ok=False)
         (folder / 'raw').mkdir()
-    grid = [s for s in sessions((decision.date() - timedelta(days=550)).isoformat(), decision.date().isoformat())
-            if datetime.fromisoformat(s['close']) <= decision][-253:]
-    if len(grid) != 253:
-        raise ValueError('Need 253 completed XNYS sessions')
+    grid = completed_xnys_window(decision, sessions)
     prompt = args.prompt_file.read_text(encoding='utf-8-sig').strip()
     contract = {'profile': profile(), 'profile_sha256': digest(profile()), 'defined_at': now(),
         'acquisition_code_sha256': {name: hashlib.sha256(Path(__file__).with_name(name).read_bytes().replace(b'\r\n', b'\n')).hexdigest()
             for name in ('public_research_fetch.py', 'listed_universe.py', 'incremental_research.py',
-                         'public_research.py', 'research_data_store.py', 'store_locking.py')},
+                         'public_research.py', 'research_data_store.py', 'store_locking.py',
+                         'trading_calendar.py', 'research_calendar.py')},
         'decision_at': args.decision_at, 'price_date': grid[-1]['date'], 'prompt': prompt,
         'prompt_sha256': digest(prompt), 'hold': args.hold, 'acquisition': 'independent_fresh_network_pull',
         'network_mode': mode,
@@ -570,8 +576,8 @@ def main():
         'contract': contract, 'contract_role': 'frozen_original_research_contract',
         'acquisition_attempt': attempt_context, 'universe_evidence': universe['evidence'],
         'universe_symbols': sorted(r['symbol'] for r in rows), 'rows': sorted(rows, key=lambda r: r['symbol']),
-        'completed_at': now(), 'dependencies': {n: importlib.metadata.version(n)
-            for n in ('yfinance', 'pandas', 'exchange_calendars')}}
+        'completed_at': now(), 'dependencies': {n: version
+            for n in ('yfinance', 'pandas', 'exchange_calendars') if (version := installed_version(n)) is not None}}
     if checks:
         acquisition_receipt = checks.receipt(rows)
         observed = {row['symbol']: row for row in rows}

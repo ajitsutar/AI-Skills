@@ -15,7 +15,7 @@ from pathlib import Path
 
 from deterministic_rank import digest, number
 from price_audit import timestamp
-from trading_calendar import sessions
+from trading_calendar import sessions, completed_xnys_window
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE_PATH = ROOT / 'profiles/vqm-fundamental-v1.json'
@@ -36,12 +36,7 @@ def nonempty(value):
 
 def session_grid(decision_at):
     """Use the last scheduled completed XNYS session, including early closes."""
-    decision = timestamp(decision_at)
-    grid = sessions((decision.date() - timedelta(days=550)).isoformat(),
-                    decision.date().isoformat(), 'XNYS')
-    completed = [s for s in grid if timestamp(s['close']) <= decision]
-    require(len(completed) >= 253, 'Need 253 completed calendar sessions')
-    return completed[-253:]
+    return completed_xnys_window(timestamp(decision_at), sessions)
 
 
 def adapter(row):

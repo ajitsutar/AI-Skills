@@ -63,6 +63,14 @@ jobs:
         run: python .github/scripts/test_portability.py
       - name: Test every skill outside the repository
         run: python .github/scripts/check_standalone.py
+      - name: Verify dependency-free Linux research image
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          skill=skills/ai-trading-agent
+          docker build --network=none -f "$skill/environments/linux-offline-replay/Dockerfile" -t trading-replay "$skill"
+          docker run --rm --network=none --read-only --cap-drop=ALL trading-replay > "$RUNNER_TEMP/vqm.json"
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['status']=='COMPUTED' and len(r['scores'])==8 and r['execution_authorized'] is False" "$RUNNER_TEMP/vqm.json"
       - name: Test export safety exceptions
         run: python .github/scripts/test_safety_scan.py
       - name: Scan export safety

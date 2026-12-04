@@ -11,7 +11,7 @@ import argparse
 import json
 import math
 from datetime import date, timedelta
-from zoneinfo import ZoneInfo
+from research_calendar import research_zone
 from pathlib import Path
 
 from price_audit import evidence, timestamp
@@ -21,7 +21,7 @@ from cash_benchmark import review_cash_benchmark
 
 HORIZON_CHECKS = ("thesis_timing", "terminal_valuation", "downside_liquidity",
                   "portfolio_fit", "exit_plan")
-ZONE = ZoneInfo("America/New_York")
+ZONE = research_zone("America/New_York")
 
 
 def iso_date(value):

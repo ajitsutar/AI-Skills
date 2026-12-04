@@ -12,7 +12,7 @@ import re
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal, localcontext
 from pathlib import Path
-from zoneinfo import ZoneInfo
+from research_calendar import research_zone
 
 from deterministic_rank import digest, number
 from filing_extract import observations, numeric
@@ -53,7 +53,7 @@ def publication_bounds(publication):
         return moment, moment
     require(precision == 'date', 'PUBLICATION_PRECISION_REQUIRED')
     day = date.fromisoformat(publication['date'])
-    zone = ZoneInfo(publication['timezone'])
+    zone = research_zone(publication['timezone'])
     lower = datetime.combine(day, time.min, zone).astimezone(timezone.utc)
     upper = datetime.combine(day + timedelta(days=1), time.min, zone).astimezone(timezone.utc) - timedelta(microseconds=1)
     return lower, upper

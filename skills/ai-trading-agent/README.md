@@ -491,6 +491,10 @@ Host tools, data rights, entitlements, accounts and reliable infrastructure are
 external. The skill helps with investment-manager analysis but does not establish
 hedge-fund-manager replacement.
 
+## Research on a restricted host
+
+[Portable research replay](references/portable-research-replay.md) covers native VQM, price-export coverage, optional numerical methods and the one-shot Linux image.
+
 ## Provenance and license
 
 Read [PROVENANCE.md](PROVENANCE.md), [SOURCES.md](SOURCES.md) and

@@ -30,6 +30,51 @@ def number(value, positive=False):
     return result
 
 
+def session_coverage(window, cutoff, supplied, rows, issues):
+    from trading_calendar import sessions
+    require(type(window) is dict and set(window) == {'start', 'end'}, 'EXPECTED_XNYS_RANGE_REQUIRED')
+    first, last = (date.fromisoformat(window[k]) for k in ('start', 'end'))
+    require(first <= last and (last - first).days <= 36525, 'EXPECTED_XNYS_RANGE_INVALID')
+    as_of = instant(cutoff)
+    grid = sessions(first.isoformat(), last.isoformat(), 'XNYS')
+    completed = {s['date']: s for s in grid if instant(s['close']) <= as_of}
+    pending = {s['date'] for s in grid if s['date'] not in completed}
+    seen, valid, unexpected = set(), set(), set()
+    for row in rows:
+        payload = row['payload']
+        day = payload['session_date']
+        if not day or not window['start'] <= day <= window['end']:
+            continue
+        reason = None
+        if day in completed:
+            seen.add(day)
+        elif day in pending:
+            reason = 'XNYS_SESSION_NOT_COMPLETED'
+        else:
+            unexpected.add(day)
+            reason = 'NOT_AN_XNYS_SESSION'
+        if 'parse_error' not in row:
+            if reason is None:
+                times = supplied[day]
+                if (instant(times['start_at']) == instant(completed[day]['open']) and
+                        instant(times['end_at']) == instant(completed[day]['close'])):
+                    valid.add(day)
+                else:
+                    reason = 'XNYS_SESSION_CLOCK_MISMATCH'
+            if reason:
+                row['parse_error'] = reason
+                if payload['bar_type'] == 'cumulative':
+                    issues.append(dict(code=reason, session=day, row=payload['source_line_number']))
+    missing = sorted(completed.keys() - seen)
+    invalid = sorted(seen - valid)
+    return dict(exchange='XNYS', start=first.isoformat(), end=last.isoformat(),
+                expected_completed_sessions=len(completed), valid_completed_sessions=len(valid),
+                missing_completed_sessions=missing, invalid_completed_sessions=invalid,
+                unexpected_session_dates=sorted(unexpected), uncompleted_sessions=sorted(pending),
+                structurally_complete_requested_range=bool(grid) and not (pending or missing or invalid or unexpected),
+                scope='Retained OHLCV rows versus scheduled regular sessions; source availability and corporate actions require separate evidence.')
+
+
 def parse(document, text):
     fields = {'date', 'open', 'high', 'low', 'close', 'volume'}
     columns = document.get('columns')
@@ -119,9 +164,12 @@ def parse(document, text):
         for row in rows:
             if row['payload']['session_date'] in duplicates:
                 row['parse_error'] = 'DUPLICATE_BAR_SESSION'
-    return rows, dict(source_rows=len(values), emitted_rows=len(rows),
+    metadata = dict(source_rows=len(values), emitted_rows=len(rows),
         raw_transport_complete_declared=complete, paired_facets_share_source_row=True,
         facet_rule='Cumulative OHLCV is for interval flow; daily_volume is for ADV. Never sum both facets.',
         calendar_basis='EXPLICIT_CALLER_CALENDAR_NOT_AUTHENTICATED',
         market_tape_complete=False, executable_quote=False,
-        downstream_partition_required=len(rows) > 10000), issues
+        downstream_partition_required=len(rows) > 10000)
+    if 'expected_xnys_range' in context:
+        metadata['session_coverage'] = session_coverage(context['expected_xnys_range'], document['as_of'], sessions, rows, issues)
+    return rows, metadata, issues

@@ -105,3 +105,7 @@ bundled in the skill. Retain the installed distribution's own notices and
 transitive component terms. Apache Arrow is provided under Apache License 2.0;
 see its [upstream license](https://github.com/apache/arrow/blob/main/LICENSE.txt).
 The gzip and ZIP storage paths use Python's standard library.
+
+## Packaged historical calendar data
+
+The historical regular-session rows were generated from exchange_calendars 4.13.2 (XNYS). The wheel's notice is included in [EXCHANGE-CALENDARS-LICENSE.txt](EXCHANGE-CALENDARS-LICENSE.txt). The reversible text encoding of the America/New_York TZif file contains its unchanged bytes from tzdata 2026.5. Its distribution notices are in [TZDATA-LICENSE.txt](TZDATA-LICENSE.txt). Neither dataset authenticates exchange operations or grants market-price data rights.

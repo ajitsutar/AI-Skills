@@ -188,7 +188,8 @@
         "references/quant-research-assurance.md",
         "references/quant-data-contracts.md",
         "references/release-acceptance.md",
-        "references/maintaining-the-skill.md"
+        "references/maintaining-the-skill.md",
+        "references/portable-research-replay.md"
       ],
       "prompts": [
         {
@@ -262,6 +263,10 @@
         {
           "title": "Separate sampled valuation outcomes from required conditions",
           "prompt": "Evaluate [SOURCE-BOUND VALUATION SCENARIOS] over [HOLDING PERIOD]. Show the exact rows and sensitivities evaluated, and distinguish closing a present-value discount, earning a positive after-cost return and beating [BENCHMARK]. Do not turn a favorable sampled combination into necessary growth, margin, multiple or dilution targets. If I ask for break-even conditions, retain the criterion, equation, domain, fixed assumptions and boundary check; otherwise leave necessary thresholds unresolved. Explain proposed thesis-review triggers separately from model-proven conditions."
+        },
+        {
+          "title": "Recover offline research on a constrained host",
+          "prompt": "Run research preflight and replay my retained VQM snapshot with the available regular-session calendar. Show which workflows ran, the actual coverage of my price export and which evidence still requires a provider or fitted model."
         }
       ]
     },
