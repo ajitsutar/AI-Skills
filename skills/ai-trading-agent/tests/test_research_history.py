@@ -1,5 +1,6 @@
 """Historical membership, revisions, source outcomes and transactional replay through the installed CLI."""
 import concurrent.futures
+from contextlib import closing
 import copy
 import json
 from pathlib import Path
@@ -121,7 +122,7 @@ class ResearchHistoryTests(unittest.TestCase):
         conflict['observations'][0]['revision_id']='different'
         self.assertIn('AMBIGUOUS_REVISION_AVAILABILITY',
             self.run_cli('ingest',self.write('ambiguous.json',source),rc=2)['reason'])
-        with sqlite3.connect(self.store) as db:
+        with closing(sqlite3.connect(self.store)) as db, db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM imports').fetchone()[0],1)
 
     def test_concurrent_duplicate_ingest_and_replay_after_late_append(self):
@@ -145,7 +146,7 @@ class ResearchHistoryTests(unittest.TestCase):
         edited=copy.deepcopy(original); edited['observations'][0]['row']['value']=8
         self.assertIn('REPLAY_MISMATCH',self.run_cli('verify',self.directory/'query.json',
                       self.write('altered.json',edited),rc=2)['reason'])
-        with sqlite3.connect(self.store) as db:
+        with closing(sqlite3.connect(self.store)) as db, db:
             db.execute('UPDATE imports SET raw=? WHERE seq=1',(b'{}',))
         self.assertIn('RETAINED_INPUT_HASH_MISMATCH',self.run_cli('verify',self.directory/'query.json',receipt,rc=2)['reason'])
 
@@ -162,10 +163,10 @@ class ResearchHistoryTests(unittest.TestCase):
         self.assertIn('PERMANENT_IDENTITY_CHANGED',self.run_cli('ingest',self.write('bad.json',
                     {'schema_version':1,'captures':[other]}),rc=2)['reason'])
         self.store=self.directory/'foreign.sqlite'
-        with sqlite3.connect(self.store) as db:
+        with closing(sqlite3.connect(self.store)) as db, db:
             db.execute('CREATE TABLE preexisting (id INTEGER)')
         self.assertIn('UNRECOGNIZED_STORE',self.run_cli('ingest',self.directory/'input.json',rc=2)['reason'])
-        with sqlite3.connect(self.store) as db:
+        with closing(sqlite3.connect(self.store)) as db, db:
             self.assertEqual(db.execute("SELECT name FROM sqlite_master").fetchall(),[('preexisting',)])
 
 
