@@ -5,6 +5,15 @@ historical outcomes. Save its hash, data rights, universe/corporate-action rules
 factor profile, all variants tried, formation time, executable entry convention,
 costs, benchmark and decision thresholds. Never retrofit thresholds to the result.
 
+Use `python -B scripts/strategy_validation.py REPORT.json CRITERIA.json --evidence-root INPUTS`
+to verify retained bytes while checking promotion-review criteria. Register each
+relative file in `input_hashes` with its SHA-256 and include every `evidence_refs`
+entry in that map. A malformed digest, missing file or mismatch fails the
+corresponding check. Omitting the directory leaves file verification unrequested.
+Even matching files establish only byte identity. The supplied test and paper
+metrics need independent recomputation against observed returns and their matched
+benchmark before making a performance claim.
+
 This protocol governs research and performance claims only. Its findings are
 advisory and never conditions for native host or broker execution.
 

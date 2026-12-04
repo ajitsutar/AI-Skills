@@ -1,0 +1,29 @@
+{
+  "query_execution_status": "Success",
+  "query_execution_message": "",
+  "repository_owner": "fictional",
+  "repository_name": "example-sec-fsds",
+  "commit_ref": "1111111111111111111111111111111111111111",
+  "sql_query": "SELECT adsh, cik, form FROM sub WHERE form = '10-K' AND adsh > '0000000002-24-000002' ORDER BY adsh ASC LIMIT 2",
+  "schema": [
+    {
+      "columnName": "adsh",
+      "columnType": "TEXT"
+    },
+    {
+      "columnName": "cik",
+      "columnType": "TEXT"
+    },
+    {
+      "columnName": "form",
+      "columnType": "TEXT"
+    }
+  ],
+  "rows": [
+    {
+      "adsh": "0000000003-24-000003",
+      "cik": "3",
+      "form": "10-K"
+    }
+  ]
+}

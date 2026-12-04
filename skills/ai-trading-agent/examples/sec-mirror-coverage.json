@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "owner": "fictional",
+  "repository": "example-sec-fsds",
+  "revision": "1111111111111111111111111111111111111111",
+  "page_size": 2,
+  "expected_scopes": [
+    {
+      "id": "fictional-annual-filings",
+      "table": "sub",
+      "columns": [
+        "adsh",
+        "cik",
+        "form"
+      ],
+      "equals": {
+        "form": "10-K"
+      }
+    }
+  ],
+  "captures": {
+    "fictional-annual-filings": {
+      "count": {
+        "path": "count.json",
+        "sha256": "eb8ee524043157631ea403a14ea858c92dfab3b6d87cac75d9094ad539d83735"
+      },
+      "pages": [
+        {
+          "path": "page-1.json",
+          "sha256": "94fe5349efde09907bc69fd828cec70df1cc5bf4128bf032fe26fcaa7b1ba4bd"
+        },
+        {
+          "path": "page-2.json",
+          "sha256": "e257354565245cd57f5d7ad6cde640ac54c0c1b0ccf0c2095ce0d26548877dec"
+        }
+      ]
+    }
+  }
+}

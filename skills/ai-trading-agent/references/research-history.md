@@ -1,0 +1,36 @@
+# Point-in-time research history
+
+Use `scripts/research_history.py` to build a private SQLite index of a buyer’s permitted, dated research captures. The commands run with the Python standard library. Choose a writable directory outside the skill for the database and receipts.
+
+```sh
+python -B -S scripts/research_history.py ingest /path/to/history.sqlite examples/research-history-captures.json
+python -B -S scripts/research_history.py as-of /path/to/history.sqlite examples/research-history-query.json > /path/to/decision.json
+python -B -S scripts/research_history.py verify /path/to/history.sqlite examples/research-history-query.json /path/to/decision.json
+```
+
+The fictional query asks what was available on May 4. It returns both members and the originally published EPS values of 2.25 and 0.75. The borrow provider denied the request, so coverage is `INCOMPLETE`. Move `as_of` to May 15 and retain May 4 as the membership effective instant. The newly available delisting bulletin removes SEC-B from the active list, preserves its exit event and leaves its requested historical observation available. The amended EPS for SEC-A is 1.80. Update the independently expected membership only if the roster evidence supports that change.
+
+## Supply captures
+
+The complete input shapes are in the two example files. Each import grants a single transaction to a `schema_version: 1` envelope with a nonempty `captures` array. Each capture has a stable `capture_id`, a buyer-assigned `scope`, a `source` with name, license and URI, an offset-bearing `retrieved_at`, evidence describing the dated acquisition or publication record, an availability basis, an outcome, and arrays for observations and membership events.
+
+Assign a stable scope per source and collection request, including its field conventions, population and window. Use different scopes for independent vendors, requests with a different coverage obligation, or conflicting adjustment methods. A scope may have multiple capture attempts and restatements. Its source name stays fixed. The URI may identify a new filing or capture. Use a new capture ID and retrieval time for a retry that actually makes a new observation. Record the buyer’s actual source rights and access restrictions. The store takes those declarations as supplied.
+
+- **Observations** use the existing [point-in-time dataset](../scripts/point_in_time_data.py) record fields. The stable key comprises scope, permanent instrument ID, field and event instant. The revision ID distinguishes publications. Asset class, currency and units must agree across revisions. Use explicit field names for raw close, split-adjusted close or total-return series.
+- **Membership events** name `instrument_id`, `issuer_id`, `universe_id`, `effective_at`, `available_at`, `revision_id` and a state of `member`, `removed` or `delisted`. Preserve stable share-class IDs when tickers change. A disappearance from a contemporary listing cannot establish a historical delisting. Enter a dated event for an evidenced removal. Use the [security master](quant-data-contracts.md#source-bound-security-episodes-and-historical-feature-revisions) to resolve identities or listing episodes before indexing. A delisting event supplies no terminal investment return.
+- **Availability** uses offset-bearing RFC 3339 instants through microsecond precision. `first_observed` requires each row’s availability to equal the retrieval time. `documented_publication` allows retrospective indexing when the evidence supports actual earlier availability of that exact version. An old fiscal date alone supplies no publication clock. Route unknown or date-only vintage bounds through [vintage eligibility](vintage-eligibility.md) and leave unresolved cells as gaps. Every row’s availability must be at or before its capture time.
+- **Source outcomes** are `complete`, `partial`, `capped`, `denied`, `empty` and `gap`. Use an explicit empty outcome for a successful zero-row response. Denied, empty and gap captures hold no records. Partial and capped captures can retain usable rows. Include the actual response status, request window, cap or other evidence in the capture record.
+
+The store retains each accepted input’s exact bytes and SHA-256, with a JSON pointer back to each selected row. Repeating a capture with identical content succeeds without changing the store prefix. Changing its content under the same ID, supplying different values under an existing revision ID, or adding two competing revisions with the same availability instant rejects the entire import. Concurrent writers use SQLite transactions. Imported captures and previously recorded availability times are immutable through the CLI.
+
+## Declare the query and interpret coverage
+
+Supply one independent expected membership roster and zero or more observation groups. Each group names a scope, field, event instant and explicit instrument IDs. Include denied and never-attempted scopes in the request. For example, a dated constituent file and a separate filing calendar can establish the expected denominator. Choosing the expected list from returned records can hide missing issuers. Preserve the source of the expected roster alongside the original query.
+
+`on` is the effective membership instant and must be at or before `as_of`. Membership uses the last effective event whose availability is at or before the cutoff, including the latest known correction to that event. Requested observations select the latest eligible revision of each exact event, even when that security has since left the universe. Observation event times must also be at or before the cutoff. Place future-known revisions into separate captures with their true availability times.
+
+The output lists missing observations, missing expected members, unexpected active members, and the most recent capture outcome for each requested scope known at cutoff. `NO_CAPTURE_AT_CUTOFF` can coexist with some retrospectively documented, earlier-published observations. `MATCHED_DECLARED_SCOPE` requires eligible membership event evidence, exact agreement with the declared membership, a selected row for each requested observation and an explicit complete capture outcome on every requested scope. This measures the buyer’s named cells and source declarations. It cannot certify an exchange-wide universe, verify a publisher’s first-publication claim or establish rights. A later refusal keeps coverage incomplete even when an earlier usable observation exists.
+
+## Reproduce a decision
+
+Keep the query’s exact bytes and the JSON result. Each receipt includes its input query digest, a store prefix and result digest. Adding late backfills can legitimately change the latest historical view. Re-run the earlier query with both `--through N` and `--expected-prefix-sha256 HASH` from its receipt to select the original store state. The `verify` command first checks the saved view, then hashes the retained raw imports through that prefix and rebuilds it into a temporary SQLite file. It compares the reconstructed result and original receipt. Verification needs temporary disk space for that prefix. Results and provenance are local to the supplied files. The helper performs no acquisition, permission checks against providers, market-wide completeness certification or broker actions.

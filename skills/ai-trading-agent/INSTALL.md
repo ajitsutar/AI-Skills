@@ -8,6 +8,24 @@ services and model downloads are optional, feature-specific capabilities;
 missing data or dependencies can limit a particular analysis. See
 [source access](references/source-access.md) and [SKILL.md](SKILL.md).
 
+For a non-root copy from an extracted release, use the included installer with
+an unused destination. It copies the verified file bytes without preserving the
+source owner's UID/GID. For an upgrade, verify and retain the current installation
+as a backup, stage the new release in a sibling directory, and switch only after
+the new copy passes integrity checks. Keep private inputs outside both copies.
+
+```sh
+python3 -B scripts/install_skill.py --destination ../trading-skill-staged
+python3 -B ../trading-skill-staged/scripts/research_preflight.py
+```
+
+From any working directory, run the installed suite with the intended research
+interpreter, for example `../trading-env/bin/python -B /absolute/path/to/ai-trading-agent/scripts/run_tests.py --verbose`.
+The JSON receipt records discovery count, skip reasons and failing test IDs.
+Standard error contains the test log. Empty discovery and import errors return
+a nonzero exit status. For the pinned Linux amd64 numerical profile, see the
+[build and qualification commands](references/linux-scientific-runtime.md).
+
 For a reproducible Windows/CPython 3.12 research environment, use the complete
 artifact-hashed profiles in `environments/windows-cp312-core/` or
 `environments/windows-cp312-data-quant/`. The latter adds PyArrow, QuantLib and

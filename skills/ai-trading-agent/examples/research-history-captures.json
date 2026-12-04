@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "captures": [
+    {
+      "capture_id": "roster-open",
+      "scope": "DEMO-membership",
+      "source": {
+        "name": "Fictional research archive",
+        "license": "Fictional example for local replay",
+        "uri": "urn:fictional:history:roster-open"
+      },
+      "retrieved_at": "2024-01-02T14:30:00Z",
+      "availability_basis": "documented_publication",
+      "evidence": "Fictional dated release roster-open",
+      "outcome": "complete",
+      "memberships": [
+        {
+          "instrument_id": "SEC-A",
+          "issuer_id": "ISSUER-A",
+          "universe_id": "DEMO",
+          "effective_at": "2024-01-02T14:30:00Z",
+          "available_at": "2024-01-02T14:30:00Z",
+          "revision_id": "1",
+          "state": "member"
+        },
+        {
+          "instrument_id": "SEC-B",
+          "issuer_id": "ISSUER-B",
+          "universe_id": "DEMO",
+          "effective_at": "2024-01-02T14:30:00Z",
+          "available_at": "2024-01-02T14:30:00Z",
+          "revision_id": "1",
+          "state": "member"
+        }
+      ],
+      "observations": []
+    },
+    {
+      "capture_id": "filings-original",
+      "scope": "DEMO-quarterly-eps",
+      "source": {
+        "name": "Fictional research archive",
+        "license": "Fictional example for local replay",
+        "uri": "urn:fictional:history:filings-original"
+      },
+      "retrieved_at": "2024-04-19T20:15:00Z",
+      "availability_basis": "documented_publication",
+      "evidence": "Fictional dated release filings-original",
+      "outcome": "complete",
+      "memberships": [],
+      "observations": [
+        {
+          "instrument_id": "SEC-A",
+          "asset_class": "equity",
+          "currency": "USD",
+          "field": "diluted_eps",
+          "event_at": "2024-03-31T20:00:00Z",
+          "available_at": "2024-04-19T20:15:00Z",
+          "value": 2.25,
+          "unit": "USD/share",
+          "revision_id": "issued"
+        },
+        {
+          "instrument_id": "SEC-B",
+          "asset_class": "equity",
+          "currency": "USD",
+          "field": "diluted_eps",
+          "event_at": "2024-03-31T20:00:00Z",
+          "available_at": "2024-04-19T20:15:00Z",
+          "value": 0.75,
+          "unit": "USD/share",
+          "revision_id": "issued"
+        }
+      ]
+    },
+    {
+      "capture_id": "restricted-extract",
+      "scope": "DEMO-borrow-20240331",
+      "source": {
+        "name": "Fictional research archive",
+        "license": "Fictional example for local replay",
+        "uri": "urn:fictional:history:restricted-extract"
+      },
+      "retrieved_at": "2024-04-20T10:00:00Z",
+      "availability_basis": "documented_publication",
+      "evidence": "Fictional provider denied this request. No records were returned.",
+      "outcome": "denied",
+      "memberships": [],
+      "observations": []
+    },
+    {
+      "capture_id": "delisting-bulletin",
+      "scope": "DEMO-membership",
+      "source": {
+        "name": "Fictional research archive",
+        "license": "Fictional example for local replay",
+        "uri": "urn:fictional:history:delisting-bulletin"
+      },
+      "retrieved_at": "2024-05-06T14:00:00Z",
+      "availability_basis": "documented_publication",
+      "evidence": "Fictional dated release delisting-bulletin",
+      "outcome": "complete",
+      "memberships": [
+        {
+          "instrument_id": "SEC-B",
+          "issuer_id": "ISSUER-B",
+          "universe_id": "DEMO",
+          "effective_at": "2024-05-03T20:00:00Z",
+          "available_at": "2024-05-06T14:00:00Z",
+          "revision_id": "1",
+          "state": "delisted"
+        }
+      ],
+      "observations": []
+    },
+    {
+      "capture_id": "filings-restated",
+      "scope": "DEMO-quarterly-eps",
+      "source": {
+        "name": "Fictional research archive",
+        "license": "Fictional example for local replay",
+        "uri": "urn:fictional:history:filings-restated"
+      },
+      "retrieved_at": "2024-05-10T20:30:00Z",
+      "availability_basis": "documented_publication",
+      "evidence": "Fictional dated release filings-restated",
+      "outcome": "complete",
+      "memberships": [],
+      "observations": [
+        {
+          "instrument_id": "SEC-A",
+          "asset_class": "equity",
+          "currency": "USD",
+          "field": "diluted_eps",
+          "event_at": "2024-03-31T20:00:00Z",
+          "available_at": "2024-05-10T20:30:00Z",
+          "value": 1.8,
+          "unit": "USD/share",
+          "revision_id": "amended"
+        }
+      ]
+    }
+  ]
+}

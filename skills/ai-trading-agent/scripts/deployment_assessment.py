@@ -85,3 +85,43 @@ def assess(root, report):
     for row in assessment["sampled_capabilities"]:
         row["execution"] = sample(root, row)
     return report
+
+
+def attach_evidence(report, request_path, evidence_root):
+    """Replay the original acceptance input for the package being assessed."""
+    import institutional_acceptance as acceptance
+
+    assessment = report["deployment_assessment"]
+    for row in assessment["external_prerequisites"]:
+        row["status"] = "NOT_ASSESSED"
+        for previous in ("component", "scope_sha256", "data_rights_binding"):
+            row.pop(previous, None)
+    try:
+        integrity = report["package_integrity"]
+        acceptance.require(integrity["status"] == "VERIFIED", "LOCAL_PACKAGE_UNVERIFIED")
+        acceptance.require(request_path.stat().st_size <= acceptance.MAX_BYTES, "INPUT_SIZE_LIMIT")
+        request = acceptance._json(request_path.read_bytes())
+        acceptance.require(request["scope"]["package_sha256"] == integrity["manifest_sha256"],
+                           "DIFFERENT_LOCAL_PACKAGE")
+        result = acceptance.assess(request, evidence_root)
+    except (KeyError, ValueError, TypeError, OSError, OverflowError, RecursionError) as exc:
+        assessment["retained_evidence"] = {"status": "INPUT_REJECTED", "reason": str(exc)}
+        return False
+
+    assessment["retained_evidence"] = result
+    components = {r["kind"]: r for r in result["components"]}
+    mapping = {"data_rights": "rights", "data_coverage": "data",
+               "host_and_account_coverage": "platform", "operational_ownership": "operations"}
+    for row in assessment["external_prerequisites"]:
+        kind = mapping[row["topic"]]
+        if kind in components:
+            row.update(status=components[kind]["status"], component=kind, scope_sha256=result["scope_sha256"])
+        if kind in {"rights", "data"}:
+            if "data_rights_binding" in components:
+                row["status"] = "FAILED_RETAINED_COMPONENT"
+                row["data_rights_binding"] = "MISMATCH"
+            elif all(components.get(k, {}).get("status") == "RETAINED_SCOPE_EVIDENCE_COMPLETE" for k in ("rights", "data")):
+                row["data_rights_binding"] = "MATCHED_DECLARED_SOURCES"
+            else:
+                row["data_rights_binding"] = "UNESTABLISHED"
+    return result["catalog_evidence_complete"]

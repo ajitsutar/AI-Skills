@@ -6,6 +6,8 @@ Reports must be generated from retained market data and forward-paper journals.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import re
 import json
 from pathlib import Path
 from datetime import datetime, timezone
@@ -14,17 +16,44 @@ from research_analytics import number
 from risk_engine import canonical_hash, timestamp
 
 
-def evaluate_evidence(report, criteria, setup, version, now=None):
+def evaluate_evidence(report, criteria, setup, version, now=None, *, evidence_root=None):
     try:
         if not isinstance(report, dict) or not isinstance(criteria, dict):
             raise TypeError('Evidence and criteria must be objects')
-        return _evaluate_evidence(report, criteria, setup, version, now)
+        result = _evaluate_evidence(report, criteria, setup, version, now)
     except (KeyError, TypeError, IndexError) as exc:
-        return {'eligible_for_promotion_review': False,
+        result = {'eligible_for_promotion_review': False,
                 'reasons': ['MALFORMED_STRATEGY_EVIDENCE_OR_CRITERIA:'+type(exc).__name__],
                 'quantitative_review': None, 'report_hash': canonical_hash(report),
                 'criteria_hash': canonical_hash(criteria), 'setup': setup, 'version': version,
                 'caveat': 'Malformed retained evidence cannot establish eligibility; repair the report before review'}
+
+    result["metric_basis"] = "SUPPLIED_REPORT_METRICS"
+    result["observed_performance_verified"] = False
+    result["artifact_verification"] = "NOT_REQUESTED"
+    if evidence_root is not None:
+        from institutional_acceptance import _path
+        result["artifact_verification"] = "FAILED"
+        try:
+            hashes, refs = report["input_hashes"], report["evidence_refs"]
+            if not _valid_hashes(hashes) or not isinstance(refs, list) or not refs or not all(
+                    isinstance(ref, str) and ref in hashes for ref in refs):
+                raise ValueError("ALL_EVIDENCE_REFS_REQUIRE_REGISTERED_FILE_HASHES")
+            for name, expected in hashes.items():
+                with _path(evidence_root, name).open("rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != expected.lower():
+                        raise ValueError("RETAINED_ARTIFACT_HASH_MISMATCH")
+            result["artifact_verification"] = "ALL_REGISTERED_BYTES_MATCH"
+        except (KeyError, TypeError, OSError, ValueError) as error:
+            result["eligible_for_promotion_review"] = False
+            result["reasons"].append("RETAINED_ARTIFACT_CHECK_FAILED:" + str(error))
+    return result
+
+
+def _valid_hashes(hashes):
+    return isinstance(hashes, dict) and bool(hashes) and all(
+        isinstance(k, str) and k.strip() and isinstance(v, str) and re.fullmatch(r"[0-9a-fA-F]{64}", v)
+        for k, v in hashes.items())
 
 
 def _evaluate_evidence(report, criteria, setup, version, now=None):
@@ -44,6 +73,8 @@ def _evaluate_evidence(report, criteria, setup, version, now=None):
         reasons.append("STRATEGY_VERSION_MISMATCH")
     if report.get("data_kind") != "market" or not report.get("input_hashes"):
         reasons.append("REAL_MARKET_DATA_EVIDENCE_REQUIRED")
+    if not _valid_hashes(report.get("input_hashes")):
+        reasons.append("MARKET_INPUT_SHA256_MAP_REQUIRED")
     if report.get("data_audit_passed") is not True:
         reasons.append("STRATEGY_DATA_AUDIT_INCOMPLETE")
     windows = report["windows"]
@@ -111,9 +142,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("criteria", type=Path)
+    parser.add_argument("--evidence-root", type=Path, help="Verify each input_hashes path and require every evidence_ref to be hash-registered")
     args = parser.parse_args()
     report = json.loads(args.report.read_text(encoding="utf-8-sig"))
-    result = evaluate_evidence(report, json.loads(args.criteria.read_text(encoding="utf-8-sig")), report["setup"], report["version"])
+    result = evaluate_evidence(report, json.loads(args.criteria.read_text(encoding="utf-8-sig")), report["setup"], report["version"], evidence_root=args.evidence_root)
     print(json.dumps(result, indent=2))
     return 0 if result["eligible_for_promotion_review"] else 2
 

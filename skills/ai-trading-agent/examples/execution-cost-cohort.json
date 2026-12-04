@@ -1,0 +1,64 @@
+{
+  "as_of": "2024-01-02T20:59:00Z",
+  "currency": "USD",
+  "expected_order_ids": [
+    "buy-a",
+    "sell-b"
+  ],
+  "orders": [
+    {
+      "id": "buy-a",
+      "instrument": "FIC-A",
+      "currency": "USD",
+      "side": "buy",
+      "quantity": 10,
+      "decision": {
+        "at": "2024-01-02T14:30:00Z",
+        "price": 100
+      },
+      "arrival": {
+        "at": "2024-01-02T14:31:00Z",
+        "price": 101
+      },
+      "horizon_at": "2024-01-02T20:59:00Z",
+      "terminal_price": 104,
+      "fills": [
+        {
+          "id": "fill-a",
+          "at": "2024-01-02T14:32:00Z",
+          "quantity": 6,
+          "price": 102
+        }
+      ],
+      "fees": 1,
+      "source": "fictional consolidated order and fill export"
+    },
+    {
+      "id": "sell-b",
+      "instrument": "FIC-B",
+      "currency": "USD",
+      "side": "sell",
+      "quantity": 4,
+      "decision": {
+        "at": "2024-01-02T14:30:00Z",
+        "price": 50
+      },
+      "arrival": {
+        "at": "2024-01-02T14:31:00Z",
+        "price": 49
+      },
+      "horizon_at": "2024-01-02T20:59:00Z",
+      "terminal_price": null,
+      "fills": [
+        {
+          "id": "fill-b",
+          "at": "2024-01-02T14:32:00Z",
+          "quantity": 4,
+          "price": 48
+        }
+      ],
+      "fees": 2,
+      "source": "fictional consolidated order and fill export"
+    }
+  ]
+}

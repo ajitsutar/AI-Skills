@@ -11,6 +11,7 @@ from decimal import Decimal
 from zipfile import ZipFile
 
 from price_audit import timestamp
+from point_in_time_data import timestamp as known_instant
 
 
 # Cash from all operations and after-tax earnings attributable to the parent.
@@ -104,14 +105,14 @@ class BulkStatements:
     def __exit__(self, *exc):
         return self.stack.__exit__(*exc)
 
-    def read(self, cik, information_cutoff, *, period_ends=None):
+    def read(self, cik, information_cutoff, *, period_ends=None, require_observed=False, capture_receipt=None):
         cik = _identity(cik)
         try:
-            return self._read(cik, information_cutoff, period_ends)
+            return self._read(cik, information_cutoff, period_ends, require_observed, capture_receipt)
         except (KeyError, TypeError, AttributeError, IndexError) as exc:
             raise ValueError('MALFORMED_SEC_ISSUER_MEMBER:' + cik) from exc
 
-    def _read(self, cik, information_cutoff, period_ends):
+    def _read(self, cik, information_cutoff, period_ends, require_observed, capture_receipt):
         name = 'CIK' + cik + '.json'
         payload, facts_hash = self.facts.read(name)
         index, submissions_hash = self.submissions.read(name)
@@ -125,7 +126,8 @@ class BulkStatements:
                 raise ValueError('UNEXPECTED_HISTORICAL_SUBMISSIONS_MEMBER')
             historical[filename], hashes[filename] = self.submissions.read(filename)
         result = statement_facts(payload, index, cik, information_cutoff, period_ends=period_ends,
-                                 older_submissions=historical)
+                                 older_submissions=historical, require_observed=require_observed,
+                                 capture_receipt=capture_receipt)
         result['source_members'] = {'companyfacts': {name: facts_hash},
                                     'submissions': {name: submissions_hash, **hashes}}
         return result
@@ -360,7 +362,43 @@ def _series(rows, spec, ends, earliest, issue):
     return resolved
 
 
-def statement_facts(companyfacts, submissions, cik, information_cutoff, *, period_ends=None, older_submissions=None):
+def observed_input_hashes(companyfacts, submissions, older_submissions=None):
+    """Canonical JSON content hashes for a capture receipt, independent of ZIP serialization."""
+    return {'companyfacts': _digest(companyfacts), 'submissions': _digest(submissions),
+            'older_submissions': {name: _digest(value) for name, value in (older_submissions or {}).items()}}
+
+
+def _availability(companyfacts, submissions, older, information_cutoff, require_observed, receipt):
+    if type(require_observed) is not bool:
+        raise ValueError('BOOLEAN_REQUIRE_OBSERVED_REQUIRED')
+    if not require_observed:
+        if receipt is not None:
+            raise ValueError('CAPTURE_RECEIPT_REQUIRES_OBSERVED_MODE')
+        return {'basis': 'SEC_ACCEPTANCE_PROXY', 'bound_to_declared_capture_by_cutoff': False,
+                'scope': 'Acceptance cutoff on supplied archives. Public dissemination and archive vintage are unestablished.'}
+    if not isinstance(receipt, dict) or set(receipt) != {'source_ref', 'observed_at', 'input_hashes'}:
+        raise ValueError('CAPTURE_RECEIPT_REQUIRED')
+    if not isinstance(receipt['source_ref'], str) or not receipt['source_ref'].strip():
+        raise ValueError('CAPTURE_SOURCE_REFERENCE_REQUIRED')
+    if not isinstance(receipt['observed_at'], str):
+        raise ValueError('CAPTURE_TIMESTAMP_REQUIRED')
+    observed = timestamp(known_instant(receipt['observed_at']))
+    if observed > timestamp(known_instant(information_cutoff)):
+        raise ValueError('CAPTURE_AFTER_INFORMATION_CUTOFF')
+    if receipt['input_hashes'] != observed_input_hashes(companyfacts, submissions, older):
+        raise ValueError('CAPTURE_INPUT_HASH_MISMATCH')
+    # A real capture cannot already contain a submission accepted later.
+    for columns in (submissions['filings']['recent'], *older.values()):
+        if any(value and timestamp(known_instant(value)) > observed for value in columns.get('acceptanceDateTime', [])):
+            raise ValueError('SUBMISSION_ACCEPTED_AFTER_DECLARED_CAPTURE')
+    return {'basis': 'SOURCE_OBSERVATION', 'bound_to_declared_capture_by_cutoff': True,
+            'source_ref': receipt['source_ref'], 'observed_at': receipt['observed_at'],
+            'input_hashes': receipt['input_hashes'],
+            'scope': 'Content matches the declared capture by cutoff. The observer, clock, earliest dissemination and completeness are not authenticated.'}
+
+
+def statement_facts(companyfacts, submissions, cik, information_cutoff, *, period_ends=None, older_submissions=None,
+                    require_observed=False, capture_receipt=None):
     """Produce accession-bound USD field candidates. Multi-period totals are never individual quarters."""
     cik = _identity(cik)
     if not isinstance(companyfacts, dict) or not isinstance(companyfacts.get('facts'), dict) or 'cik' not in companyfacts:
@@ -374,6 +412,8 @@ def statement_facts(companyfacts, submissions, cik, information_cutoff, *, perio
     def issue(field, end, reason):
         issues.add((field, end.isoformat(), reason))
     index = _filing_index(submissions, older_submissions or {}, cik)
+    availability = _availability(companyfacts, submissions, older_submissions or {}, information_cutoff,
+                                 require_observed, capture_receipt)
     observed, calendar = _collect(companyfacts, index, cutoff, earliest, issue)
     _capex_components(observed, issue)
     fields = {'cashflow': {}, 'income': {}, 'balance': {}}
@@ -394,6 +434,37 @@ def statement_facts(companyfacts, submissions, cik, information_cutoff, *, perio
         raise ValueError('MULTIPLE_ACCOUNTING_FRAMEWORKS_REQUIRE_REVIEW')
     period_sources = {end.isoformat(): proof for end, proof in sorted(calendar.items())
                       if ends is None or end in ends}
-    return {'cik': cik, 'information_cutoff': information_cutoff, 'fields': fields,
+    return {'cik': cik, 'information_cutoff': information_cutoff, 'fields': fields, 'availability': availability,
             'statement_period_ends': list(period_sources), 'statement_period_sources': period_sources,
             'issues': [{'field': field, 'period_end': end, 'reason': why} for field, end, why in sorted(issues)]}
+
+
+def main():
+    import argparse
+    from pathlib import Path
+    from zipfile import BadZipFile
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('companyfacts_zip', type=Path)
+    parser.add_argument('submissions_zip', type=Path)
+    parser.add_argument('cik')
+    parser.add_argument('information_cutoff')
+    parser.add_argument('--period-end', action='append', dest='period_ends')
+    parser.add_argument('--capture-receipt', type=Path, help='Require inputs observed by cutoff; supply the retained capture receipt')
+    args = parser.parse_args()
+    try:
+        receipt = None
+        if args.capture_receipt is not None:
+            if args.capture_receipt.stat().st_size > 1024 * 1024:
+                raise ValueError('CAPTURE_RECEIPT_SIZE_LIMIT')
+            receipt = json.loads(args.capture_receipt.read_text(encoding='utf-8-sig'))
+        with BulkStatements(args.companyfacts_zip, args.submissions_zip) as archives:
+            result = archives.read(args.cik, args.information_cutoff, period_ends=args.period_ends,
+                                   require_observed=args.capture_receipt is not None, capture_receipt=receipt)
+        print(json.dumps(result, indent=2, allow_nan=False))
+    except (OSError, ValueError, TypeError, BadZipFile) as exc:
+        parser.exit(2, f'edgar_statement_facts: {exc}\n')
+
+
+if __name__ == '__main__':
+    main()

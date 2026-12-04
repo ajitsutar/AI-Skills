@@ -311,6 +311,19 @@ Same inputs and policy should give identical numeric output. Real stock-pick
 overlap still requires two completed actual lists; synthetic tests, partial
 normalization and matching failures cannot establish the 80% target.
 
+## Decision-time availability in SEC bulk statement replay
+
+The default bulk statement reader filters each accession on the SEC acceptance timestamp. Its `SEC_ACCEPTANCE_PROXY` label describes a reconstruction from the supplied archives. EDGAR acceptance can precede public display by minutes or longer. The SEC rebuilds bulk archives nightly and can correct or remove filings. A current download cannot establish what a researcher actually received at a historical instant. [SEC webmaster FAQ](https://www.sec.gov/about/webmaster-frequently-asked-questions), [SEC EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), [SEC archive corrections](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data).
+
+For a decision-time replay, retain the actual source capture and its receipt. Record `source_ref` pointing to the collection evidence, `observed_at` with a UTC offset at completion of that capture, and `input_hashes`. At collection time compute the last field with `edgar_statement_facts.observed_input_hashes(companyfacts, submissions, older_submissions)`. Pass the issuer's parsed documents and the exact map from historical member names to their parsed documents used in the replay, or an empty map when none are used. The helper hashes canonical JSON content. The ZIP reader also reports raw member byte hashes separately. A file modification date or acceptance timestamp cannot supply a missing observation time.
+
+```sh
+python -B scripts/edgar_statement_facts.py companyfacts.zip submissions.zip 42 2026-11-04T20:00:00Z \
+  --capture-receipt retained-capture.json
+```
+
+`BulkStatements.read` and `statement_facts` also accept `require_observed=True, capture_receipt=receipt`. This mode checks that every required input matches the receipt, the declared observation is at or before the cutoff, and submission acceptance times are consistent with that capture. Failure returns no strict result. An accepted capture bounds the version used to the caller's observation. The collector's identity, clock accuracy, earliest public availability and complete coverage through the decision remain separate evidence.
+
 ## Technical references and provenance
 
 The implementation is newly written for this repository using Python's standard

@@ -1,0 +1,34 @@
+{
+  "query_execution_status": "Success",
+  "query_execution_message": "",
+  "repository_owner": "fictional",
+  "repository_name": "example-sec-fsds",
+  "commit_ref": "1111111111111111111111111111111111111111",
+  "sql_query": "SELECT COUNT(*) AS row_count, COUNT(DISTINCT adsh) AS unique_keys, MIN(adsh) AS first_key, MAX(adsh) AS last_key FROM sub WHERE form = '10-K'",
+  "schema": [
+    {
+      "columnName": "row_count",
+      "columnType": "TEXT"
+    },
+    {
+      "columnName": "unique_keys",
+      "columnType": "TEXT"
+    },
+    {
+      "columnName": "first_key",
+      "columnType": "TEXT"
+    },
+    {
+      "columnName": "last_key",
+      "columnType": "TEXT"
+    }
+  ],
+  "rows": [
+    {
+      "row_count": "3",
+      "unique_keys": "3",
+      "first_key": "0000000001-24-000001",
+      "last_key": "0000000003-24-000003"
+    }
+  ]
+}

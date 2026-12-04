@@ -1,5 +1,6 @@
 """Quarter- and accession-level regressions for the free EDGAR fallback."""
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -7,7 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from edgar_statement_facts import BulkStatements, CAPEX_PARTS, IFRS_PURCHASES, statement_facts
+from edgar_statement_facts import BulkStatements, CAPEX_PARTS, IFRS_PURCHASES, observed_input_hashes, statement_facts
 
 
 CIK = '0000000042'
@@ -49,6 +50,63 @@ class StatementFactsTests(unittest.TestCase):
         self.q1 = self.f.filing('2026-05-01T15:30:00Z')
         self.q2 = self.f.filing('2026-08-20T14:30:00Z', '6-K')
         self.q3 = self.f.filing('2026-11-04T19:59:59Z')
+
+    def test_same_minute_acceptance_requires_separate_capture_for_strict_replay(self):
+        self.f.fact(self.q3, 'Assets', None, '2026-09-30', 300)
+        proxy = self.f.check()
+        self.assertEqual(proxy['availability']['basis'], 'SEC_ACCEPTANCE_PROXY')
+        self.assertFalse(proxy['availability']['bound_to_declared_capture_by_cutoff'])
+        content = observed_input_hashes(self.f.payload, self.f.subs)
+        receipt = {'observed_at': CUTOFF, 'source_ref': 'fictional retained collector run 1', 'input_hashes': content}
+        result = self.f.check(require_observed=True, capture_receipt=receipt)
+        self.assertEqual(result['fields'], proxy['fields'])
+        self.assertEqual(result['availability']['observed_at'], CUTOFF)
+        self.assertTrue(result['availability']['bound_to_declared_capture_by_cutoff'])
+        cases = [(None, 'CAPTURE_RECEIPT_REQUIRED'),
+                 ({**receipt, 'observed_at': '2026-11-04T20:00:01Z'}, 'CAPTURE_AFTER_INFORMATION_CUTOFF'),
+                 ({**receipt, 'observed_at': '2026-11-04T19:59:58Z'}, 'ACCEPTED_AFTER_DECLARED_CAPTURE'),
+                 ({**receipt, 'observed_at': '2026-11-04'}, 'offset-aware'),
+                 ({**receipt, 'observed_at': '2026-11-04T20:00:00-00:00'}, 'offset must be known'),
+                 ({**receipt, 'observed_at': '2026-11-04T20:00:00.0000009Z'}, 'fractional digits'),
+                 ({**receipt, 'source_ref': ''}, 'SOURCE_REFERENCE_REQUIRED')]
+        for evidence, reason in cases:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.f.check(require_observed=True, capture_receipt=evidence)
+        with self.assertRaisesRegex(ValueError, 'REQUIRES_OBSERVED_MODE'):
+            self.f.check(capture_receipt=receipt)
+        self.f.fact(self.q3, 'Assets', None, '2026-09-30', 450)
+        with self.assertRaisesRegex(ValueError, 'CAPTURE_INPUT_HASH_MISMATCH'):
+            self.f.check(require_observed=True, capture_receipt=receipt)
+
+    def test_cli_requires_hashes_for_the_retained_historical_submissions(self):
+        self.f.fact(self.q2, OCF, '2026-04-01', '2026-06-30', 123)
+        old_name = 'CIK' + CIK + '-submissions-001.json'
+        old = {key: [values.pop(1)] for key, values in self.f.recent.items()}
+        self.f.subs['filings']['files'] = [{'name': old_name, 'filingFrom': '2026-08-20', 'filingTo': '2026-08-20'}]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            name = 'CIK' + CIK + '.json'
+            with ZipFile(root / 'facts.zip', 'w') as facts:
+                facts.writestr(name, json.dumps(self.f.payload))
+            with ZipFile(root / 'submissions.zip', 'w') as submissions:
+                submissions.writestr(name, json.dumps(self.f.subs))
+                submissions.writestr(old_name, json.dumps(old))
+            receipt = {'observed_at': CUTOFF, 'source_ref': 'fictional archive receipt',
+                       'input_hashes': observed_input_hashes(self.f.payload, self.f.subs, {old_name: old})}
+            receipt_file = root / 'receipt.json'
+            command = [sys.executable, '-B', str(Path(__file__).resolve().parents[1] / 'scripts' / 'edgar_statement_facts.py'),
+                       str(root / 'facts.zip'), str(root / 'submissions.zip'), CIK, CUTOFF,
+                       '--capture-receipt', str(receipt_file)]
+            receipt_file.write_text(json.dumps(receipt), encoding='utf-8')
+            accepted = json.loads(subprocess.check_output(command, text=True))
+            self.assertEqual(accepted['fields']['cashflow']['OperatingCashFlow']['2026-06-30']['value'], '123')
+            self.assertEqual(accepted['availability']['basis'], 'SOURCE_OBSERVATION')
+            del receipt['input_hashes']['older_submissions'][old_name]
+            receipt_file.write_text(json.dumps(receipt), encoding='utf-8')
+            refused = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(refused.returncode, 2)
+            self.assertIn('CAPTURE_INPUT_HASH_MISMATCH', refused.stderr)
+            self.assertEqual(refused.stdout, '')
 
     def test_quarter_derivation_receipts_and_negative_outflow(self):
         for acc, end, cfo, capex in ((self.q1, '2026-03-31', -2, 7), (self.q2, '2026-06-30', 4, 17),

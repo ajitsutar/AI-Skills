@@ -28,6 +28,11 @@ CAPABILITY_FILES = {
         ['references/quant-research-assurance.md',
          'environments/windows-cp312-data-quant/requirements.lock.txt',
          'environments/windows-cp312-data-quant/sbom.cdx.json'],
+    'frozen_mirror': ['scripts/sec_mirror_coverage.py', 'references/sec-mirror-coverage.md'],
+    'research_history': ['scripts/research_history.py', 'references/research-history.md'],
+    'scientific_image': ['environments/linux-scientific/Dockerfile', 'environments/linux-scientific/requirements.lock.txt',
+                         'environments/linux-scientific/qualify.py'],
+    'observed_execution_costs': ['scripts/execution_cost_replay.py', 'scripts/investment_ops.py'],
     'historical_data_storage': ['scripts/research_data_store.py',
                                 'references/backtest-data-storage.md'],
     'compact_evidence': ['scripts/evidence_storage.py',
@@ -238,6 +243,11 @@ def check():
         eastern_available = True
     except ZoneInfoNotFoundError:
         eastern_available = False
+    try:
+        import sqlite3
+        sqlite_available = bool(sqlite3.sqlite_version)
+    except ImportError:
+        sqlite_available = False
     scientific = available(['numpy', 'scipy'])
     full_public = available(['yfinance', 'requests', 'lxml', 'pandas', 'exchange_calendars'])
     calendar = ready('historical_calendar')
@@ -245,6 +255,14 @@ def check():
     workbench = ready('quant_workbench') and scientific
     alignment = ready('research_alignment', 'quant_workbench') and scientific
     routes = {
+        'frozen_mirror_coverage': {'available': ready('frozen_mirror'), 'script': 'scripts/sec_mirror_coverage.py',
+            'requires_captured_count_and_pages': True},
+        'point_in_time_history': {'available': ready('research_history') and sqlite_available,
+            'script': 'scripts/research_history.py', 'source_completeness_certified': False},
+        'scientific_linux_profile': {'files_available': ready('scientific_image'), 'platform': 'linux/amd64',
+            'qualification_command': 'environments/linux-scientific/qualify.py', 'local_image_execution_verified': False},
+        'cohort_execution_costs': {'available': scientific and ready('observed_execution_costs'),
+            'script': 'scripts/execution_cost_replay.py', 'requires_observed_inputs': True},
         'historical_regular_sessions': {'available': calendar, 'archive_exchange': 'XNYS',
             'start': '2000-01-01', 'end': '2026-12-03', 'source': 'exchange_calendars 4.13.2',
             'unarchived_ranges_require_exchange_calendars': True},
@@ -319,16 +337,27 @@ if __name__ == '__main__':
     if any(arg == '--request' or arg.startswith('--request=') for arg in sys.argv[1:]):
         from research_record import main
         main()
-    elif sys.argv[1:] == ['--assess-deployment']:
+    elif '--assess-deployment' in sys.argv[1:]:
+        import argparse
+        parser = argparse.ArgumentParser(description="Run offline deployment samples and optionally assess retained evidence.")
+        parser.add_argument('--assess-deployment', action='store_true', required=True)
+        parser.add_argument('--acceptance', type=Path)
+        parser.add_argument('--evidence-root', type=Path)
+        flags = parser.parse_args()
+        if bool(flags.acceptance) != bool(flags.evidence_root):
+            parser.error('--acceptance and --evidence-root must be supplied together')
         report = check()
         if report['deployment_assessment'].get('status') == 'MISSING_ASSESSMENT_MODULE':
             print(json.dumps(report, indent=2))
             sys.exit(2)
-        from deployment_assessment import assess
+        from deployment_assessment import assess, attach_evidence
         result = assess(ROOT, report)
+        evidence_ok = True
+        if flags.acceptance:
+            evidence_ok = attach_evidence(result, flags.acceptance, flags.evidence_root)
         print(json.dumps(result, indent=2))
         rows = result['deployment_assessment']['sampled_capabilities']
-        sys.exit(0 if all(r['execution']['status'] == 'PASSED_LOCAL_SAMPLE' for r in rows) else 2)
+        sys.exit(0 if evidence_ok and all(r['execution']['status'] == 'PASSED_LOCAL_SAMPLE' for r in rows) else 2)
     elif len(sys.argv) == 1:
         print(json.dumps(check(), indent=2))
     else:

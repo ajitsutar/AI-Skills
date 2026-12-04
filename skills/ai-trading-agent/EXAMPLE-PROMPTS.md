@@ -2,7 +2,7 @@
 
 <!-- Generated from references/example-prompts.json with scripts/release_docs.py. -->
 
-413 examples across 56 workflows, from first-time investing to quantitative research.
+416 examples across 57 workflows, from first-time investing to quantitative research.
 
 Start any prompt with **Use the ai-trading-agent skill.** Replace
 bracketed inputs with your own data. Choose a section below; you do not need to
@@ -75,6 +75,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 | [Ordinary research with review and correction](#ordinary-research-with-review-and-correction) | Investors and researchers asking complete questions without managing internal tools | 5 |
 | [Research updates, options evidence and host setup](#research-updates-options-evidence-and-host-setup) | Researchers refreshing earlier work or assessing event evidence on their chosen host | 6 |
 | [Screen and mark a paper equity portfolio](#screen-and-mark-a-paper-equity-portfolio) | Researchers using free sources and retained observations | 4 |
+| [Replay a local fund research workflow](#replay-a-local-fund-research-workflow) | Research and deployment reviewers | 3 |
 
 ## Keep readable and structured research consistent
 
@@ -2006,6 +2007,23 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 ### 413. Compare exit rules and risk inputs
 
 > Freeze equal-weight sizing with the supplied cap and costs. Compare the supplied mean-reversion exits and sector-rotation rules on identical holdouts. For requested GARCH and daily French factors, check dependencies, source vintage and aligned sessions before reporting model results.
+
+
+## Replay a local fund research workflow
+
+**Audience:** Research and deployment reviewers. Guides: [research history](references/research-history.md), [linux scientific runtime](references/linux-scientific-runtime.md), [buyer qualification](references/buyer-qualification.md), [sec mirror coverage](references/sec-mirror-coverage.md).
+
+### 414. Rebuild the as-of universe
+
+> Load the supplied membership history and filing revisions into a private local store. Replay the requested decision cutoff. Show late or missing data, known delistings, failed source captures and the verification receipt.
+
+### 415. Assess deployment and observed costs
+
+> For the supplied fund evidence, replay the retained acceptance inputs against this installation. Calculate cohort shortfall from the separately supplied orders and fills. Show coverage, missing evidence and which conclusions require independent confirmation.
+
+### 416. Check a capped filing export
+
+> Replay the supplied count and ordered page captures from the same fixed SEC mirror revision. Report missing rows, interrupted queries, and exactly which population the original count can establish.
 
 ## Keeping this catalog current
 

@@ -71,6 +71,13 @@ jobs:
           docker build --network=none -f "$skill/environments/linux-offline-replay/Dockerfile" -t trading-replay "$skill"
           docker run --rm --network=none --read-only --cap-drop=ALL trading-replay > "$RUNNER_TEMP/vqm.json"
           python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['status']=='COMPUTED' and len(r['scores'])==8 and r['execution_authorized'] is False" "$RUNNER_TEMP/vqm.json"
+      - name: Verify pinned Linux scientific research image
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          skill=skills/ai-trading-agent
+          docker build --platform=linux/amd64 -f "$skill/environments/linux-scientific/Dockerfile" -t trading-scientific "$skill"
+          docker run --rm --platform=linux/amd64 --network=none --read-only --cap-drop=ALL --tmpfs /tmp:rw,noexec,nosuid,size=64m trading-scientific | tee "$RUNNER_TEMP/scientific.json"
       - name: Test export safety exceptions
         run: python .github/scripts/test_safety_scan.py
       - name: Scan export safety

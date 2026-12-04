@@ -176,3 +176,53 @@ Finish with a dated buyer decision: accepted scope and terms, unresolved items,
 owners, explicit exclusions and requalification triggers. Link the actual retained
 evidence and record reviewer limits. A scoped decision does not establish
 universal bank/hedge-fund suitability.
+
+## Replay a local adoption review
+
+Run the following commands from the skill root with the research interpreter.
+All file inputs can be kept in a private directory. The first command exercises
+the three shipped sample workflows and independently replays the assessor against
+the supplied original evidence. Bind `scope.package_sha256` to the SHA-256 of
+this installation's `PACKAGE-MANIFEST.json`. Retain the complete receipt with
+the research date and host. A partial dossier returns status 2 and preserves
+individual findings. A completed component reports the evidence for that
+declared scope. The fund and its counterparties establish the actual rights,
+record authenticity, host controls and support responsibility.
+
+```sh
+python -B scripts/research_preflight.py --assess-deployment --acceptance PRIVATE/acceptance.json --evidence-root PRIVATE/evidence
+python -B scripts/execution_cost_replay.py examples/execution-cost-cohort.json
+python -B scripts/risk_engine.py templates/policy.example.json examples/snapshot.json examples/order.json --as-of 2026-10-06T14:00:00Z
+```
+
+For transaction costs, register the expected order IDs before examining outcomes.
+Include canceled and unfilled orders, one base currency, share units and consistently
+unadjusted prices. Supply the decision and arrival marks, evaluation horizon,
+all fills and explicit fees. Use zero fees only when confirmed. A partial order
+needs a terminal mark for the opportunity cost of its remaining shares. With
+a missing order, mark or fee, the report retains available order results and
+withholds the cohort estimate. Aggregate basis points use total intended
+decision notional. The fictional example produces 39 units of cost on 1,200
+units intended, or 325 basis points. Actual TCA requires reconciliation to the
+order, fill and quote records for the registered cohort.
+
+For risk, run the existing policy check on a dated position/cash snapshot and a
+proposed order. The example uses its historical timestamp for reproducibility.
+The policy's supported assets, position and sleeve limits, cash, mark freshness
+and account assumptions bound its result. For a strategy claim, preregister
+the universe, cutoff, walk-forward splits, challenger, net benchmark and costs.
+Use the [local history store](research-history.md) to replay the inputs at each
+cutoff and retain every period, including failures. Collect prospective paper
+outcomes on their original clocks and have an independent reviewer reproduce
+the results before assigning any economic value to the signal.
+
+For a filing gap, reconcile accessions against the official daily or quarterly
+index and retain its publication or capture time along with the accession
+documents. A later corrected index can support a retrospective check.
+An intraday proof needs evidence that the selected version was visible then.
+Use the [filing normalization workflow](financial-normalization.md) for its
+strict captured-input option. For capped exports from a versioned SQL mirror,
+use the [frozen mirror coverage check](sec-mirror-coverage.md) before claiming
+that all registered rows were recovered. A successful check covers the named
+mirror revision and predicate. The original publisher can have additional or
+subsequently amended filings. [SEC EDGAR access and indexes](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data)

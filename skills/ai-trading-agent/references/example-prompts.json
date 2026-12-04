@@ -2342,6 +2342,31 @@
           "prompt": "Freeze equal-weight sizing with the supplied cap and costs. Compare the supplied mean-reversion exits and sector-rotation rules on identical holdouts. For requested GARCH and daily French factors, check dependencies, source vintage and aligned sessions before reporting model results."
         }
       ]
+    },
+    {
+      "id": "local-fund-adoption",
+      "title": "Replay a local fund research workflow",
+      "audience": "Research and deployment reviewers",
+      "guides": [
+        "references/research-history.md",
+        "references/linux-scientific-runtime.md",
+        "references/buyer-qualification.md",
+        "references/sec-mirror-coverage.md"
+      ],
+      "prompts": [
+        {
+          "title": "Rebuild the as-of universe",
+          "prompt": "Load the supplied membership history and filing revisions into a private local store. Replay the requested decision cutoff. Show late or missing data, known delistings, failed source captures and the verification receipt."
+        },
+        {
+          "title": "Assess deployment and observed costs",
+          "prompt": "For the supplied fund evidence, replay the retained acceptance inputs against this installation. Calculate cohort shortfall from the separately supplied orders and fills. Show coverage, missing evidence and which conclusions require independent confirmation."
+        },
+        {
+          "title": "Check a capped filing export",
+          "prompt": "Replay the supplied count and ordered page captures from the same fixed SEC mirror revision. Report missing rows, interrupted queries, and exactly which population the original count can establish."
+        }
+      ]
     }
   ]
 }
