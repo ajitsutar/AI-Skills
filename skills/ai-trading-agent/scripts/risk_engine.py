@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_FLOOR
 from pathlib import Path
 from execution_policy import SUPPORTED_MODES
+from point_in_time_data import strict_load
+from quant_data_contracts import instant as activity_clock
 
 
 class InvalidInput(ValueError):
@@ -45,6 +47,8 @@ def nonnegative(value):
 
 
 def timestamp(value):
+    if not isinstance(value, str):
+        raise InvalidInput("Expected a timestamp string")
     result = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if result.tzinfo is None:
         raise InvalidInput("Timestamp requires UTC offset")
@@ -144,6 +148,81 @@ def size_tactical(equity, entry, stop, risk_fraction, notional_cap,
             "per_share_risk": str(unit_risk), "gap_loss_is_uncapped": True}
 
 
+def session_activity_review(snapshot, order, limits):
+    """Project session order count and gross turnover at supplied scenario prices."""
+    unavailable = {"status": "UNVERIFIED"}
+    activity = snapshot.get("session_activity")
+    if not isinstance(activity, dict) or activity.get("complete") is not True:
+        return unavailable, ["SESSION_ACTIVITY_UNVERIFIED"]
+
+    def identifier(value):
+        if not isinstance(value, str) or not value.strip() or value != value.strip():
+            raise InvalidInput("Invalid activity identifier")
+        return value
+
+    try:
+        opening = activity_clock(snapshot["session"]["open"])
+        closing = activity_clock(snapshot["session"]["close"])
+        as_of = activity_clock(activity["as_of"])
+        if (activity["account_alias"] != snapshot["account_alias"]
+                or activity_clock(activity["session_open"]) != opening
+                or as_of != activity_clock(snapshot["as_of"]) or not opening <= as_of <= closing):
+            raise InvalidInput("Activity and snapshot scopes differ")
+        orders = activity["orders"]
+        if not isinstance(orders, list):
+            raise InvalidInput("Expected session orders")
+        seen_orders, seen_fills = set(), set()
+        order_count = 0
+        filled = Decimal(0)
+        for row in orders:
+            ref = identifier(row["local_ref"])
+            submitted = activity_clock(row["submitted_at"])
+            if ref in seen_orders or ref == order["id"] or submitted > as_of:
+                raise InvalidInput("Duplicate, proposed or future order in session activity")
+            seen_orders.add(ref)
+            if submitted >= opening:
+                order_count += 1
+            if not isinstance(row["fills"], list):
+                raise InvalidInput("Expected order fills")
+            for fill in row["fills"]:
+                fill_id = identifier(fill["fill_id"])
+                if fill_id in seen_fills or not max(submitted, opening) <= activity_clock(fill["at"]) <= as_of:
+                    raise InvalidInput("Duplicate or out-of-scope execution")
+                seen_fills.add(fill_id)
+                filled += positive(fill["quantity"]) * positive(fill["price"])
+
+        working = Decimal(0)
+        working_refs = set()
+        for row in snapshot["open_orders"]:
+            ref = identifier(row["local_ref"])
+            if (ref not in seen_orders or ref in working_refs
+                    or row["side"] not in {"buy", "sell"}
+                    or row["status"] not in {"open", "partially_filled", "cancel_pending"}):
+                raise InvalidInput("Unreconciled working order")
+            working_refs.add(ref)
+            remaining = nonnegative(row["remaining_quantity"])
+            if remaining:
+                working += remaining * positive(row["reservation_price"])
+        proposed = positive(order["quantity"]) * positive(order["limit_price"])
+        turnover = filled + working + proposed
+        count_limit = positive(limits["max_orders_per_day"])
+        if count_limit != count_limit.to_integral_value():
+            raise InvalidInput("Daily order limit must be a whole number")
+        turnover_limit = positive(limits["max_daily_turnover"])
+    except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
+        return {**unavailable, "detail": str(exc)}, ["SESSION_ACTIVITY_UNVERIFIED"]
+    reasons = []
+    if order_count + 1 > count_limit:
+        reasons.append("DAILY_ORDER_COUNT_LIMIT")
+    if turnover > turnover_limit:
+        reasons.append("DAILY_TURNOVER_LIMIT")
+    return {"status": "CHECKED", "prior_order_count": order_count,
+            "projected_order_count": order_count + 1, "max_orders_per_day": str(count_limit),
+            "gross_fills": str(filled), "working_notional": str(working),
+            "proposal_notional": str(proposed), "projected_gross_turnover": str(turnover),
+            "max_daily_turnover": str(turnover_limit)}, reasons
+
+
 def evaluate(policy, snapshot, order, now=None):
     """Analyze an optional scenario against supplied hypothetical risk limits.
 
@@ -208,6 +287,9 @@ def evaluate(policy, snapshot, order, now=None):
             reasons.append("STALE_PROPOSAL")
         if timestamp(order["expires_at"]) <= now:
             reasons.append("PROPOSAL_EXPIRED")
+        activity, activity_reasons = session_activity_review(snapshot, order, limits)
+        metrics["session_activity"] = activity
+        reasons.extend(activity_reasons)
         spread_bps = (ask - bid) / ((ask + bid) / 2) * 10000
         if abs(price - (ask + bid) / 2) / ((ask + bid) / 2) * 10000 > dec(limits["max_price_deviation_bps"]):
             reasons.append("LIMIT_TOO_FAR_FROM_CURRENT_QUOTE")
@@ -387,9 +469,13 @@ def main():
     parser.add_argument("order", type=Path)
     parser.add_argument("--as-of", help="Explicit evaluation time for offline replay only")
     args = parser.parse_args()
-    result = evaluate(*(json.loads(p.read_text(encoding="utf-8")) for p in
-                        (args.policy, args.snapshot, args.order)),
-                      now=timestamp(args.as_of) if args.as_of else None)
+    try:
+        policy, snapshot, order = (strict_load(p.read_text(encoding="utf-8-sig"))
+                                   for p in (args.policy, args.snapshot, args.order))
+        result = evaluate(policy, snapshot, order,
+                          now=activity_clock(args.as_of) if args.as_of else None)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
     print(json.dumps(result, indent=2))
     return 0
 

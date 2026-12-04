@@ -47,6 +47,14 @@ def evaluate_evidence(report, criteria, setup, version, now=None, *, evidence_ro
         except (KeyError, TypeError, OSError, ValueError) as error:
             result["eligible_for_promotion_review"] = False
             result["reasons"].append("RETAINED_ARTIFACT_CHECK_FAILED:" + str(error))
+    if isinstance(criteria, dict) and "performance_reconciliation" in criteria:
+        from strategy_performance import reconcile
+        reconciliation = reconcile(report, criteria, evidence_root, now)
+        result["performance_reconciliation"] = reconciliation
+        result["metric_basis"] = "SUPPLIED_CLAIMS_WITH_REGISTERED_MARK_RECONCILIATION"
+        if not reconciliation["all_claims_and_criteria_met"]:
+            result["eligible_for_promotion_review"] = False
+            result["reasons"].extend(reconciliation["issues"])
     return result
 
 
@@ -143,9 +151,33 @@ def main():
     parser.add_argument("report", type=Path)
     parser.add_argument("criteria", type=Path)
     parser.add_argument("--evidence-root", type=Path, help="Verify each input_hashes path and require every evidence_ref to be hash-registered")
+    parser.add_argument("--as-of", help="Evaluate evidence available by this timestamp, up to the current time")
     args = parser.parse_args()
-    report = json.loads(args.report.read_text(encoding="utf-8-sig"))
-    result = evaluate_evidence(report, json.loads(args.criteria.read_text(encoding="utf-8-sig")), report["setup"], report["version"], evidence_root=args.evidence_root)
+    from report_facts import strict_json
+    from quant_data_contracts import instant
+    try:
+        cutoff = instant(args.as_of) if args.as_of else datetime.now(timezone.utc)
+    except ValueError as error:
+        parser.error(str(error))
+    if cutoff > datetime.now(timezone.utc):
+        parser.error("--as-of cannot be in the future")
+    report_raw, criteria_raw = args.report.read_bytes(), args.criteria.read_bytes()
+    report, criteria = strict_json(report_raw), strict_json(criteria_raw)
+    if isinstance(criteria, dict) and "performance_reconciliation" in criteria:
+        # Preserve the submitted decimal thresholds and claims on this route.
+        # Other optional scientific controls retain their ordinary numeric types.
+        exact_report = json.loads(report_raw.decode("utf-8-sig"), parse_float=str)
+        exact_criteria = json.loads(criteria_raw.decode("utf-8-sig"), parse_float=str)
+        for phase in ("test_metrics", "forward_paper_metrics"):
+            if phase in report:
+                report[phase] = exact_report[phase]
+        for key in ("min_excess_return", "max_drawdown", "min_net_expectancy_per_trade",
+                    "test_min_trades", "forward_paper_min_trades"):
+            if key in criteria:
+                criteria[key] = exact_criteria[key]
+    result = evaluate_evidence(report, criteria, report["setup"], report["version"], now=cutoff, evidence_root=args.evidence_root)
+    result.update(report_file_sha256=hashlib.sha256(report_raw).hexdigest(),
+                  criteria_file_sha256=hashlib.sha256(criteria_raw).hexdigest())
     print(json.dumps(result, indent=2))
     return 0 if result["eligible_for_promotion_review"] else 2
 

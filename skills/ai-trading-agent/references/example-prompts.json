@@ -2351,7 +2351,9 @@
         "references/research-history.md",
         "references/linux-scientific-runtime.md",
         "references/buyer-qualification.md",
-        "references/sec-mirror-coverage.md"
+        "references/sec-mirror-coverage.md",
+        "references/filing-visibility.md",
+        "references/strategy-evaluation.md"
       ],
       "prompts": [
         {
@@ -2361,6 +2363,18 @@
         {
           "title": "Assess deployment and observed costs",
           "prompt": "For the supplied fund evidence, replay the retained acceptance inputs against this installation. Calculate cohort shortfall from the separately supplied orders and fills. Show coverage, missing evidence and which conclusions require independent confirmation."
+        },
+        {
+          "title": "Review strategy returns against retained marks",
+          "prompt": "Replay the registered valuation periods and benchmark from the retained evidence. Show any missing period or unsupported fee assumption, and compare the recomputed performance with the supplied claim."
+        },
+        {
+          "title": "Review daily activity limits",
+          "prompt": "Use the supplied account snapshot, session orders and executions to review the proposed order. Show the projected order count and gross turnover, including working quantities, and identify any missing history."
+        },
+        {
+          "title": "Check filing visibility at the decision cutoff",
+          "prompt": "Reconcile the accession inventory against the retained feed snapshots. Report which filings were witnessed by the decision cutoff and which have late, missing or uncertain evidence."
         },
         {
           "title": "Check a capped filing export",

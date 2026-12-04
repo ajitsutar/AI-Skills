@@ -39,7 +39,7 @@ Source-first analyst reports deliver explicit range width, IQR and the quartile 
 
 The package is a self-contained skill for supported hosts such as Muse, Claude and Instinct. It requires no local backend or background service. Bundled commands run only when invoked in a host that supports them; host tools, execution and data access remain capability-dependent. A backend is outside this architecture unless explicitly requested.
 
-Prospective strategy protocols distinguish the selected strategy from its surrounding planning data. Promotion reports distinguish supplied test returns from independently verified strategy and holdout evidence. Bar replays identify when a close can inform a decision and which fills are simulated.
+Prospective strategy protocols distinguish the selected strategy from its surrounding planning data. Use [strategy evaluation](references/strategy-evaluation.md) to reconcile performance claims against matched portfolio and benchmark records. Use [filing visibility](references/filing-visibility.md) to determine which accessions have evidence of public feed visibility by a decision cutoff. The [order risk review](references/buyer-qualification.md) projects daily order count and gross turnover from the supplied session history. Bar replays identify when a close can inform a decision and which fills are simulated.
 
 Strategy design reports render the selected source record and verify the delivered answer against the retained design.
 

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "scope": "Four fictional filing accessions",
+  "cutoff": "2019-05-16T14:00:00Z",
+  "inventory": {
+    "path": "inventory.csv",
+    "sha256": "d4e11558daa6faea1410bfd3b73e9aed964eec0cadfac87e73ed8f90a6915c26"
+  },
+  "snapshots": [
+    {
+      "id": "morning",
+      "format": "csv",
+      "observations": {
+        "path": "morning.csv",
+        "sha256": "66f337a2a163d1f60df57c8634af50c666e0a437e0556664e9e713cba8c36c21"
+      },
+      "witness": {
+        "path": "morning-witness.json",
+        "sha256": "fdde5fc35e8d46e333227441645374134e7cb55fb151cb2982e31ea65c6b4155"
+      }
+    },
+    {
+      "id": "evening",
+      "format": "csv",
+      "observations": {
+        "path": "evening.csv",
+        "sha256": "fe54a3332c2f7f037c8b7229ab238468fc6e30ab6390a062798bb5b298c264fd"
+      },
+      "witness": {
+        "path": "evening-witness.json",
+        "sha256": "61d1f7ee91617d3e1337ec90d117b29dc45225440c226a424ccb539f91d8a783"
+      }
+    }
+  ]
+}

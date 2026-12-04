@@ -1,0 +1,243 @@
+{
+  "description": "Fictional conformance fixture. All strategy, market, journal and registration declarations are invented.",
+  "report": {
+    "setup": "example-long",
+    "version": "1",
+    "data_kind": "market",
+    "input_hashes": {
+      "test-portfolio.json": "00e3326b20bbb39697590bf36afaf9b70e733ade56e2a11e44ff88fda1a0fdd0",
+      "test-benchmark.json": "0289eef078dace210d3a026a35bef8abf01493c090b2157ae0791d35ff40bb10",
+      "forward_paper-portfolio.json": "866a91a41627fde9f736bb1ab564d8029fec9af845d5930bab211a9306d07c3e",
+      "forward_paper-benchmark.json": "67aa1ddc4bc0959403461d40550022f0372b1a3d1fdfd5c01ff1b15546725037"
+    },
+    "evidence_refs": [
+      "test-portfolio.json",
+      "test-benchmark.json",
+      "forward_paper-portfolio.json",
+      "forward_paper-benchmark.json"
+    ],
+    "data_audit_passed": true,
+    "test_was_used_for_selection": false,
+    "variants_tried": [
+      "example-long"
+    ],
+    "benchmark": "EXAMPLE-TR",
+    "costs_included": true,
+    "delisted_universe_handled": true,
+    "no_lookahead_audit": true,
+    "operational_failure_drills_passed": true,
+    "stress_cost_multiplier": 1,
+    "cost_stress_survived": true,
+    "windows": {
+      "development": {
+        "start": "2024-01-01T20:00:00Z",
+        "end": "2024-01-03T20:00:00Z"
+      },
+      "validation": {
+        "start": "2024-02-01T20:00:00Z",
+        "end": "2024-02-03T20:00:00Z"
+      },
+      "test": {
+        "start": "2024-03-01T20:00:00Z",
+        "end": "2024-03-03T20:00:00Z"
+      },
+      "forward_paper": {
+        "start": "2024-04-01T20:00:00Z",
+        "end": "2024-04-03T20:00:00Z"
+      }
+    },
+    "test_metrics": {
+      "trades": 2,
+      "max_drawdown": 0.1,
+      "net_expectancy_per_trade": 2,
+      "net_excess_return_vs_matched_benchmark": 0.085
+    },
+    "forward_paper_metrics": {
+      "trades": 2,
+      "max_drawdown": 0.1,
+      "net_expectancy_per_trade": 2,
+      "net_excess_return_vs_matched_benchmark": 0.085
+    }
+  },
+  "criteria": {
+    "test_min_trades": 2,
+    "forward_paper_min_trades": 2,
+    "max_drawdown": 0.15,
+    "minimum_stress_cost_multiplier": 1,
+    "min_net_expectancy_per_trade": 0,
+    "min_excess_return": 0,
+    "performance_reconciliation": {
+      "setup": "example-long",
+      "version": "1",
+      "currency": "USD",
+      "benchmark": "EXAMPLE-TR",
+      "frozen_at": "2024-02-20T12:00:00Z",
+      "test": {
+        "expected_marks": [
+          "2024-03-01T20:00:00Z",
+          "2024-03-02T20:00:00Z",
+          "2024-03-03T20:00:00Z"
+        ],
+        "portfolio_file": "test-portfolio.json",
+        "benchmark_file": "test-benchmark.json"
+      },
+      "forward_paper": {
+        "expected_marks": [
+          "2024-04-01T20:00:00Z",
+          "2024-04-02T20:00:00Z",
+          "2024-04-03T20:00:00Z"
+        ],
+        "portfolio_file": "forward_paper-portfolio.json",
+        "benchmark_file": "forward_paper-benchmark.json"
+      }
+    }
+  },
+  "sources": {
+    "test-portfolio.json": {
+      "setup": "example-long",
+      "version": "1",
+      "phase": "test",
+      "currency": "USD",
+      "flow_basis": "all_external_flows_at_period_end",
+      "cost_basis": "modeled",
+      "source_kind": "historical_reconstruction",
+      "marks": [
+        {
+          "at": "2024-03-01T20:00:00Z",
+          "available_at": "2024-03-01T20:00:00Z",
+          "net_nav": 100
+        },
+        {
+          "at": "2024-03-02T20:00:00Z",
+          "available_at": "2024-03-02T20:00:00Z",
+          "net_nav": 110,
+          "gross_pnl": -8,
+          "costs": 2,
+          "end_external_flow": 20,
+          "closed_trades": [
+            {
+              "id": "lot-1",
+              "closed_at": "2024-03-02T20:00:00Z",
+              "gross_pnl": -1,
+              "fees": 1,
+              "slippage": 1
+            }
+          ]
+        },
+        {
+          "at": "2024-03-03T20:00:00Z",
+          "available_at": "2024-03-03T20:00:00Z",
+          "net_nav": "137.50",
+          "gross_pnl": "28.50",
+          "costs": 1,
+          "end_external_flow": 0,
+          "closed_trades": [
+            {
+              "id": "lot-2",
+              "closed_at": "2024-03-03T20:00:00Z",
+              "gross_pnl": 8,
+              "fees": 1,
+              "slippage": 0
+            }
+          ]
+        }
+      ]
+    },
+    "test-benchmark.json": {
+      "benchmark": "EXAMPLE-TR",
+      "phase": "test",
+      "currency": "USD",
+      "basis": "reinvested_total_return_index",
+      "marks": [
+        {
+          "at": "2024-03-01T20:00:00Z",
+          "available_at": "2024-03-01T20:00:00Z",
+          "level": 100
+        },
+        {
+          "at": "2024-03-02T20:00:00Z",
+          "available_at": "2024-03-02T20:00:00Z",
+          "level": 100
+        },
+        {
+          "at": "2024-03-03T20:00:00Z",
+          "available_at": "2024-03-03T20:00:00Z",
+          "level": 104
+        }
+      ]
+    },
+    "forward_paper-portfolio.json": {
+      "setup": "example-long",
+      "version": "1",
+      "phase": "forward_paper",
+      "currency": "USD",
+      "flow_basis": "all_external_flows_at_period_end",
+      "cost_basis": "journaled",
+      "source_kind": "forward_paper_journal",
+      "marks": [
+        {
+          "at": "2024-04-01T20:00:00Z",
+          "available_at": "2024-04-01T20:00:00Z",
+          "net_nav": 100
+        },
+        {
+          "at": "2024-04-02T20:00:00Z",
+          "available_at": "2024-04-02T20:00:00Z",
+          "net_nav": 110,
+          "gross_pnl": -8,
+          "costs": 2,
+          "end_external_flow": 20,
+          "closed_trades": [
+            {
+              "id": "lot-1",
+              "closed_at": "2024-04-02T20:00:00Z",
+              "gross_pnl": -1,
+              "fees": 1,
+              "slippage": 1
+            }
+          ]
+        },
+        {
+          "at": "2024-04-03T20:00:00Z",
+          "available_at": "2024-04-03T20:00:00Z",
+          "net_nav": "137.50",
+          "gross_pnl": "28.50",
+          "costs": 1,
+          "end_external_flow": 0,
+          "closed_trades": [
+            {
+              "id": "lot-2",
+              "closed_at": "2024-04-03T20:00:00Z",
+              "gross_pnl": 8,
+              "fees": 1,
+              "slippage": 0
+            }
+          ]
+        }
+      ]
+    },
+    "forward_paper-benchmark.json": {
+      "benchmark": "EXAMPLE-TR",
+      "phase": "forward_paper",
+      "currency": "USD",
+      "basis": "reinvested_total_return_index",
+      "marks": [
+        {
+          "at": "2024-04-01T20:00:00Z",
+          "available_at": "2024-04-01T20:00:00Z",
+          "level": 100
+        },
+        {
+          "at": "2024-04-02T20:00:00Z",
+          "available_at": "2024-04-02T20:00:00Z",
+          "level": 100
+        },
+        {
+          "at": "2024-04-03T20:00:00Z",
+          "available_at": "2024-04-03T20:00:00Z",
+          "level": 104
+        }
+      ]
+    }
+  }
+}

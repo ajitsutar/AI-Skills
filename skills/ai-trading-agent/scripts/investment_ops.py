@@ -1,6 +1,7 @@
 """Offline cash ladders, execution shortfall, money-weighted returns and attribution."""
 from __future__ import annotations
 
+from fractions import Fraction
 import math
 import numpy as np
 from scipy.optimize import brentq
@@ -55,26 +56,43 @@ def cash_ladder(as_of, settled_balances, reservations, events, floors):
             'limitation': 'Forecast conditional on confirmed timing. Broker available settled cash still controls every order; no fixed 24-hour or same-day rotation assumption.'}
 
 
+def shortfall_quantities(intended_quantity, fills):
+    """Compare the decimal broker units of parsed JSON numbers before any float subtraction."""
+    def units(value, name):
+        scalar(value, name, 1e-12)
+        return Fraction(str(value))
+
+    def reported(value):
+        # Ordinary reports use floats. Keep an exact whole count when rounding to
+        # a float would change the number of units held or still required.
+        rounded = float(value)
+        return value.numerator if value.denominator == 1 and value != rounded else rounded
+
+    intended = units(intended_quantity, 'intended_quantity')
+    filled = sum((units(fill['quantity'], 'quantity') for fill in fills), Fraction())
+    remainder = intended - filled
+    require(remainder >= 0, 'OVERFILL')
+    return reported(filled) if fills else 0, reported(remainder)
+
+
 def implementation_shortfall(side, intended_quantity, decision_price, arrival_price,
                              terminal_price, fills, fees=0):
     require(side in {'buy', 'sell'}, 'SIDE_REQUIRED')
     direction = 1 if side == 'buy' else -1
-    intended = scalar(intended_quantity, 'intended_quantity', 1e-12)
     decision = scalar(decision_price, 'decision_price', 1e-12)
     arrival = scalar(arrival_price, 'arrival_price', 1e-12)
     terminal = scalar(terminal_price, 'terminal_price', 1e-12)
     explicit = scalar(fees, 'fees', 0)
     require(len({f['id'] for f in fills}) == len(fills), 'DUPLICATE_FILL')
-    qty = sum(scalar(f['quantity'], 'quantity', 1e-12) for f in fills)
-    require(qty <= intended+1e-9, 'OVERFILL')
+    qty, unfilled = shortfall_quantities(intended_quantity, fills)
     execution = sum(direction*f['quantity']*(scalar(f['price'], 'price', 1e-12)-arrival) for f in fills)
     delay = direction*qty*(arrival-decision)
-    opportunity = direction*(intended-qty)*(terminal-decision)
+    opportunity = direction*unfilled*(terminal-decision)
     total = execution+delay+opportunity+explicit
-    return {'filled_quantity': qty, 'unfilled_quantity': intended-qty,
+    return {'filled_quantity': qty, 'unfilled_quantity': unfilled,
             'delay_cost': delay, 'execution_cost_vs_arrival': execution,
             'opportunity_cost': opportunity, 'fees': explicit, 'total_shortfall': total,
-            'shortfall_bps_of_intended_notional': total/(intended*decision)*10000,
+            'shortfall_bps_of_intended_notional': total/(intended_quantity*decision)*10000,
             'limitation': 'Positive is cost for both sides; consistent raw-price, currency and evaluation horizon required. Opportunity cost is benchmark dependent.'}
 
 

@@ -209,12 +209,38 @@ order, fill and quote records for the registered cohort.
 For risk, run the existing policy check on a dated position/cash snapshot and a
 proposed order. The example uses its historical timestamp for reproducibility.
 The policy's supported assets, position and sleeve limits, cash, mark freshness
-and account assumptions bound its result. For a strategy claim, preregister
+and account assumptions bound its result. For the daily limits, include
+`session_activity` as in the snapshot example. Use the same account, official
+regular-session open and snapshot time, with explicit UTC offsets. Set
+`complete` only after reconciling the exported order and execution histories.
+Include canceled and filled orders submitted during the session and carried
+orders with a fill or open balance. Each order needs its distinct `local_ref`,
+`submitted_at` and `fills`. Each in-session fill needs a unique `fill_id`,
+`at`, `quantity` and `price`. For both buys and sells, each working balance
+needs a scenario `reservation_price` and remaining quantity in `open_orders`.
+
+The order count includes each session submission once, plus the proposal.
+Gross turnover in the account currency adds executed quantities times fill
+prices on both sides, all working balances at their scenario prices, and
+the proposal at its limit price. Fees are excluded from turnover. For sales,
+the actual execution price can exceed the scenario price. Canceled remainders
+contribute zero after confirmed cancellation. The result describes one
+proposal against that snapshot. Incomplete session history leaves both daily
+limits unverified. Completeness of the export requires source reconciliation.
+
+For a strategy claim, preregister
 the universe, cutoff, walk-forward splits, challenger, net benchmark and costs.
 Use the [local history store](research-history.md) to replay the inputs at each
 cutoff and retain every period, including failures. Collect prospective paper
 outcomes on their original clocks and have an independent reviewer reproduce
 the results before assigning any economic value to the signal.
+
+For a performance claim, use the [registered performance reconciliation](strategy-evaluation.md)
+to compare the reported historical and forward-paper results with the
+supplied NAV, matched total-return benchmark, flows, trades and costs.
+Report the calculations the source records support and flag missing periods.
+A review eligibility flag from a declaration-only assessment carries no
+independent performance evidence.
 
 For a filing gap, reconcile accessions against the official daily or quarterly
 index and retain its publication or capture time along with the accession

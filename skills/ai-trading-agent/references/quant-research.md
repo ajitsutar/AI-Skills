@@ -120,7 +120,12 @@ institutional execution averages into a small retail account. Stress fees/spread
 participation and halts. An OHLC touch is not a guaranteed limit fill.
 
 `ops.shortfall` decomposes arrival execution, decision-to-arrival delay, fees and
-unfilled opportunity cost with correct buy/sell signs. `backtest.portfolio` is a
+unfilled opportunity cost with correct buy/sell signs. It compares intended and
+filled units using the decimal representation of each parsed JSON number. Integer
+tokens preserve whole-share counts. Fractional tokens use the precision retained
+by the JSON decoder. An overfill rejects the order. A fully filled fractional
+order has zero opportunity cost. Use the same units for every fill.
+`backtest.portfolio` is a
 period-return accounting simulation with causal precomputed weights, cash returns,
 explicit costs and capacity. It cannot validate intraday fills or cash recycling.
 Use existing `strategy_lab.py` for its supported completed-bar strategies, and

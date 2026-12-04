@@ -2,7 +2,7 @@
 
 <!-- Generated from references/example-prompts.json with scripts/release_docs.py. -->
 
-416 examples across 57 workflows, from first-time investing to quantitative research.
+419 examples across 57 workflows, from first-time investing to quantitative research.
 
 Start any prompt with **Use the ai-trading-agent skill.** Replace
 bracketed inputs with your own data. Choose a section below; you do not need to
@@ -75,7 +75,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 | [Ordinary research with review and correction](#ordinary-research-with-review-and-correction) | Investors and researchers asking complete questions without managing internal tools | 5 |
 | [Research updates, options evidence and host setup](#research-updates-options-evidence-and-host-setup) | Researchers refreshing earlier work or assessing event evidence on their chosen host | 6 |
 | [Screen and mark a paper equity portfolio](#screen-and-mark-a-paper-equity-portfolio) | Researchers using free sources and retained observations | 4 |
-| [Replay a local fund research workflow](#replay-a-local-fund-research-workflow) | Research and deployment reviewers | 3 |
+| [Replay a local fund research workflow](#replay-a-local-fund-research-workflow) | Research and deployment reviewers | 6 |
 
 ## Keep readable and structured research consistent
 
@@ -2011,7 +2011,7 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 ## Replay a local fund research workflow
 
-**Audience:** Research and deployment reviewers. Guides: [research history](references/research-history.md), [linux scientific runtime](references/linux-scientific-runtime.md), [buyer qualification](references/buyer-qualification.md), [sec mirror coverage](references/sec-mirror-coverage.md).
+**Audience:** Research and deployment reviewers. Guides: [research history](references/research-history.md), [linux scientific runtime](references/linux-scientific-runtime.md), [buyer qualification](references/buyer-qualification.md), [sec mirror coverage](references/sec-mirror-coverage.md), [filing visibility](references/filing-visibility.md), [strategy evaluation](references/strategy-evaluation.md).
 
 ### 414. Rebuild the as-of universe
 
@@ -2021,7 +2021,19 @@ Read the linked workflow for each section and the [README](README.md) for scope.
 
 > For the supplied fund evidence, replay the retained acceptance inputs against this installation. Calculate cohort shortfall from the separately supplied orders and fills. Show coverage, missing evidence and which conclusions require independent confirmation.
 
-### 416. Check a capped filing export
+### 416. Review strategy returns against retained marks
+
+> Replay the registered valuation periods and benchmark from the retained evidence. Show any missing period or unsupported fee assumption, and compare the recomputed performance with the supplied claim.
+
+### 417. Review daily activity limits
+
+> Use the supplied account snapshot, session orders and executions to review the proposed order. Show the projected order count and gross turnover, including working quantities, and identify any missing history.
+
+### 418. Check filing visibility at the decision cutoff
+
+> Reconcile the accession inventory against the retained feed snapshots. Report which filings were witnessed by the decision cutoff and which have late, missing or uncertain evidence.
+
+### 419. Check a capped filing export
 
 > Replay the supplied count and ordered page captures from the same fixed SEC mirror revision. Report missing rows, interrupted queries, and exactly which population the original count can establish.
 

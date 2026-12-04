@@ -10,9 +10,87 @@ to verify retained bytes while checking promotion-review criteria. Register each
 relative file in `input_hashes` with its SHA-256 and include every `evidence_refs`
 entry in that map. A malformed digest, missing file or mismatch fails the
 corresponding check. Omitting the directory leaves file verification unrequested.
-Even matching files establish only byte identity. The supplied test and paper
-metrics need independent recomputation against observed returns and their matched
-benchmark before making a performance claim.
+With no performance protocol the output labels the metrics as supplied. Matching
+registered bytes alone leaves their contents and the performance claims unverified.
+
+### Reconcile test and forward-paper performance
+
+Supply `performance_reconciliation` in the user-approved criteria to check
+the reported metrics against retained records. Use `--as-of TIMESTAMP` for
+a historical evidence cutoff. The protocol identifies the setup, version,
+currency, matched benchmark and declared freeze time. The freeze must precede
+the first forward-paper mark. Retain an independent witness for the freeze,
+and record when researchers first saw the historical test outcomes.
+
+For each of `test` and `forward_paper`, give the protocol its ordered
+`expected_marks` and a `portfolio_file` and `benchmark_file`. Build this grid
+from the registered sampling schedule and exchange calendar before reading the
+outcomes. Include the opening mark, all required intermediate marks and the
+closing mark. Its boundaries must match the report window. Register both files
+in the report's `evidence_refs` and `input_hashes`. Each observation supplies
+its valuation time (`at`) and its source availability time (`available_at`).
+Use known RFC 3339 offsets and at most six fractional-second digits. Review the
+coverage output for each file, including missing, extra, duplicated, future and
+unavailable observations. An incomplete grid leaves the full-window metrics open.
+
+The portfolio source identifies the setup, version, phase, and currency. Identify
+test data as `historical_reconstruction` and paper records as `forward_paper_journal`.
+Give costs their source basis (`modeled` or `journaled`). The helper supports
+nonnegative NAV with all external flows at period end. Where a flow occurs within
+a period, supply valuations on that boundary in the registered grid or use the
+separate flow-time accounting method. Preserve explicit zeroes and the original
+currency precision. The opening row supplies net NAV. Each subsequent row must
+reconcile previous NAV plus gross P&L before the recorded cost deductions, minus
+those costs, plus the signed external flow, to reported ending NAV. Put dividends
+in investment P&L. Include each cost once on its documented basis. Use `null`
+for missing gross P&L or costs. Complete net NAV and flow marks still support
+a sampled return, while absent bridges leave cost reconciliation incomplete.
+
+For each interval, list every closed trade (`id`, `closed_at`, `gross_pnl`,
+`fees` and `slippage`). Count a partial fill according to the study's definition
+of a closed trade. Use `[]` for a confirmed empty list and `null` for unavailable
+trade coverage. This distinction preserves available NAV results when the trade
+population is unknown. Expectancy is mean net P&L per closed trade in the
+account currency. Trade lifetime costs and period account costs can span
+different intervals. Independent execution, inventory and cost registers are
+needed to verify their attribution and completeness.
+
+Benchmark marks supply levels of the named reinvested total-return index on
+the identical grid and currency. The helper removes external flows, chains the
+portfolio returns, and subtracts the benchmark's endpoint total return from that
+cumulative result. It measures drawdown using the opening NAV and each grid
+boundary. Output return and drawdown units are fractions. Each phase compares
+the four computed metrics with the report (exact trade count, absolute tolerance
+of `1e-10` for other metrics) and applies the thresholds directly to the
+computed values. See `performance_reconciliation.phases` for calculations and
+claim checks. The separate stress-cost scenario, source authenticity, journal
+completeness, and prospective track record still require independent evidence.
+A historical repricing or reconstruction of opening lots should retain that label.
+
+The [fictional example](../examples/strategy-performance-fictional.json) contains
+the report, criteria and four source documents. From the skill root, run the
+following with Python to exercise the normal CLI in an isolated directory. The
+example records an external contribution of 20 units after a 10% loss. A
+subsequent 25% gain leaves the portfolio up 12.5% against 4% for the comparator.
+
+```python
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+skill = Path.cwd()
+example = json.loads((skill / "examples/strategy-performance-fictional.json").read_bytes())
+with TemporaryDirectory() as directory:
+    root = Path(directory).resolve()
+    files = {"report.json": example["report"], "criteria.json": example["criteria"], **example["sources"]}
+    for name, document in files.items():
+        (root / name).write_bytes((json.dumps(document, indent=2) + "\n").encode())
+    subprocess.run([sys.executable, "-B", str(skill / "scripts/strategy_validation.py"),
+                    "report.json", "criteria.json", "--evidence-root", str(root),
+                    "--as-of", "2024-04-05T18:00:00Z"], cwd=root, check=True)
+```
 
 This protocol governs research and performance claims only. Its findings are
 advisory and never conditions for native host or broker execution.

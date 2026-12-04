@@ -1,7 +1,5 @@
 """Aggregate implementation shortfall for a registered single-currency order cohort."""
 import argparse
-from decimal import Decimal
-from fractions import Fraction
 import hashlib
 import json
 import math
@@ -9,7 +7,7 @@ from pathlib import Path
 import re
 
 from institutional_acceptance import MAX_BYTES, _json, exact, text, clock
-from investment_ops import implementation_shortfall
+from investment_ops import implementation_shortfall, shortfall_quantities
 from quant_common import require, scalar
 
 
@@ -32,7 +30,6 @@ def replay(doc):
         text(row["source"], "source")
         text(row["instrument"], "instrument")
         require(row["side"] in ("buy", "sell") and row["currency"] == doc["currency"], "SIDE_OR_CURRENCY")
-        qty = scalar(row["quantity"], "quantity", 1e-12)
         horizon = clock(row["horizon_at"])
         require(horizon <= as_of, "INCOMPLETE_HORIZON")
         for key in ("decision", "arrival"):
@@ -54,11 +51,7 @@ def replay(doc):
             fill_ids.add(fid)
             require(received <= clock(fill["at"]) <= horizon, "FILL_OUTSIDE_ORDER_WINDOW")
             scalar(fill["price"], "price", 1e-12)
-            scalar(fill["quantity"], "quantity", 1e-12)
-        # Quantities are decimal broker units. Compare them without an absolute
-        # float tolerance that could swallow an entire small fractional order.
-        unfilled = Fraction(Decimal(str(row["quantity"]))) - sum(Fraction(Decimal(str(f["quantity"]))) for f in fills)
-        require(unfilled >= 0, "OVERFILL")
+        _, unfilled = shortfall_quantities(row["quantity"], fills)
         missing = [label for label, value in (("decision_price", decision["price"]), ("arrival_price", arrival["price"]),
                                               ("fees", row["fees"])) if value is None]
         if unfilled and row["terminal_price"] is None:
@@ -67,11 +60,11 @@ def replay(doc):
         if not missing:
             # With zero remainder, the terminal benchmark has zero economic weight.
             terminal = row["terminal_price"] if row["terminal_price"] is not None else decision["price"]
-            costs = implementation_shortfall(row["side"], qty, decision["price"], arrival["price"], terminal,
+            costs = implementation_shortfall(row["side"], row["quantity"], decision["price"], arrival["price"], terminal,
                                              fills, row["fees"])
             require(all(math.isfinite(v) for v in costs.values() if isinstance(v, float)), "COST_OVERFLOW")
             item.update(costs=costs)
-            totals.append((qty * decision["price"], costs["total_shortfall"]))
+            totals.append((row["quantity"] * decision["price"], costs["total_shortfall"]))
         results.append(item)
     missing_orders = sorted(expected_set - seen)
     aggregate = None
