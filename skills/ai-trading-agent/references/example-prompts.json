@@ -3,6 +3,24 @@
   "title": "Example prompts: learning, investing, trading and quantitative research",
   "sections": [
     {
+      "id": "temporary-replacements",
+      "title": "Compare temporary replacements",
+      "audience": "Investors planning a temporary rotation or a tax-loss harvest",
+      "guides": [
+        "references/temporary-replacements.md"
+      ],
+      "prompts": [
+        {
+          "title": "Replace several sales with one holding",
+          "prompt": "I plan to sell two holdings at a loss and reinvest both lots of proceeds in one stock until I buy them back. Compare candidates against the combined exposure, show how the unknown proceeds split affects the choice, and identify the account activity needed to check for wash sales."
+        },
+        {
+          "title": "Reconcile two replacement picks",
+          "prompt": "Two analysts suggested different temporary replacements. Recover their scopes, dates and objectives, rerun the comparison on matching inputs, and show whether the difference survives a change in lookback."
+        }
+      ]
+    },
+    {
       "id": "canonical-generated-research",
       "title": "Keep readable and structured research consistent",
       "audience": "Researchers delivering reproducible supplied-source analysis",

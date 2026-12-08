@@ -1,10 +1,11 @@
 ---
 name: ai-trading-agent
-description: Investment recommendations, reproducible equity and multi-asset research, portfolio risk, derivatives calculations, paper-event replay and native broker handoff across holding periods. Use for investment decisions, quantitative strategy evaluation, research and paper testing, and assessing evidence for actual host capabilities.
+description: Investment recommendations, reproducible equity and multi-asset research, portfolio risk, derivatives calculations, paper-event replay and native broker handoff across holding periods. Use for temporary replacement stocks during tax-loss harvesting, investment decisions, quantitative strategy evaluation, research and paper testing, and assessing evidence for actual host capabilities.
 ---
 
 # AI Trading Agent
-Package version: **5.19.0 - December 4, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
+Package version: **5.19.1 - December 7, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
+For a temporary stock replacement, including a tax-loss harvest or a follow-up about selling another holding, use the [temporary replacement workflow](references/temporary-replacements.md). Rebuild the benchmark from the requested sales and check the scope and dates before reusing an earlier pick. Apply this route in ordinary conversation on every host.
 This skill researches investments, explains evidence and prepares host actions. Every execution task, including each scheduled task, has its own private persistent policy bound to its stable `task_id`; there is no global execution policy. New task policies default to `paper`. Read that task's policy and verify its identity
 against the current host task before actions; see [execution modes](references/execution-modes.md). Its `mode` is `paper`,
 `approval` or `autonomous`: respectively simulate only, require order approval,
@@ -179,7 +180,6 @@ report. Compact output changes storage, not numerical methods or verification.
 Support the user's actual objective and horizon, including a same-session trade, a dated exit, a rolling thesis review and arbitrary years or longer. Distinguish calendar days from trading days and a forced sale from an intended holding period.
 Use [holding-period-planning.md](references/holding-period-planning.md). Future calendar and business uncertainty belong in the explanation, not invented forecasts.
 For omitted exit intent, use the documented [comparison-only research context](references/research-handoff.md#omitted-intent-and-an-explicit-computational-context); do not infer a flexible or fixed exit to satisfy a helper.
-
 ### Mandatory default stock universe
 
 For unspecified stock discovery, use all U.S. exchange-listed stocks, including
