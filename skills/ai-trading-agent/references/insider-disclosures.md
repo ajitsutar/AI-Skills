@@ -1,5 +1,7 @@
 # Source-bound insider and institution disclosure delivery
 
+For a universe of tickers and a net-buying screen, use the [Form 4 acquisition and replay workflow](form4-universe.md) to compare disclosed transactions and coverage by issuer and share class.
+
 When the requested analysis is covered by the insider-row or institution-snapshot
 capabilities below, adopt `analysis_profile: INSIDER_DISCLOSURES` in the externally
 pinned [coverage scope](source-coverage.md). The presence of such rows in a mixed

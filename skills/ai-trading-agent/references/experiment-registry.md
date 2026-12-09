@@ -1,5 +1,7 @@
 # Complete registered attempts and forward captures
 
+Use the [strategy catalog](strategy-catalog.md) to bind a definition version and coverage assessment to an attempt. Preserve run-specific performance in the private test record.
+
 `scripts/experiment_registry.py` retains a campaign's registered contracts,
 failed and abandoned attempts, constraint revisions, prompt bytes, model context,
 data vintages and actual result/error bytes. This is research evidence, never an

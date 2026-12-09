@@ -1,0 +1,15 @@
+{
+  "as_of": "2024-03-01T21:00:00Z",
+  "timing_basis": "reported_filing_day",
+  "universe_id": "fictional",
+  "members": [
+    {
+      "symbol": "SYN",
+      "issuer_cik": "123",
+      "identity_on": "2024-02-01",
+      "security_titles": [
+        "Common Stock"
+      ]
+    }
+  ]
+}

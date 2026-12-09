@@ -3,6 +3,35 @@
   "title": "Example prompts: learning, investing, trading and quantitative research",
   "sections": [
     {
+      "id": "strategy-catalog-disclosures",
+      "title": "Discover and test disclosure-driven strategies",
+      "audience": "Equity and portfolio researchers",
+      "guides": [
+        "references/strategy-catalog.md",
+        "references/insider-disclosures.md",
+        "references/news-universe.md",
+        "references/portfolio-event-watch.md"
+      ],
+      "prompts": [
+        {
+          "title": "Audit the coverage behind a strategy comparison",
+          "prompt": "Show the exact strategy definitions and record their coverage at each decision. Compare the full universe denominator with the prespecified eligible and finalist populations before linking the separate test results."
+        },
+        {
+          "title": "Replay insider buying breadth",
+          "prompt": "Use my dated universe and the retained Form 4 population to rank net buying by officers and directors. Explain unknown files, amendments, and zero qualifying activity for each class."
+        },
+        {
+          "title": "Compare issuer news across publishers and wires",
+          "prompt": "Capture the selected public feeds once, distinguish headlines from permitted article text and identify duplicate releases. Replay issuer sentiment and show which sources were unavailable at the cutoff."
+        },
+        {
+          "title": "Independently review managed holdings",
+          "prompt": "At this review's cutoff, check each held stock for reported earnings and guidance, attributed analyst upgrades or downgrades, and material breaking news. Open the retained source evidence before viewing the skill recommendation. Record my independent BUY, HOLD or SELL with citations and confidence, compare both views, and explain what the sleeve's existing mandate allows."
+        }
+      ]
+    },
+    {
       "id": "cross-sectional-challengers",
       "title": "Compare stock-selection strategies",
       "audience": "Equity researchers",

@@ -1,0 +1,17 @@
+{
+  "strategy_id": "insider-net-breadth",
+  "version": "1.0.0",
+  "window_days": 90,
+  "maximum_identity_age_days": 365,
+  "role": "officer_or_director",
+  "table": "nonDerivativeTransaction",
+  "ownership": "D",
+  "directions": {
+    "P": "A",
+    "S": "D"
+  },
+  "score": "distinct_net_buying_owners_minus_distinct_net_selling_owners",
+  "ties": "symbol_ascending",
+  "amendment_policy": "single_pinned_unique_quantity_correction_otherwise_withhold",
+  "scope": "common_share_classes_with_explicit_title_aliases"
+}

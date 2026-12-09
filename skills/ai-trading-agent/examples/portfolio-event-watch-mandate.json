@@ -1,0 +1,22 @@
+{
+  "as_of": "2025-05-08T20:00:00Z",
+  "sleeves": [
+    {
+      "id": "active-demo",
+      "mandate": "discretionary",
+      "next_review_at": null,
+      "positions": [
+        "EXAMPLE-A",
+        "EXAMPLE-B"
+      ]
+    },
+    {
+      "id": "monthly-demo",
+      "mandate": "rules_only",
+      "next_review_at": "2025-05-30T20:00:00Z",
+      "positions": [
+        "EXAMPLE-A"
+      ]
+    }
+  ]
+}

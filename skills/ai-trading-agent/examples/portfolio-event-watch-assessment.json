@@ -1,0 +1,33 @@
+{
+  "reviewer": "Fictional second analyst",
+  "as_of": "2025-05-08T20:00:00Z",
+  "evidence_packet_sha256": "26150d6c78815dd395fae65c948379b1d22d0f6ad777df062818a62ef6e531f3",
+  "decisions": [
+    {
+      "sleeve_id": "active-demo",
+      "symbol": "EXAMPLE-A",
+      "recommendation": "HOLD",
+      "rationale": "Reported adjusted earnings exceeded the reference. One analyst change does not resolve my question about recurring earnings quality.",
+      "evidence_ids": [
+        "alpha-q1",
+        "alpha-rating"
+      ]
+    },
+    {
+      "sleeve_id": "active-demo",
+      "symbol": "EXAMPLE-B",
+      "recommendation": "HOLD",
+      "rationale": "No attributable observation was supplied for this issuer.",
+      "evidence_ids": []
+    },
+    {
+      "sleeve_id": "monthly-demo",
+      "symbol": "EXAMPLE-A",
+      "recommendation": "HOLD",
+      "rationale": "I want the next report to show whether the earnings improvement persists.",
+      "evidence_ids": [
+        "alpha-q1"
+      ]
+    }
+  ]
+}

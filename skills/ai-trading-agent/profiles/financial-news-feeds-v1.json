@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0",
+  "presets": [
+    {
+      "id": "yahoo-finance",
+      "name": "Yahoo Finance",
+      "url": "https://feeds.finance.yahoo.com/rss/2.0/headline",
+      "source_kind": "publisher",
+      "adapter": "rss"
+    },
+    {
+      "id": "cnbc",
+      "name": "CNBC Top News",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "source_kind": "publisher",
+      "adapter": "rss"
+    },
+    {
+      "id": "motley-fool",
+      "name": "The Motley Fool",
+      "url": "https://www.fool.com/news-sitemap.xml",
+      "source_kind": "publisher",
+      "adapter": "news_sitemap"
+    },
+    {
+      "id": "bloomberg-markets",
+      "name": "Bloomberg Markets",
+      "url": "https://www.bloomberg.com/feeds/markets/news.rss",
+      "source_kind": "publisher",
+      "adapter": "rss"
+    },
+    {
+      "id": "marketwatch",
+      "name": "MarketWatch Top Stories",
+      "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+      "source_kind": "publisher",
+      "adapter": "rss"
+    },
+    {
+      "id": "benzinga",
+      "name": "Benzinga",
+      "url": "https://www.benzinga.com/feed",
+      "source_kind": "publisher",
+      "adapter": "rss"
+    },
+    {
+      "id": "newswire",
+      "name": "Newswire.com",
+      "url": "https://www.newswire.com/newsroom/sitemap/news.xml",
+      "source_kind": "wire",
+      "adapter": "news_sitemap"
+    },
+    {
+      "id": "pr-newswire",
+      "name": "PR Newswire",
+      "url": "https://www.prnewswire.com/rss/news-releases-list.rss",
+      "source_kind": "wire",
+      "adapter": "rss"
+    },
+    {
+      "id": "globenewswire",
+      "name": "GlobeNewswire Public Companies",
+      "url": "https://www.globenewswire.com/RssFeed/orgclass/1/feedTitle/GlobeNewswire%20-%20News%20about%20Public%20Companies",
+      "source_kind": "wire",
+      "adapter": "rss"
+    }
+  ]
+}

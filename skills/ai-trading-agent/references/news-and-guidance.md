@@ -1,5 +1,7 @@
 # News, sentiment and between-report guidance
 
+For one-shot collection and cross-sectional rankings from public issuer feeds, financial publishers, press wires and selected filing documents, use the [universe news workflow](news-universe.md).
+
 Use for every substantive stock review and before a tactical entry. Combine the
 issuer's current IR news/events/presentations with SEC current reports, exchange
 notices, relevant macro releases and accessible independent reporting. Do not wait

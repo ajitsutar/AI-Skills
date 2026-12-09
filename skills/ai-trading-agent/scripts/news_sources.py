@@ -131,6 +131,19 @@ def parse_feed(raw, source):
                      'published_at': fields.get('published', fields.get('pubDate', fields.get('date'))),
                      'updated_at': fields.get('updated'), 'source_item_id': fields.get('id', fields.get('guid')),
                      'evidence_kind': 'FEED_EXCERPT'}
+        if source.get('include_publication_origin'):
+            # RSS source and Atom entry/source describe an item's original feed.
+            # Keep the item publisher distinct from its individual author or creator.
+            declared = next((ch for ch in item if local(ch.tag) == 'source'), None)
+            if declared is not None:
+                title = next((ch for ch in declared if local(ch.tag) == 'title'), None)
+                record['publisher_origin'] = plain(''.join((title if title is not None else declared).itertext()))
+                origin = declared.get('url') or next((ch.get('href') for ch in declared if local(ch.tag) == 'link'), None)
+                record['publisher_origin_url'] = origin
+                record['declares_source_feed'] = True
+            elif fields.get('publisher'):
+                record['publisher_origin'] = plain(fields['publisher'])
+            record['item_credit'] = plain(fields.get('credit') or fields.get('creator') or fields.get('author') or '')
         if source['source_kind'] == 'exchange' and fields.get('HaltDate'):
             keys = ('HaltDate', 'HaltTime', 'IssueSymbol', 'IssueName', 'Market', 'ReasonCode',
                     'PauseThresholdPrice', 'ResumptionDate', 'ResumptionQuoteTime', 'ResumptionTradeTime')
@@ -173,7 +186,32 @@ def parse_gdelt(raw, source):
              'evidence_kind': 'AGGREGATOR_HEADLINE_ONLY'} for r in data['articles']]
 
 
-PARSERS = {'rss': parse_feed, 'sec_submissions': parse_sec, 'gdelt': parse_gdelt}
+def parse_news_sitemap(raw, source):
+    """Read publisher-dated news entries from one public sitemap leaf."""
+    xml = raw.decode('utf-8-sig')
+    if '\x00' in xml or '<!DOCTYPE' in xml.upper() or '<!ENTITY' in xml.upper():
+        raise ValueError('DTD/entities forbidden')
+    root = ET.fromstring(xml)
+    sm = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
+    ns = '{http://www.google.com/schemas/sitemap-news/0.9}'
+    if root.tag != sm + 'urlset':
+        raise ValueError('Expected a news sitemap leaf')
+    rows = []
+    urls = root.findall(sm + 'url')
+    for item in urls:
+        news = item.find(ns + 'news')
+        if news is None:
+            continue
+        link = item.findtext(sm + 'loc', '')
+        rows.append({'url': link, 'source_item_id': link, 'title': news.findtext(ns + 'title', ''),
+                     'summary': '', 'published_at': news.findtext(ns + 'publication_date'),
+                     'evidence_kind': 'PUBLISHER_SITEMAP_HEADLINE'})
+    if urls and not rows:
+        raise ValueError('No news metadata in sitemap')
+    return rows
+
+
+PARSERS = {'rss': parse_feed, 'sec_submissions': parse_sec, 'gdelt': parse_gdelt, 'news_sitemap': parse_news_sitemap}
 
 
 def normalize(row, source, observed, seen):

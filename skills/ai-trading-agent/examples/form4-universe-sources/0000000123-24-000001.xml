@@ -1,0 +1,16 @@
+<ownershipDocument><documentType>4</documentType>
+    <dateOfOriginalSubmission>2024-02-21</dateOfOriginalSubmission>
+    <issuer><issuerCik>123</issuerCik><issuerTradingSymbol>SYN</issuerTradingSymbol></issuer><reportingOwner><reportingOwnerId><rptOwnerCik>222</rptOwnerCik></reportingOwnerId><reportingOwnerRelationship><isOfficer>1</isOfficer></reportingOwnerRelationship></reportingOwner>
+    <nonDerivativeTable><nonDerivativeTransaction><securityTitle><value>Common Stock</value></securityTitle>
+    <transactionDate><value>2024-02-20</value></transactionDate>
+    <transactionCoding><transactionCode>P</transactionCode></transactionCoding>
+    <transactionAmounts><transactionShares><value>10</value></transactionShares>
+    <transactionAcquiredDisposedCode><value>A</value></transactionAcquiredDisposedCode></transactionAmounts>
+    <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
+    </nonDerivativeTransaction><nonDerivativeTransaction><securityTitle><value>Common Stock</value></securityTitle>
+    <transactionDate><value>2024-02-20</value></transactionDate>
+    <transactionCoding><transactionCode>S</transactionCode></transactionCoding>
+    <transactionAmounts><transactionShares><value>3</value></transactionShares>
+    <transactionAcquiredDisposedCode><value>D</value></transactionAcquiredDisposedCode></transactionAmounts>
+    <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
+    </nonDerivativeTransaction></nonDerivativeTable></ownershipDocument>

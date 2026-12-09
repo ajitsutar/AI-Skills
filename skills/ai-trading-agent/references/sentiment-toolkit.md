@@ -1,5 +1,7 @@
 # Reproducible sentiment calculations
 
+For issuer-by-date coverage, acquisition and ranking from retained publisher feeds, releases or filings, use [universe news sentiment](news-universe.md).
+
 Use `scripts/sentiment_toolkit.py` for numerical sentiment evidence, time trends,
 supplied classifier diagnostics and historical replay. Keep `sentiment_review.py`
 for the broader qualitative review across news, analysts, price/volume, positioning

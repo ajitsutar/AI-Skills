@@ -1,0 +1,28 @@
+{
+  "cik": 123,
+  "filings": {
+    "recent": {
+      "form": [
+        "10-Q",
+        "4"
+      ],
+      "accessionNumber": [
+        "0000000123-24-000002",
+        "0000000123-24-000001"
+      ],
+      "filingDate": [
+        "2024-03-04",
+        "2024-02-21"
+      ],
+      "primaryDocument": [
+        "q.htm",
+        "xslF345X05/fiction.xml"
+      ],
+      "acceptanceDateTime": [
+        "2024-03-04T19:00:00Z",
+        "2024-02-21T20:00:00Z"
+      ]
+    },
+    "files": []
+  }
+}

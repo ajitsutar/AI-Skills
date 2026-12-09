@@ -1,0 +1,62 @@
+{
+  "strategy_id": "news-headline-sentiment",
+  "cutoffs": [
+    "2024-12-04T21:00:00Z"
+  ],
+  "members": [
+    {
+      "id": "NORTH",
+      "from": "2024-01-01",
+      "through": null,
+      "known_at": "2023-12-15T00:00:00Z",
+      "aliases": [
+        "Northbridge Devices"
+      ]
+    },
+    {
+      "id": "HARBOR",
+      "from": "2024-01-01",
+      "through": null,
+      "known_at": "2023-12-15T00:00:00Z",
+      "aliases": [
+        "Harbor Optics"
+      ]
+    },
+    {
+      "id": "EMPTY",
+      "from": "2024-01-01",
+      "through": null,
+      "known_at": "2023-12-15T00:00:00Z",
+      "aliases": [
+        "No Bulletin Corp"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "fictional-wire",
+      "adapter": "rss",
+      "url": "https://example.invalid/rss",
+      "source_kind": "wire",
+      "scope": [
+        "NORTH",
+        "HARBOR",
+        "EMPTY"
+      ],
+      "permitted_tiers": [
+        "headline",
+        "excerpt"
+      ],
+      "retention_basis": "Fictional feed created for local replay"
+    }
+  ],
+  "captures": [
+    {
+      "source_id": "fictional-wire",
+      "observed_at": "2024-12-04T16:00:00Z",
+      "status": "ok",
+      "path": "news-universe-fictional.xml",
+      "sha256": "9a8d6df4c5009cd6d20593570039deb1a83d1792110fdde08b137fdc58b01042"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "as_of": "2025-05-08T20:00:00Z",
+  "coverage": [
+    {
+      "symbol": "EXAMPLE-A",
+      "channel": "earnings",
+      "status": "checked",
+      "checked_at": "2025-05-08T20:00:00Z",
+      "detail": "Fictional issuer release reviewed."
+    },
+    {
+      "symbol": "EXAMPLE-A",
+      "channel": "ratings",
+      "status": "partial",
+      "checked_at": "2025-05-08T20:00:00Z",
+      "detail": "One attributable research note in this fictional sample."
+    }
+  ],
+  "events": [
+    {
+      "id": "alpha-q1",
+      "symbol": "EXAMPLE-A",
+      "kind": "earnings",
+      "published_at": "2025-05-07T14:15:00Z",
+      "available_at": "2025-05-07T14:18:00Z",
+      "source": "Alpha Example Issuer",
+      "url": "https://issuer.example.invalid/q1",
+      "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "summary": "Fictional issuer reports adjusted EPS of 1.24 for Q1.",
+      "details": {
+        "metric": "adjusted EPS",
+        "period": "2025Q1",
+        "unit": "USD/share",
+        "basis": "adjusted",
+        "actual": 1.24,
+        "comparison": 1.1,
+        "comparison_kind": "consensus",
+        "comparison_at": "2025-05-06T18:00:00Z",
+        "comparison_period": "2025Q1",
+        "comparison_basis": "adjusted",
+        "comparison_unit": "USD/share"
+      }
+    },
+    {
+      "id": "alpha-rating",
+      "symbol": "EXAMPLE-A",
+      "kind": "rating",
+      "published_at": "2025-05-07T14:15:00Z",
+      "available_at": "2025-05-07T14:18:00Z",
+      "source": "Example Finance Wire",
+      "url": "https://wire.example.invalid/alpha-note",
+      "evidence_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "summary": "Fictional Example Research upgrades Alpha Example from Hold to Buy.",
+      "details": {
+        "firm": "Example Research",
+        "old": "Hold",
+        "new": "Buy",
+        "action": "upgraded"
+      }
+    }
+  ]
+}

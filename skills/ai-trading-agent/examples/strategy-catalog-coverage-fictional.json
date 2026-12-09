@@ -1,0 +1,45 @@
+{
+  "strategy_id": "close-high-252",
+  "strategy_version": "1.0.0",
+  "population": "preselected_subset",
+  "eligibility_rule": "Three fictional common shares. Research only the candidates retained by the separately frozen upstream screen.",
+  "upstream_selection": {
+    "id": "fictional-screen",
+    "version": "1.0.0",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "data_vintages": [
+    {
+      "id": "fictional-prices",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "available_at": "2024-12-31T20:59:00Z"
+    }
+  ],
+  "sessions": [
+    {
+      "decision_at": "2024-12-31T21:00:00Z",
+      "members": [
+        "EXAMPLE-A",
+        "EXAMPLE-B",
+        "EXAMPLE-C"
+      ],
+      "observations": [
+        {
+          "id": "EXAMPLE-A",
+          "state": "executable",
+          "reason": "Complete price lookback and observed subsequent opening price."
+        },
+        {
+          "id": "EXAMPLE-B",
+          "state": "unavailable",
+          "reason": "Known-eligible finalist with a missing closing price."
+        },
+        {
+          "id": "EXAMPLE-C",
+          "state": "preselected_out",
+          "reason": "Outside the prespecified finalist screen."
+        }
+      ]
+    }
+  ]
+}

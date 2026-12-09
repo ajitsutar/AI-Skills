@@ -1,5 +1,9 @@
 # AI Trading Agent
 
+Look up [versioned strategy definitions](references/strategy-catalog.md), measure source and universe coverage, and link a separate private experiment result. For disclosure-driven equity research, [rank net insider buying](references/insider-disclosures.md) or [rank observed issuer news](references/news-universe.md) from dated public or supplied sources. Run an on-demand capture in a private folder and replay the retained evidence offline.
+
+[Review new events for every holding](references/portfolio-event-watch.md) using actual earnings releases, analyst rating changes and attributed news. Start with the raw evidence if you want to form your own opinion. Compare independent and systematic BUY, HOLD or SELL recommendations against each sleeve's rules.
+
 Compare stock-selection rules using [four price signals](references/equity-challengers.md) and [two annual filing signals](references/filing-challengers.md). Rank the same dated universe, account for missing histories and measure net outcomes against the incumbent.
 
 [Compare temporary replacements](references/temporary-replacements.md) for one holding or several sales. Measure how closely each candidate tracked the proceeds being reinvested over the planned holding period, and review potential wash sales across relevant accounts.

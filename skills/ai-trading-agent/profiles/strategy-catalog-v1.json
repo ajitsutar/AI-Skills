@@ -1,0 +1,829 @@
+{
+  "schema_version": 1,
+  "data_contracts": {
+    "price": {
+      "universe": "Dated listed security IDs with true, false or unknown eligibility.",
+      "required_inputs": "Aligned XNYS sessions, USD split-adjusted closes excluding dividends and simple daily total returns. Market residuals require a matched market series.",
+      "vintage": "Use completed sessions through the decision close and label retrospective snapshots.",
+      "missing": "Require all observations in the signal window. Exclude unidentified regression slopes and undefined standardizations; retain affected names.",
+      "portfolio": "Register depth, weights, rebalance and exits separately from this signal."
+    },
+    "filing": {
+      "universe": "Dated ticker-to-issuer mapping, annual nonfinancial SIC outside 6000–6999.",
+      "required_inputs": "Issuer ID, identity observation, fiscal periods, accessions, filing dates, SIC, USD assets, income and operating cash flow.",
+      "vintage": "Use strictly earlier filings and identity (1–365 days old), two year ends 330–400 days apart, newest at most 550 days old.",
+      "missing": "Exclude unmatched or ambiguous vintages, nonpositive asset denominators, unsupported currency or unknown SIC. Missing income/cash flow affects accruals alone.",
+      "portfolio": "Register depth, weights, rebalance and exits separately from this signal."
+    },
+    "vqm": {
+      "universe": "Dated issuer universe and dated sector/industry taxonomy. Use the profile's established issuer representative rule.",
+      "required_inputs": "Declared filing or vendor fundamentals, accounting basis, price and adjusted return history, and liquidity for share classes. Profile defines its adapter fields.",
+      "vintage": "Use the selected profile's permitted source types and age checks and a common decision cutoff.",
+      "missing": "Preserve unranked issuers and accounting gaps. No missing-factor reweighting.",
+      "portfolio": "Register depth, weights, rebalance and exits separately from this signal."
+    },
+    "screen": {
+      "universe": "Caller supplies the full dated candidate roster, including expected names with unavailable inputs.",
+      "required_inputs": "Candidate evidence and fields identified by the rule and its guide, same units and comparable dates.",
+      "vintage": "Observation and decision timestamps govern inclusion. Record any deliberately preselected input population.",
+      "missing": "Retain unavailable observations separately from failed strategy gates.",
+      "portfolio": "Register depth, weights, rebalance and exits separately from this signal."
+    },
+    "trading": {
+      "universe": "Supplied symbol and session-calendar mandate.",
+      "required_inputs": "Ordered completed OHLCV bars with dates, price basis, entry costs, sizing and exit parameters.",
+      "vintage": "Use only bars completed by the decision and the strategy's subsequent eligible execution timing.",
+      "missing": "Expose missing or skipped entry and unresolved terminal exposure under the chosen rule.",
+      "portfolio": "Replay the named strategy with frozen parameters, spreads, fees, gap and terminal mark rules."
+    },
+    "allocation": {
+      "universe": "Eligible holdings or explicitly supplied candidate basket tied to a dated portfolio.",
+      "required_inputs": "Actual holdings, cash, budgets, admissible weights and any returns/benchmark/disclosures required by the selected policy.",
+      "vintage": "Use available observations at each policy decision. Retain the starting portfolio and time grid.",
+      "missing": "Disclose missing policy-specific inputs, residual cash and infeasible targets.",
+      "portfolio": "Use the named allocator or policy with explicit starting weights, funding, trading and evaluation conventions."
+    },
+    "follower": {
+      "universe": "Long-only USD common-stock target population within the selected public source.",
+      "required_inputs": "Subject, source status, public record, security identity, timestamps, revision, withdrawal, freshness and attributed current weights.",
+      "vintage": "Use only published, available observations and the latest applicable revision.",
+      "missing": "Freeze unresolved baseline weights, flag stale/unverified sources and unmatched symbols.",
+      "portfolio": "Follow explicitly budgeted sleeves with caps, residual cash and an execution policy supplied by the caller."
+    },
+    "insider": {
+      "universe": "Dated listed security class and issuer CIK; officers/directors with resolved attribution.",
+      "required_inputs": "Form 4 and 4/A source inventory and original rows, owner CIK, role, direct/indirect, Table I class/transaction, date, shares and P/A or S/D codes.",
+      "vintage": "Use only public information at the cutoff, including the then-available amendment state. Distinguish transaction and disclosure dates.",
+      "missing": "Ambiguous mapping, unresolved amendments or incomplete source inventory leave a gap. Confirm zero only with adequate coverage.",
+      "portfolio": "Register depth, weights, rebalance and exits separately from this signal."
+    },
+    "news": {
+      "universe": "Dated listed issuer aliases and complete intended issuer roster.",
+      "required_inputs": "Permitted text at the specified tier, event, issuer attribution, source, publication and first-availability clocks, source-level capture state.",
+      "vintage": "Both published and observed by the decision within the registered seven-day publication window.",
+      "missing": "Missing text, ambiguous entity, no matching news or no scorable words have no automatic neutral score. Keep source gaps.",
+      "portfolio": "Register depth, weights, rebalance and exits separately from this signal."
+    },
+    "proposal": {
+      "universe": "Declare a dated listing/issuer population and any share-class exclusions in a new test definition.",
+      "required_inputs": "The hypothesis specifies required point-in-time inputs. Implementation, source and peer contracts need qualification.",
+      "vintage": "Require original availability and revisions before each decision.",
+      "missing": "Record unobservable components, unknown membership and missing fields before comparing ranks.",
+      "portfolio": "Register depth, weights, rebalance and exits separately from this signal."
+    }
+  },
+  "definitions": [
+    {
+      "strategy_id": "close-high-252",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "52-week closing high",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [
+        "close_high_252"
+      ],
+      "hypothesis": "Near-high stocks may continue leading.",
+      "rule": "Rank current split-adjusted close divided by maximum of the last 252 completed closes, highest first. Use security ID ascending for ties; no winsorization.",
+      "data_contract": "price",
+      "entrypoint": {
+        "script": "scripts/equity_challengers.py",
+        "operation": "score_panel:close_high_252",
+        "resources": {}
+      },
+      "reference": "references/equity-challengers.md"
+    },
+    {
+      "strategy_id": "market-residual-momentum",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "Market-residual momentum",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [
+        "market_residual_momentum"
+      ],
+      "hypothesis": "A stock's residual strength may persist after market exposure is removed.",
+      "rule": "Fit intercept and market beta on 126 daily returns, score mean of subsequent 105 forecast errors over training residual standard deviation, skip latest 21; highest first. Use security ID ascending for ties; no winsorization.",
+      "data_contract": "price",
+      "entrypoint": {
+        "script": "scripts/equity_challengers.py",
+        "operation": "score_panel:market_residual_momentum",
+        "resources": {}
+      },
+      "reference": "references/equity-challengers.md"
+    },
+    {
+      "strategy_id": "low-idiosyncratic-volatility",
+      "strategy_version": "1.0.0",
+      "family": "low-volatility",
+      "name": "Low idiosyncratic volatility",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [
+        "low_idiosyncratic_volatility"
+      ],
+      "hypothesis": "Low stock-specific volatility may differentiate future returns.",
+      "rule": "Rank negative residual standard deviation from 63-session one-market OLS with intercept and n−2 denominator, highest first. Use security ID ascending for ties; no winsorization.",
+      "data_contract": "price",
+      "entrypoint": {
+        "script": "scripts/equity_challengers.py",
+        "operation": "score_panel:low_idiosyncratic_volatility",
+        "resources": {}
+      },
+      "reference": "references/equity-challengers.md"
+    },
+    {
+      "strategy_id": "short-reversal-21",
+      "strategy_version": "1.0.0",
+      "family": "reversal",
+      "name": "One-month reversal",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [
+        "short_reversal_21"
+      ],
+      "hypothesis": "Recent underperformers may rebound.",
+      "rule": "Rank negative compounded return over 21 sessions, highest first. Use security ID ascending for ties; no winsorization.",
+      "data_contract": "price",
+      "entrypoint": {
+        "script": "scripts/equity_challengers.py",
+        "operation": "score_panel:short_reversal_21",
+        "resources": {}
+      },
+      "reference": "references/equity-challengers.md"
+    },
+    {
+      "strategy_id": "asset-growth",
+      "strategy_version": "1.0.0",
+      "family": "investment",
+      "name": "Low asset growth",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [
+        "asset_growth"
+      ],
+      "hypothesis": "Conservative investment may precede stronger returns.",
+      "rule": "One minus current annual assets divided by previous annual assets. Rank high to low, exact ties by ticker, no winsorization.",
+      "data_contract": "filing",
+      "entrypoint": {
+        "script": "scripts/filing_challengers.py",
+        "operation": "analyze:asset_growth",
+        "resources": {}
+      },
+      "reference": "references/filing-challengers.md"
+    },
+    {
+      "strategy_id": "operating-accruals",
+      "strategy_version": "1.0.0",
+      "family": "quality",
+      "name": "Low operating accruals",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [
+        "operating_accruals"
+      ],
+      "hypothesis": "Earnings supported by operating cash may be more persistent.",
+      "rule": "Current annual operating cash flow minus net income, divided by average ending assets across both years. Rank high to low, exact ties by ticker, no winsorization.",
+      "data_contract": "filing",
+      "entrypoint": {
+        "script": "scripts/filing_challengers.py",
+        "operation": "analyze:operating_accruals",
+        "resources": {}
+      },
+      "reference": "references/filing-challengers.md"
+    },
+    {
+      "strategy_id": "filing-value-component",
+      "strategy_version": "1.0.0",
+      "family": "value",
+      "name": "Filing value component",
+      "kind": "component",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Valuation yields may differentiate cheap issuers.",
+      "rule": "Use adapter-specific equal-weight normalized value yields. Apply bounded midranks; use the profile's exact peer fallback, gates and tie order. Components are exposed inside the composite.",
+      "data_contract": "vqm",
+      "entrypoint": {
+        "script": "scripts/vqm_research.py",
+        "operation": "calculate",
+        "resources": {
+          "profiles/vqm-fundamental-v1.json": "fab25788425350020ed3cc9c22f2db451a9b8061e227485506efaa2bec0dab00"
+        }
+      },
+      "reference": "references/shared-default-strategy.md"
+    },
+    {
+      "strategy_id": "filing-quality-component",
+      "strategy_version": "1.0.0",
+      "family": "quality",
+      "name": "Filing quality component",
+      "kind": "component",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Profitability, cash conversion and balance-sheet strength may distinguish durable issuers.",
+      "rule": "Use adapter-specific equal-weight normalized quality measures. Apply bounded midranks; use the profile's exact peer fallback, gates and tie order. Components are exposed inside the composite.",
+      "data_contract": "vqm",
+      "entrypoint": {
+        "script": "scripts/vqm_research.py",
+        "operation": "calculate",
+        "resources": {
+          "profiles/vqm-fundamental-v1.json": "fab25788425350020ed3cc9c22f2db451a9b8061e227485506efaa2bec0dab00"
+        }
+      },
+      "reference": "references/shared-default-strategy.md"
+    },
+    {
+      "strategy_id": "filing-momentum-component",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "12-minus-1 momentum component",
+      "kind": "component",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Medium-term strength may persist.",
+      "rule": "Rank total-return index at t−21 divided by t−252 minus one across complete unique issuers. Apply bounded midranks; use the profile's exact peer fallback, gates and tie order. Components are exposed inside the composite.",
+      "data_contract": "vqm",
+      "entrypoint": {
+        "script": "scripts/vqm_research.py",
+        "operation": "calculate",
+        "resources": {
+          "profiles/vqm-fundamental-v1.json": "fab25788425350020ed3cc9c22f2db451a9b8061e227485506efaa2bec0dab00"
+        }
+      },
+      "reference": "references/shared-default-strategy.md"
+    },
+    {
+      "strategy_id": "vqm-fundamental",
+      "strategy_version": "1.0.0",
+      "family": "multifactor",
+      "name": "Filing-based value, quality and momentum",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Broad factor diversification may produce different selections.",
+      "rule": "Combine value, quality and momentum family scores with equal weights. Apply bounded midranks; use the profile's exact peer fallback, gates and tie order. Components are exposed inside the composite.",
+      "data_contract": "vqm",
+      "entrypoint": {
+        "script": "scripts/vqm_research.py",
+        "operation": "calculate",
+        "resources": {
+          "profiles/vqm-fundamental-v1.json": "fab25788425350020ed3cc9c22f2db451a9b8061e227485506efaa2bec0dab00"
+        }
+      },
+      "reference": "references/shared-default-strategy.md"
+    },
+    {
+      "strategy_id": "public-vqm-discovery",
+      "strategy_version": "1.0.0",
+      "family": "multifactor",
+      "name": "Public-data VQM discovery",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Rank a reproducible research queue when the permitted fundamentals are available.",
+      "rule": "Apply the profile's matched vendor/SEC source policy, bounded peer midranks and equally weighted value, quality and momentum components. Use its retained score order.",
+      "data_contract": "vqm",
+      "entrypoint": {
+        "script": "scripts/public_research.py",
+        "operation": "calculate",
+        "resources": {
+          "profiles/public-vqm-discovery-v1.json": "3587812f53897a3a5b0d05fb74ae485c502aa54925c7ba416774f710ecd19a3f"
+        }
+      },
+      "reference": "references/research-campaign.md"
+    },
+    {
+      "strategy_id": "public-vqm-edgar-fallback",
+      "strategy_version": "1.0.0",
+      "family": "multifactor",
+      "name": "SEC statement fallback for public VQM",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Rank a reproducible research queue when the permitted fundamentals are available.",
+      "rule": "Apply the profile's matched vendor/SEC source policy, bounded peer midranks and equally weighted value, quality and momentum components. Use its retained score order.",
+      "data_contract": "vqm",
+      "entrypoint": {
+        "script": "scripts/edgar_vqm.py",
+        "operation": "rank",
+        "resources": {
+          "profiles/public-vqm-edgar-fallback-v1.json": "df08a3e2a147aa391c5955d090a6805a1b548597ed615063ae3336da10588d7b"
+        }
+      },
+      "reference": "references/research-campaign.md"
+    },
+    {
+      "strategy_id": "low-expected-shortfall",
+      "strategy_version": "1.0.0",
+      "family": "downside-risk",
+      "name": "Low expected shortfall",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Stocks with lower realized tail losses may have different future outcomes.",
+      "rule": "Rank empirically estimated 95% loss expected shortfall ascending on 63 daily returns, ties by symbol. Apply completed-close, volume, trading range, contemporaneous issuer/deal and optional strict beta filters.",
+      "data_contract": "screen",
+      "entrypoint": {
+        "script": "scripts/paper_screen.py",
+        "operation": "low_es_screen",
+        "resources": {}
+      },
+      "reference": "references/screening-and-value-traps.md"
+    },
+    {
+      "strategy_id": "analyst-eps-revisions",
+      "strategy_version": "1.0.0",
+      "family": "analyst-revisions",
+      "name": "Upward EPS revisions and rating mix",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Improving contemporaneous EPS expectations and analyst breadth may identify candidates.",
+      "rule": "Use the revisions screen with comparable fiscal endpoint, current EPS and positive changes from 30 and 90 days, with a separate declared rating mix. Its usual input consists of finalists.",
+      "data_contract": "screen",
+      "entrypoint": {
+        "script": "scripts/paper_screen.py",
+        "operation": "revisions",
+        "resources": {}
+      },
+      "reference": "references/analyst-research.md"
+    },
+    {
+      "strategy_id": "sma-trend",
+      "strategy_version": "1.0.0",
+      "family": "technical",
+      "name": "Single moving-average trend",
+      "kind": "portfolio",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Trend-following may exploit sustained moves.",
+      "rule": "Use the daily close crossing a trailing SMA (20 by default) and the strategy's modeled next-bar entry, prior-low stop and trend exit.",
+      "data_contract": "trading",
+      "entrypoint": {
+        "script": "scripts/strategy_lab.py",
+        "operation": "replay:sma_trend",
+        "resources": {}
+      },
+      "reference": "references/strategy-playbook.md"
+    },
+    {
+      "strategy_id": "dual-sma",
+      "strategy_version": "1.0.0",
+      "family": "technical",
+      "name": "Dual moving-average crossover",
+      "kind": "portfolio",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Fast and slow trends can identify sustained directional changes.",
+      "rule": "Use a completed fast/slow average signal, long/cash and subsequent eligible open plus declared delay; freeze both lookbacks and trading costs.",
+      "data_contract": "trading",
+      "entrypoint": {
+        "script": "scripts/strategy_research.py",
+        "operation": "dual_sma",
+        "resources": {}
+      },
+      "reference": "references/strategy-playbook.md"
+    },
+    {
+      "strategy_id": "opening-range-breakout",
+      "strategy_version": "1.0.0",
+      "family": "technical",
+      "name": "Opening-range breakout",
+      "kind": "portfolio",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Strong intraday range breaks may continue.",
+      "rule": "Use completed bars breaking the opening range with comparative volume, next eligible bar entry and modeled invalidation, target and session exit.",
+      "data_contract": "trading",
+      "entrypoint": {
+        "script": "scripts/strategy_lab.py",
+        "operation": "replay:opening_range_breakout",
+        "resources": {}
+      },
+      "reference": "references/strategy-playbook.md"
+    },
+    {
+      "strategy_id": "core-rebalance",
+      "strategy_version": "1.0.0",
+      "family": "allocation",
+      "name": "Core target-drift rebalance",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Restoring explicit target weights controls drift.",
+      "rule": "Rebalance positions toward supplied targets subject to cash floor, tolerance band and share increments.",
+      "data_contract": "allocation",
+      "entrypoint": {
+        "script": "scripts/portfolio_manager.py",
+        "operation": "rebalance",
+        "resources": {}
+      },
+      "reference": "references/strategy-playbook.md"
+    },
+    {
+      "strategy_id": "equal-weight",
+      "strategy_version": "1.0.0",
+      "family": "allocation",
+      "name": "Equal-weight supplied basket",
+      "kind": "benchmark",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "An equal-funded basket is a transparent comparator.",
+      "rule": "In default mode divide allocatable notional equally over supplied ordered candidates and assign rounding residuals in order. Trading schedule and membership must be separately registered.",
+      "data_contract": "allocation",
+      "entrypoint": {
+        "script": "scripts/allocation_policy.py",
+        "operation": "allocate",
+        "resources": {}
+      },
+      "reference": "references/allocation-policy.md"
+    },
+    {
+      "strategy_id": "cost-aware-rotation",
+      "strategy_version": "1.0.0",
+      "family": "portfolio-management",
+      "name": "Cost-aware rotation",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A rotation should clear its expected friction.",
+      "rule": "Weekly: from original family, allow at most one low-ranked incumbent to switch to a top-five challenger when prorated 21-session advantage exceeds twice per-side cost plus buffer. Use profile parameters and deterministic decision order.",
+      "data_contract": "allocation",
+      "entrypoint": {
+        "script": "scripts/portfolio_policy_profiles.py",
+        "operation": "decide:cost-aware-rotation",
+        "resources": {
+          "profiles/cost-aware-rotation-v1.json": "159c814b8bdff92e9752170363b11028fa821eed39d515bf49470875a5c78ce9"
+        }
+      },
+      "reference": "references/portfolio-policy-profiles.md"
+    },
+    {
+      "strategy_id": "event-driven-trading",
+      "strategy_version": "1.0.0",
+      "family": "portfolio-management",
+      "name": "Earnings-event reallocation",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Large disclosed EPS changes may change incumbent suitability.",
+      "rule": "Daily: qualifying disclosed EPS drop of at least 20% in a held issuer can release its slot; refill with a same-family top-20 year-over-year diluted EPS increase of at least 20%, else reserve proceeds. Use profile parameters and deterministic decision order.",
+      "data_contract": "allocation",
+      "entrypoint": {
+        "script": "scripts/portfolio_policy_profiles.py",
+        "operation": "decide:event-driven-trading",
+        "resources": {
+          "profiles/event-driven-trading-v1.json": "bd035177e19eb5d68cec03ea70298187ccdf69d1c07fe8ccb3e7bd810afac570"
+        }
+      },
+      "reference": "references/portfolio-policy-profiles.md"
+    },
+    {
+      "strategy_id": "volatility-targeted-exposure",
+      "strategy_version": "1.0.0",
+      "family": "portfolio-management",
+      "name": "Volatility-targeted exposure",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Equity exposure can respond to realized portfolio risk.",
+      "rule": "Weekly: use 21 daily returns, annualized volatility target 15%, equity capped at 100%, trade at five percentage points of exposure drift. Use profile parameters and deterministic decision order.",
+      "data_contract": "allocation",
+      "entrypoint": {
+        "script": "scripts/portfolio_policy_profiles.py",
+        "operation": "decide:volatility-targeted-exposure",
+        "resources": {
+          "profiles/volatility-targeted-exposure-v1.json": "e4cef1643a93c852aee96418caf0a7bfad6b8927213171b1f5f6e5cae78cf400"
+        }
+      },
+      "reference": "references/portfolio-policy-profiles.md"
+    },
+    {
+      "strategy_id": "relative-strength-sector-rotation",
+      "strategy_version": "1.0.0",
+      "family": "portfolio-management",
+      "name": "Relative-strength sector rotation",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Agreement across short and medium sector windows may identify leadership.",
+      "rule": "Weekly: compare sector ranks on both 21 and 63 sessions. Replace a qualifying bottom-half holding with a top-quarter-group candidate, at most one switch. Use profile parameters and deterministic decision order.",
+      "data_contract": "allocation",
+      "entrypoint": {
+        "script": "scripts/portfolio_policy_profiles.py",
+        "operation": "decide:relative-strength-sector-rotation",
+        "resources": {
+          "profiles/relative-strength-sector-rotation-v1.json": "9a73baad46525af288c7f3c4de007dae2720f7efb063ee51fd1d90309d359ca2"
+        }
+      },
+      "reference": "references/portfolio-policy-profiles.md"
+    },
+    {
+      "strategy_id": "risk-budgeted-sizing",
+      "strategy_version": "1.0.0",
+      "family": "portfolio-management",
+      "name": "Risk-budgeted sizing",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Risk contribution can guide allocation across positions.",
+      "rule": "Weekly: shrink 63-session covariances, solve equal risk contributions, cap each name at 25% and apply the two-point drift trigger. Use profile parameters and deterministic decision order.",
+      "data_contract": "allocation",
+      "entrypoint": {
+        "script": "scripts/portfolio_policy_profiles.py",
+        "operation": "decide:risk-budgeted-sizing",
+        "resources": {
+          "profiles/risk-budgeted-sizing-v1.json": "b420c6953980994070940d3d5f81bbb8ed0f61d6e19ceadf777fc46750575cae"
+        }
+      },
+      "reference": "references/portfolio-policy-profiles.md"
+    },
+    {
+      "strategy_id": "benchmark-aware-active",
+      "strategy_version": "1.0.0",
+      "family": "portfolio-management",
+      "name": "Benchmark-aware active management",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Tilting existing names can reduce tracking error to a stated benchmark.",
+      "rule": "Weekly: test five interpolated moves toward correlation-based capped weights on 63 sessions; minimize sample tracking error under the stated improvement and trade thresholds. Use profile parameters and deterministic decision order.",
+      "data_contract": "allocation",
+      "entrypoint": {
+        "script": "scripts/portfolio_policy_profiles.py",
+        "operation": "decide:benchmark-aware-active",
+        "resources": {
+          "profiles/benchmark-aware-active-v1.json": "3244ea46c47fdc05050033a89ca67e36778a635140c6da909b257d12e4358fd9"
+        }
+      },
+      "reference": "references/portfolio-policy-profiles.md"
+    },
+    {
+      "strategy_id": "follow-snapshot",
+      "strategy_version": "1.0.0",
+      "family": "disclosure-following",
+      "name": "Public holdings replication",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Publicly disclosed investor decisions can define a reproducible target basket.",
+      "rule": "Weight eligible stocks using reported positions in the latest admissible snapshot. Apply the selected mode's freshness, allocation and cap rules.",
+      "data_contract": "follower",
+      "entrypoint": {
+        "script": "scripts/portfolio_follower.py",
+        "operation": "build_targets:snapshot",
+        "resources": {
+          "profiles/portfolio-followers-v1.json": "346884fd594c6c45aeb89906089aa322787d1349bb6550a5201019f0828bc399"
+        }
+      },
+      "reference": "references/portfolio-follower-calculations.md"
+    },
+    {
+      "strategy_id": "follow-events",
+      "strategy_version": "1.0.0",
+      "family": "disclosure-following",
+      "name": "Disclosed transaction following",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Publicly disclosed investor decisions can define a reproducible target basket.",
+      "rule": "Apply the direction and declared weighting rule of admissible buy/sell disclosures. Apply the selected mode's freshness, allocation and cap rules.",
+      "data_contract": "follower",
+      "entrypoint": {
+        "script": "scripts/portfolio_follower.py",
+        "operation": "build_targets:events",
+        "resources": {
+          "profiles/portfolio-followers-v1.json": "346884fd594c6c45aeb89906089aa322787d1349bb6550a5201019f0828bc399"
+        }
+      },
+      "reference": "references/portfolio-follower-calculations.md"
+    },
+    {
+      "strategy_id": "follow-inverse",
+      "strategy_version": "1.0.0",
+      "family": "disclosure-following",
+      "name": "Long-only inverse recommendations",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Publicly disclosed investor decisions can define a reproducible target basket.",
+      "rule": "Reverse the directional action of attributed recommendations within a long-only sleeve. Apply the selected mode's freshness, allocation and cap rules.",
+      "data_contract": "follower",
+      "entrypoint": {
+        "script": "scripts/portfolio_follower.py",
+        "operation": "build_targets:inverse",
+        "resources": {
+          "profiles/portfolio-followers-v1.json": "346884fd594c6c45aeb89906089aa322787d1349bb6550a5201019f0828bc399"
+        }
+      },
+      "reference": "references/portfolio-follower-calculations.md"
+    },
+    {
+      "strategy_id": "insider-net-breadth",
+      "strategy_version": "1.0.0",
+      "family": "insider-buying",
+      "name": "Net insider buying breadth",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Multiple insiders increasing holdings may carry different information than sales.",
+      "rule": "Over 90 calendar days, count distinct officer/director owners net buying minus net selling direct Table I P/A and S/D shares within the same exact common class; rank descending, symbol ascending ties. Apply only a pinned, unique quantity correction under the profile; otherwise withhold unresolved amendments.",
+      "data_contract": "insider",
+      "entrypoint": {
+        "script": "scripts/form4_universe.py",
+        "operation": "insider-net-breadth",
+        "resources": {
+          "profiles/insider-net-breadth-v1.json": "149a4fd9e4a070cfa607cf3924d2ebfd7060a9d357d11b6dc68e0b8e24603c99"
+        }
+      },
+      "reference": "references/insider-disclosures.md"
+    },
+    {
+      "strategy_id": "news-headline-sentiment",
+      "strategy_version": "1.0.0",
+      "family": "news-sentiment",
+      "name": "Headline news sentiment",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Issuer-attributed sentiment in dated source material can define a cross-sectional signal.",
+      "rule": "Use headline evidence only, seven calendar days, 72-hour half-life, equal source priors and deduplicated issuer-attributed lexical evidence. Rank descending with issuer identifier ascending ties.",
+      "data_contract": "news",
+      "entrypoint": {
+        "script": "scripts/news_universe.py",
+        "operation": "news-headline-sentiment",
+        "resources": {
+          "profiles/financial-news-feeds-v1.json": "82dd567982428a0c8b625f1697e4663cbfa24478e079030d5a8dc4c06015c2af"
+        }
+      },
+      "reference": "references/news-and-guidance.md"
+    },
+    {
+      "strategy_id": "news-excerpt-sentiment",
+      "strategy_version": "1.0.0",
+      "family": "news-sentiment",
+      "name": "Excerpt news sentiment",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Issuer-attributed sentiment in dated source material can define a cross-sectional signal.",
+      "rule": "Use excerpt evidence only, seven calendar days, 72-hour half-life, equal source priors and deduplicated issuer-attributed lexical evidence. Rank descending with issuer identifier ascending ties.",
+      "data_contract": "news",
+      "entrypoint": {
+        "script": "scripts/news_universe.py",
+        "operation": "news-excerpt-sentiment",
+        "resources": {
+          "profiles/financial-news-feeds-v1.json": "82dd567982428a0c8b625f1697e4663cbfa24478e079030d5a8dc4c06015c2af"
+        }
+      },
+      "reference": "references/news-and-guidance.md"
+    },
+    {
+      "strategy_id": "news-fulltext-sentiment",
+      "strategy_version": "1.0.0",
+      "family": "news-sentiment",
+      "name": "Full text news sentiment",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Issuer-attributed sentiment in dated source material can define a cross-sectional signal.",
+      "rule": "Use fulltext evidence only, seven calendar days, 72-hour half-life, equal source priors and deduplicated issuer-attributed lexical evidence. Rank descending with issuer identifier ascending ties.",
+      "data_contract": "news",
+      "entrypoint": {
+        "script": "scripts/news_universe.py",
+        "operation": "news-fulltext-sentiment",
+        "resources": {
+          "profiles/financial-news-feeds-v1.json": "82dd567982428a0c8b625f1697e4663cbfa24478e079030d5a8dc4c06015c2af"
+        }
+      },
+      "reference": "references/news-and-guidance.md"
+    },
+    {
+      "strategy_id": "quality-value-blend",
+      "strategy_version": "1.0.0",
+      "family": "multifactor",
+      "name": "Quality and value blend",
+      "kind": "signal",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Pairing valuation and quality can distinguish inexpensive issuers with robust operations.",
+      "rule": "Specify component versions, mix, peer groups, financial-sector treatment and whether selection uses a blended rank or separately budgeted families.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/shared-default-strategy.md"
+    },
+    {
+      "strategy_id": "size",
+      "strategy_version": "1.0.0",
+      "family": "size",
+      "name": "Small capitalization",
+      "kind": "signal",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Size may relate to future return and liquidity risk.",
+      "rule": "Specify float versus total cap, share-class consolidation, minimum tradability, ranking direction, stale prices and ties.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/multi-asset-playbook.md"
+    },
+    {
+      "strategy_id": "growth",
+      "strategy_version": "1.0.0",
+      "family": "growth",
+      "name": "Fundamental growth",
+      "kind": "signal",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Persistence of fundamental growth can be studied independently of price momentum.",
+      "rule": "Specify comparable earnings or revenue measure, restatements, fiscal periods and treatment of negative or near-zero bases.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/multi-asset-playbook.md"
+    },
+    {
+      "strategy_id": "dividend-yield",
+      "strategy_version": "1.0.0",
+      "family": "dividend",
+      "name": "Dividend yield",
+      "kind": "signal",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Distributions relative to price may distinguish prospective returns.",
+      "rule": "Specify observed trailing or indicated forward cash dividends, special distributions, cutoff, split basis and missing payout observations.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/multi-asset-playbook.md"
+    },
+    {
+      "strategy_id": "gross-profitability",
+      "strategy_version": "1.0.0",
+      "family": "profitability",
+      "name": "Gross profitability",
+      "kind": "signal",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Gross profits relative to total assets may predict cross-sectional returns.",
+      "rule": "Define fiscal vintage, gross-profit numerator, same-period total assets, financial exclusions and comparability rules.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/equity-challengers.md"
+    },
+    {
+      "strategy_id": "low-total-volatility",
+      "strategy_version": "1.0.0",
+      "family": "low-volatility",
+      "name": "Low total volatility",
+      "kind": "signal",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Low observed total volatility may persist.",
+      "rule": "Define return basis, lookback, minimum observations, annualization and rank order. Distinct from residual volatility or expected shortfall.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/multi-asset-playbook.md"
+    },
+    {
+      "strategy_id": "low-beta",
+      "strategy_version": "1.0.0",
+      "family": "beta",
+      "name": "Low market beta",
+      "kind": "signal",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Low sensitivity to a chosen market benchmark can change exposure.",
+      "rule": "Specify market series, excess or raw returns, beta estimator, window, outlier policy and rank direction.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/multi-asset-playbook.md"
+    },
+    {
+      "strategy_id": "minimum-variance",
+      "strategy_version": "1.0.0",
+      "family": "allocation",
+      "name": "Minimum-variance allocation",
+      "kind": "policy",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Portfolio covariance can support allocations with lower estimated variance.",
+      "rule": "Define covariance estimator, estimation window, constraints, rebalance, turnover and out-of-sample test.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/multi-asset-playbook.md"
+    },
+    {
+      "strategy_id": "earnings-surprise",
+      "strategy_version": "1.0.0",
+      "family": "earnings-surprise",
+      "name": "Earnings surprise",
+      "kind": "signal",
+      "status": "draft",
+      "aliases": [],
+      "hypothesis": "Subsequent returns may drift after an unanticipated release.",
+      "rule": "Specify pre-announcement forecast, actual release time, comparable EPS basis, scaling, event horizon and multiple disclosures.",
+      "data_contract": "proposal",
+      "entrypoint": null,
+      "reference": "references/equity-challengers.md"
+    }
+  ]
+}
