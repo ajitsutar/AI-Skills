@@ -1,5 +1,7 @@
 # AI Trading Agent
 
+Compare stock-selection rules using [four price signals](references/equity-challengers.md) and [two annual filing signals](references/filing-challengers.md). Rank the same dated universe, account for missing histories and measure net outcomes against the incumbent.
+
 [Compare temporary replacements](references/temporary-replacements.md) for one holding or several sales. Measure how closely each candidate tracked the proceeds being reinvested over the planned holding period, and review potential wash sales across relevant accounts.
 
 Use the [six optional portfolio management policies](references/portfolio-policy-profiles.md) to compute research targets and compare matched returns against the selected goal over a caller-supplied horizon.

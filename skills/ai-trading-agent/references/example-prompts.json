@@ -3,6 +3,21 @@
   "title": "Example prompts: learning, investing, trading and quantitative research",
   "sections": [
     {
+      "id": "cross-sectional-challengers",
+      "title": "Compare stock-selection strategies",
+      "audience": "Equity researchers",
+      "guides": [
+        "references/equity-challengers.md",
+        "references/filing-challengers.md"
+      ],
+      "prompts": [
+        {
+          "title": "Compare six independent equity rankings",
+          "prompt": "Use the supplied decision-date constituents, corporate-action history and annual filings to compare closing-high proximity, residual momentum, residual volatility, reversal, asset growth and accruals against my incumbent. Show missing names, matched net returns, sector concentration and turnover across multiple market periods."
+        }
+      ]
+    },
+    {
       "id": "temporary-replacements",
       "title": "Compare temporary replacements",
       "audience": "Investors planning a temporary rotation or a tax-loss harvest",
