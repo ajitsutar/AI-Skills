@@ -339,16 +339,18 @@ def import_workflow(plan, paths):
 
 
 def link_run(request, directory):
+    registry = Registry(directory)
+    return _link_from_registry(request, registry, registry.read(), registry.audit())
+
+
+def _link_from_registry(request, registry, rows, audit):
     fields(request, {"attempt_id", "assessment"}, "LINK_REQUEST")
     assessment = assess(request["assessment"])
-    registry = Registry(directory)
-    rows = registry.read()
     attempt_id = text(request["attempt_id"], "ATTEMPT_ID_REQUIRED")
     matches = [r for r in rows if r["kind"] == "registered" and r["payload"]["contract"]["attempt_id"] == attempt_id]
     require(len(matches) == 1, "SINGLE_REGISTERED_ATTEMPT_REQUIRED")
     registered = matches[0]
     contract = registered["payload"]["contract"]
-    audit = registry.audit()
     require(contract["selection"].get("catalog") == assessment["registration_binding"], "DEFINITION_OR_SCOPE_MISMATCH")
     require(contract["universe_sha256"] == assessment["universe_sha256"], "REGISTERED_UNIVERSE_MISMATCH")
     require(contract["data_vintages"] == assessment["data_vintages"], "REGISTERED_VINTAGES_MISMATCH")
@@ -376,6 +378,21 @@ def link_run(request, directory):
             "performance_independently_replayed": False}
 
 
+def compare_runs(request, directory):
+    from catalog_performance import compare
+    fields(request, {"as_of", "runs"}, "COMPARISON")
+    cutoff = instant(request["as_of"])
+    runs = array(request["runs"], "RUN")
+    require(runs, "AT_LEAST_ONE_RUN_REQUIRED")
+    registry = Registry(directory)
+    rows, audit = registry.read(), registry.audit()
+    linked = [_link_from_registry(run, registry, rows, audit) for run in runs]
+    completions = {r["payload"]["attempt_id"]: r["recorded_at"] for r in rows if r["kind"] == "result"}
+    for link in linked:
+        link["result_recorded_at"] = completions.get(link["attempt_id"])
+    return compare(linked, registry, cutoff)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -384,10 +401,10 @@ def main():
     show = sub.add_parser("show")
     show.add_argument("id")
     show.add_argument("--version")
-    for command in ["assess", "link-run", "check-history", "import-workflow"]:
+    for command in ["assess", "link-run", "compare-runs", "check-history", "import-workflow"]:
         cmd = sub.add_parser(command)
         cmd.add_argument("input", type=Path)
-        if command == "link-run":
+        if command in {"link-run", "compare-runs"}:
             cmd.add_argument("--registry", required=True, type=Path)
         if command == "import-workflow":
             cmd.add_argument("--result", required=True, action="append", type=Path)
@@ -410,6 +427,8 @@ def main():
                 result = history(request, strict_load(PROFILE.read_bytes()))
             elif args.command == "link-run":
                 result = link_run(request, args.registry)
+            elif args.command == "compare-runs":
+                result = compare_runs(request, args.registry)
             elif args.command == "import-workflow":
                 result = import_workflow(request, args.result)
             else:

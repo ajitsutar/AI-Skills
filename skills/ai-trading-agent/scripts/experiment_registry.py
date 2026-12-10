@@ -197,13 +197,29 @@ class Registry:
             assessments.append({'attempt_id':attempt,'status':status,'registered_before_evaluation':timely,'late_preselection_vintages':late,'related_registered_overlap_count':len(related),'globally_untouched_holdout_established':False})
         return {'status':'RETAINED_CHAIN_AND_BYTES_VERIFIED','events':len(rows),'registered_attempts':len(contracts),'outcomes':{x['attempt_id']:results.get(x['attempt_id'],'open') for x in contracts},'overlap':overlaps,'holdout_assessments':assessments,'last_event_sha256':rows[-1]['sha256'] if rows else None,'limitations':['Append-only API; filesystem owner can replace an entire history. Hash chain is not trusted timestamping.','Registry cannot discover unregistered experiments or authenticate external invocations.','Forward capture is local-clock evidence, not independently notarized performance.','All contract data_vintages are declared preselection inputs. Streaming information and outcomes must be separately timestamped in captures; do not predeclare future-known input bytes as available.'],'execution_authorized':False}
 
+def read_contract(path):
+    raw = path.read_text(encoding="utf-8-sig")
+    contract = json.loads(raw)
+    if isinstance(contract, dict) and isinstance(contract.get("selection"), dict):
+        protocol = contract["selection"].get("performance_protocol")
+        if isinstance(protocol, dict):
+            fields = [key for key in ("cash_reserve_fraction", "quantity_step")
+                      if isinstance(protocol.get(key), float)]
+            if fields:
+                # Journal exact sizing operands using the same representation as quoted decimals.
+                exact_protocol = json.loads(raw, parse_float=str)["selection"]["performance_protocol"]
+                for key in fields:
+                    protocol[key] = exact_protocol[key]
+    return contract
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('root',type=Path);sub=p.add_subparsers(dest='command',required=True)
     a=sub.add_parser('register');a.add_argument('contract',type=Path);a.add_argument('prompt',type=Path)
     a=sub.add_parser('result');a.add_argument('attempt_id');a.add_argument('status',choices=['complete','failed','abandoned']);a.add_argument('artifact',type=Path);a.add_argument('--accounting',type=Path);a.add_argument('--benchmark',type=Path)
     a=sub.add_parser('forward');a.add_argument('attempt_id');a.add_argument('decision_at');a.add_argument('target_at');a.add_argument('prediction',type=Path)
     sub.add_parser('audit');args=p.parse_args();r=Registry(args.root)
-    if args.command=='register':result=r.register(json.loads(args.contract.read_text(encoding='utf-8-sig')),args.prompt)
+    if args.command=='register':result=r.register(read_contract(args.contract),args.prompt)
     elif args.command=='result':result=r.record_result(args.attempt_id,args.status,args.artifact,args.accounting,args.benchmark)
     elif args.command=='forward':result=r.capture_forward(args.attempt_id,args.decision_at,args.target_at,args.prediction)
     else:result=r.audit()

@@ -58,7 +58,7 @@ def coverage(rows, expected, cutoff):
     }
 
 
-def measure(expected, portfolio, benchmark):
+def measure(expected, portfolio, benchmark, *, include_periods=False):
     opening = portfolio[expected[0]]
     exact(opening, ("at", "available_at", "net_nav"), "opening portfolio mark")
     initial = previous = amount(opening["net_nav"])
@@ -75,7 +75,9 @@ def measure(expected, portfolio, benchmark):
     flows, seen, net_trade_pnl, costs = [], set(), Decimal(0), Decimal(0)
     all_trades_known, total_loss = True, False
     missing_bridges = []
-    for start, end in zip(expected, expected[1:]):
+    periods = []
+    growth = Decimal(1)
+    for i, (start, end) in enumerate(zip(expected, expected[1:])):
         row = portfolio[end]
         exact(row, ("at", "available_at", "net_nav", "gross_pnl", "costs", "end_external_flow",
                     "closed_trades"), "closing portfolio mark")
@@ -85,6 +87,14 @@ def measure(expected, portfolio, benchmark):
         before_flow = nav - flow
         require(nav >= 0 and before_flow >= 0, "NEGATIVE_NAV")
         require(previous > 0 or total_loss and before_flow == 0, "ZERO_OPENING_CAPITAL_FOR_INTERVAL")
+        if include_periods:
+            require(previous > 0 and levels[i] > 0, "INTERVAL_RETURN_UNDEFINED_AFTER_ZERO_CAPITAL")
+            factor = before_flow / previous
+            growth *= factor
+            periods.append({"at": end.isoformat(), "interval_net_return": str(factor - 1),
+                            "cumulative_net_return": str(growth - 1),
+                            "interval_benchmark_return": str(levels[i + 1] / levels[i] - 1),
+                            "cumulative_benchmark_return": str(levels[i + 1] / levels[0] - 1)})
         gross = amount(row["gross_pnl"]) if row["gross_pnl"] is not None else None
         cost = amount(row["costs"]) if row["costs"] is not None else None
         require(cost is None or cost >= 0, "NEGATIVE_COST")
@@ -122,7 +132,7 @@ def measure(expected, portfolio, benchmark):
         net_return = dec(performance["time_weighted_return"])
         drawdown = dec(performance["sampled_drawdown"])
     benchmark_return = levels[-1] / levels[0] - 1
-    return {
+    result = {
         "portfolio_net_total_return": str(net_return), "benchmark_total_return": str(benchmark_return),
         EXCESS: str(net_return - benchmark_return), "max_drawdown": str(drawdown),
         "missing_cost_bridges": missing_bridges,
@@ -131,6 +141,9 @@ def measure(expected, portfolio, benchmark):
         "trades": len(seen) if all_trades_known else None,
         EXPECTANCY: str(net_trade_pnl / len(seen)) if all_trades_known and seen else None,
     }
+    if include_periods:
+        result["periods"] = periods
+    return result
 
 
 def assess_phase(root, report, criteria, spec, phase, cutoff, output):

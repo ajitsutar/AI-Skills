@@ -18,6 +18,10 @@
           "prompt": "Show the exact strategy definitions and record their coverage at each decision. Compare the full universe denominator with the prespecified eligible and finalist populations before linking the separate test results."
         },
         {
+          "title": "Find which portfolios stayed ahead",
+          "prompt": "Use the registered accounting and benchmark evidence to compare net returns on matching dates. Report how many portfolios beat the benchmark on each date, which stayed ahead and how unfilled slots, costs or gaps affected the comparison."
+        },
+        {
           "title": "Replay insider buying breadth",
           "prompt": "Use my dated universe and the retained Form 4 population to rank net buying by officers and directors. Explain unknown files, amendments, and zero qualifying activity for each class."
         },

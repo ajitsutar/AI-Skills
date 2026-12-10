@@ -67,6 +67,8 @@ claim checks. The separate stress-cost scenario, source authenticity, journal
 completeness, and prospective track record still require independent evidence.
 A historical repricing or reconstruction of opening lots should retain that label.
 
+For a table of registered catalog portfolios against the same benchmark at several dates, use [catalog performance comparison](strategy-catalog.md#compare-net-performance-on-matched-dates). It applies the same NAV arithmetic to the retained holdings and benchmark series.
+
 The [fictional example](../examples/strategy-performance-fictional.json) contains
 the report, criteria and four source documents. From the skill root, run the
 following with Python to exercise the normal CLI in an isolated directory. The

@@ -1,6 +1,6 @@
 # AI Trading Agent
 
-Look up [versioned strategy definitions](references/strategy-catalog.md), measure source and universe coverage, and link a separate private experiment result. For disclosure-driven equity research, [rank net insider buying](references/insider-disclosures.md) or [rank observed issuer news](references/news-universe.md) from dated public or supplied sources. Run an on-demand capture in a private folder and replay the retained evidence offline.
+Look up [versioned strategy definitions](references/strategy-catalog.md), measure source and universe coverage, and replay private experiments against a matched total-return benchmark. The catalog comparison uses dated holdings, uninvested cash, dividends and costs to report net returns and which portfolios stayed ahead across observations. For disclosure-driven equity research, [rank net insider buying](references/insider-disclosures.md) or [rank observed issuer news](references/news-universe.md) from dated public or supplied sources. Run an on-demand capture in a private folder and replay the retained evidence offline.
 
 [Review new events for every holding](references/portfolio-event-watch.md) using actual earnings releases, analyst rating changes and attributed news. Start with the raw evidence if you want to form your own opinion. Compare independent and systematic BUY, HOLD or SELL recommendations against each sleeve's rules.
 
