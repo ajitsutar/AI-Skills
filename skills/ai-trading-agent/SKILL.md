@@ -4,7 +4,7 @@ description: Investment recommendations, reproducible equity and multi-asset res
 ---
 
 # AI Trading Agent
-Package version: **5.22.0 - December 9, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
+Package version: **5.22.1 - December 13, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
 For a temporary stock replacement, including a tax-loss harvest or a follow-up about selling another holding, use the [temporary replacement workflow](references/temporary-replacements.md). Rebuild the benchmark from the requested sales and check the scope and dates before reusing an earlier pick. Apply this route in ordinary conversation on every host.
 This skill researches investments, explains evidence and prepares host actions. Every execution task, including each scheduled task, has its own private persistent policy bound to its stable `task_id`; there is no global execution policy. New task policies default to `paper`. Read that task's policy and verify its identity
 against the current host task before actions; see [execution modes](references/execution-modes.md). Its `mode` is `paper`,
@@ -482,7 +482,7 @@ Follow [model-independent research](references/model-independent-research.md).
 
 ## Relevant resources
 
-- [Examples from beginner to quant](EXAMPLE-PROMPTS.md).
+- [Example prompts from beginner to advanced](EXAMPLE-PROMPTS.md).
 - [Personal setup](references/personal-setup.md), [broker handoff](references/broker-integration.md), [host integration](references/host-execution-integration.md).
 - [Small-account research](references/small-account-research.md), [fractional planning](references/fractional-shares.md), [cash and settlement analysis](references/settled-cash-planning.md). For a supplied trade schedule, pass the source to `planning.cash_plan` and report each fill, settlement date, availability and floor gap on its stated basis. If a proposed purchase can be deferred, inspect the sale-only cash path before judging whether the sale can cover an obligation. For a supplied portfolio context, run `scripts/portfolio_manager.py ACCOUNT.json --account-review --role supplied_observation` with the actual input role. Carry its account basis through holdings, look-through exposure, target gaps and turnover. For labeled trade histories, run `scripts/trade_sample_claims.py HISTORY.json --role supplied_observation` for supplied observations (select the actual input role for scenarios). Report observed win frequency, total after-cost profit and evidence for scalability separately.
 - [Data and analytics](references/data-and-analytics.md), [shared strategy](references/shared-default-strategy.md), [validation methods](references/strategy-evaluation.md).

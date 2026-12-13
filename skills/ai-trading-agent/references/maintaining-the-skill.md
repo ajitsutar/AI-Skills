@@ -35,7 +35,10 @@ start comparisons, schedules or publication merely to perform this review.
    when it describes this skill. Preserve install, dependency, licensing and
    execution-scope information people need to use it correctly.
 3. Edit `references/example-prompts.json`, the source of the prompt catalog. Each
-   section needs actual local guides, an audience and distinct copyable prompts.
+   section in the current catalog needs a stable ID, a difficulty level, local
+   guides, an audience and distinct copyable prompts. Group sections from Beginner
+   through Intermediate to Advanced. Put prompts that work with a simple question
+   or a small example before prompts that require retained data or a test protocol.
    Add newly supported capabilities, revise changed behavior and remove stale
    claims. Include failure analysis and unsupported-capability assessment where
    useful. There is no fixed count, minimum quota or upper limit. Examples must not

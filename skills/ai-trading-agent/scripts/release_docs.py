@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = 'references/example-prompts.json'
 OUTPUT = 'EXAMPLE-PROMPTS.md'
 STATE = 'DOCS-STATE.json'
+LEVELS = {
+    'Beginner': 'Understand an investment, read a quote or take a first look at a portfolio.',
+    'Intermediate': 'Use holdings, filings or market data to investigate a specific decision.',
+    'Advanced': 'Design a test, replay a strategy or audit the evidence behind a result.',
+}
 
 
 def text_hash(data):
@@ -28,10 +33,22 @@ def checked_path(root, name):
     return path
 
 
+def check_level_order(sections):
+    levels = []
+    for section in sections:
+        level = section.get('level')
+        if not levels or level != levels[-1]:
+            levels.append(level)
+    if levels != list(LEVELS):
+        raise ValueError('Group all workflows in order: Beginner, Intermediate, Advanced')
+
+
 def load_catalog(root):
     catalog = json.loads(checked_path(root, CATALOG).read_text(encoding='utf-8'))
-    if catalog.get('schema_version') != 1 or not catalog.get('sections'):
-        raise ValueError('Expected a nonempty prompt catalog with schema_version 1')
+    if catalog.get('schema_version') not in (1, 2) or not catalog.get('sections'):
+        raise ValueError('Expected a nonempty prompt catalog with schema_version 1 or 2')
+    if catalog['schema_version'] == 2:
+        check_level_order(catalog['sections'])
     titles, prompts, sections = set(), set(), set()
     for section in catalog['sections']:
         key = section['id']
@@ -61,7 +78,7 @@ def slug(title):
     return re.sub(r'[^\w\- ]', '', title.lower()).replace(' ', '-')
 
 
-def render(catalog):
+def render_legacy(catalog):
     count = sum(len(s['prompts']) for s in catalog['sections'])
     out = ['# ' + catalog['title'], '',
            '<!-- Generated from references/example-prompts.json with scripts/release_docs.py. -->', '',
@@ -90,6 +107,32 @@ def render(catalog):
             'every package update. There is no fixed count: add distinct useful workflows,',
             'revise changed behavior and remove claims the skill cannot support. See the',
             '[maintenance procedure](references/maintaining-the-skill.md).', '']
+    return '\n'.join(out)
+
+
+def render(catalog):
+    if catalog['schema_version'] == 1:
+        return render_legacy(catalog)
+    out = ['# ' + catalog['title'], '',
+           '<!-- Generated from references/example-prompts.json with scripts/release_docs.py. -->', '',
+           'Copy a quoted prompt into your chat. Replace any bracketed inputs and attach the records the prompt mentions.',
+           'For prompts about orders, execution depends on the task’s permissions and the order types the host and broker support.',
+           '']
+    for level, description in LEVELS.items():
+        out.append(f'- [{level}](#{level.lower()}) — {description}')
+    for level in LEVELS:
+        sections = [section for section in catalog['sections'] if section['level'] == level]
+        out += ['', '## ' + level, '', '<details>', f'<summary>Browse {level.lower()} workflows</summary>', '']
+        for section in sections:
+            out.append(f'- [{section["title"]}](#topic-{section["id"]})')
+        out += ['', '</details>']
+        for section in sections:
+            links = ' · '.join(f'[{Path(g).stem.replace("-", " ")}]({g})' for g in section['guides'])
+            out += ['', f'<a name="topic-{section["id"]}"></a>', '', '### ' + section['title'], '',
+                    section['audience'].rstrip('.') + '. ' + links, '']
+            for example in section['prompts']:
+                out += ['#### ' + example['title'], '', '> ' + example['prompt'], '']
+    out += ['[Skill guide](README.md) · [How examples are maintained](references/maintaining-the-skill.md)', '']
     return '\n'.join(out)
 
 

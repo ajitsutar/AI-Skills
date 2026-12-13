@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "skill_version": "5.22.0",
-  "input_fingerprint_sha256": "1807eea7148f287df06f4b803fb855fdf007369848a1305302811286e32ab460",
+  "skill_version": "5.22.1",
+  "input_fingerprint_sha256": "d0c70881971e985afd3468d1adeee2712b51672f498449a53179fbf0deb2b137",
   "input_file_count": 535,
-  "catalog_sha256": "e977f28cd49fcec235b4a11cb5abbb802d7b038fa1720fe056bb1f97a6635533",
-  "readme_sha256": "c58d7215fda7b1e91dbdfeec670ad8d9e237d82d27909b75d8b1e31a71eaae77",
-  "examples_sha256": "5dce417296286ebd3ad3a06eaeeb4d4bc0cc230d801a5a959cdc8e0dcaeab48a",
+  "catalog_sha256": "c1416a95d2a9662c09b8e422c278f4ca191965be2b6886c3d1cfb86caafa3f62",
+  "readme_sha256": "df52b3f91b0510f46b3dce823a38a4309a1e63f5522a65d0d562c4aa02afb27a",
+  "examples_sha256": "9a36e799e0969a0724490c1994883ca33babe78e79b693e790f17c14588062a7",
   "section_count": 60,
-  "example_count": 427,
+  "example_count": 296,
   "hash_basis": "UTF-8 files with LF/CRLF normalized; excludes generated state and package manifest"
 }
