@@ -2122,6 +2122,31 @@
           "prompt": "Check every backup candidate since its anchor date. Distinguish an observed breach from an unresolved price gap and show how either affects selection."
         }
       ]
+    },
+    {
+      "id": "timing-sensitivity",
+      "title": "Separate selection from timing",
+      "audience": "Researchers comparing portfolio rules",
+      "level": "Advanced",
+      "guides": [
+        "references/rebalance-dates.md",
+        "references/selection-signals.md",
+        "references/filing-signals.md"
+      ],
+      "prompts": [
+        {
+          "title": "Check timing sensitivity",
+          "prompt": "Keep the stock signal fixed. Test every feasible offset in my rebalance interval and report the median outcome, the range and every missing price."
+        },
+        {
+          "title": "Assess a return path",
+          "prompt": "Compare return continuity and volatility-adjusted trend on the same historical universe. Show which leaders fall out when the lookback changes."
+        },
+        {
+          "title": "Check the accounting history",
+          "prompt": "Rank profitability stability using the annual statements that were available at the cutoff. Explain exclusions and which issuers have incomplete history."
+        }
+      ]
     }
   ]
 }

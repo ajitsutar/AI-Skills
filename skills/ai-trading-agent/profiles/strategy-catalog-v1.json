@@ -161,6 +161,139 @@
       "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
       "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
       "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "return-continuity": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "volatility-adjusted-trend": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "multi-speed-trend": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "multi-horizon-strength": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "down-market-shortfall": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "two-factor-residual": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "trend-pullback": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "volatility-contraction": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "historical-volatility": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "market-sensitivity": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Adjusted stock closes, one line per issuer. Supply any benchmark or second index required by the method. Supply the strategy identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "profitability-variability": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Dated annual issuer records with known availability, currency, period boundaries and comparable reported amounts. Supply the signal identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "net-cash-payout": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Dated annual issuer records with known availability, currency, period boundaries and comparable reported amounts. Supply the signal identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "free-cash-productivity": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Dated annual issuer records with known availability, currency, period boundaries and comparable reported amounts. Supply the signal identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "repurchase-intensity": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Dated annual issuer records with known availability, currency, period boundaries and comparable reported amounts. Supply the signal identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "session-phase": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Consecutive market sessions and phase settings, current and target weights, or ordered issuer IDs as required. Supply the method identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "week-phase": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Consecutive market sessions and phase settings, current and target weights, or ordered issuer IDs as required. Supply the method identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "month-phase": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Consecutive market sessions and phase settings, current and target weights, or ordered issuer IDs as required. Supply the method identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "rank-retention": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Consecutive market sessions and phase settings, current and target weights, or ordered issuer IDs as required. Supply the method identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "drift-band": {
+      "universe": "Dated universe or calendar as supplied for this method.",
+      "required_inputs": "Consecutive market sessions and phase settings, current and target weights, or ordered issuer IDs as required. Supply the method identifier and required settings.",
+      "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
+      "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
+      "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
     }
   },
   "definitions": [
@@ -1188,6 +1321,393 @@
         }
       },
       "reference": "references/portfolio-methods.md"
+    },
+    {
+      "strategy_id": "return-continuity",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Continuity of returns",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A trend may be less dependent on jumps when many daily returns agree with it.",
+      "rule": "Screen by skipped return and rank by the signed balance of up and down days.",
+      "data_contract": "return-continuity",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:return-continuity",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "volatility-adjusted-trend",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Volatility-adjusted trend",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Different horizons may agree after accounting for variability.",
+      "rule": "Average standardized cross-sectional scores for two returns divided by trailing daily volatility.",
+      "data_contract": "volatility-adjusted-trend",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:volatility-adjusted-trend",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "multi-speed-trend",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Trend across moving average pairs",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Averaging signals can reduce dependence on one horizon.",
+      "rule": "Normalize each ratio of short to long mean prices for volatility and time. Clip each result and average.",
+      "data_contract": "multi-speed-trend",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:multi-speed-trend",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "multi-horizon-strength",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Strength across return horizons",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Persistent leadership may show up at several horizons.",
+      "rule": "Average the return midranks at distinct lags.",
+      "data_contract": "multi-horizon-strength",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:multi-horizon-strength",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "down-market-shortfall",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Loss relative to a declining benchmark",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Market sensitivity during declines may differ from overall sensitivity.",
+      "rule": "Rank by the negative root mean square of shortfalls on benchmark-negative days.",
+      "data_contract": "down-market-shortfall",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:down-market-shortfall",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "two-factor-residual",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Two-factor prediction errors",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A second benchmark can help distinguish stock strength from common exposures.",
+      "rule": "Fit two return factors with an intercept. Scale later mean prediction error by training residual error.",
+      "data_contract": "two-factor-residual",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:two-factor-residual",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "trend-pullback",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Recent weakness among leaders",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Recent pullbacks can have different implications for prior winners.",
+      "rule": "Screen for long-window leaders and rank by negative short-window return.",
+      "data_contract": "trend-pullback",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:trend-pullback",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "volatility-contraction",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Contraction in realized volatility",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Short and long volatility may indicate changing conditions.",
+      "rule": "Rank by the negative ratio of shorter to longer sample deviations of daily returns.",
+      "data_contract": "volatility-contraction",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:volatility-contraction",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "historical-volatility",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Historical daily volatility",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Lower observed variability may persist.",
+      "rule": "Prefer lower sample standard deviations of daily returns.",
+      "data_contract": "historical-volatility",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:historical-volatility",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "market-sensitivity",
+      "strategy_version": "1.0.0",
+      "family": "selection-signals",
+      "name": "Historical market sensitivity",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Stocks vary in their sensitivity to a broad market.",
+      "rule": "Prefer higher fitted stock return slopes on benchmark returns with an intercept.",
+      "data_contract": "market-sensitivity",
+      "entrypoint": {
+        "script": "scripts/selection_signals.py",
+        "operation": "evaluate:market-sensitivity",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/selection-signals.md"
+    },
+    {
+      "strategy_id": "profitability-variability",
+      "strategy_version": "1.0.0",
+      "family": "filing-signals",
+      "name": "Variability of profitability",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Some firms have more stable profitability than others.",
+      "rule": "Prefer smaller sample deviation of annual net income divided by closing assets.",
+      "data_contract": "profitability-variability",
+      "entrypoint": {
+        "script": "scripts/filing_signals.py",
+        "operation": "evaluate:profitability-variability",
+        "resources": {}
+      },
+      "reference": "references/filing-signals.md"
+    },
+    {
+      "strategy_id": "net-cash-payout",
+      "strategy_version": "1.0.0",
+      "family": "filing-signals",
+      "name": "Net common cash payout",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Gross distributions may obscure the effects of issuance.",
+      "rule": "Divide common dividends plus repurchases less issuance proceeds by average opening and closing assets.",
+      "data_contract": "net-cash-payout",
+      "entrypoint": {
+        "script": "scripts/filing_signals.py",
+        "operation": "evaluate:net-cash-payout",
+        "resources": {}
+      },
+      "reference": "references/filing-signals.md"
+    },
+    {
+      "strategy_id": "free-cash-productivity",
+      "strategy_version": "1.0.0",
+      "family": "filing-signals",
+      "name": "Cash generation on assets",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Net operating cash after fixed investment can help compare capital use.",
+      "rule": "Divide operating cash flow less gross fixed-asset purchases by average opening and closing assets.",
+      "data_contract": "free-cash-productivity",
+      "entrypoint": {
+        "script": "scripts/filing_signals.py",
+        "operation": "evaluate:free-cash-productivity",
+        "resources": {}
+      },
+      "reference": "references/filing-signals.md"
+    },
+    {
+      "strategy_id": "repurchase-intensity",
+      "strategy_version": "1.0.0",
+      "family": "filing-signals",
+      "name": "Cash spent on common repurchases",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Buyback spending can differ across firms of similar asset size.",
+      "rule": "Divide gross common repurchase spending by average opening and closing assets.",
+      "data_contract": "repurchase-intensity",
+      "entrypoint": {
+        "script": "scripts/filing_signals.py",
+        "operation": "evaluate:repurchase-intensity",
+        "resources": {}
+      },
+      "reference": "references/filing-signals.md"
+    },
+    {
+      "strategy_id": "session-phase",
+      "strategy_version": "1.0.0",
+      "family": "rebalance-dates",
+      "name": "Trading session intervals",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "The starting offset can change exposure to market events.",
+      "rule": "Select a phase of a regular trading-session interval.",
+      "data_contract": "session-phase",
+      "entrypoint": {
+        "script": "scripts/rebalance_dates.py",
+        "operation": "evaluate:session-phase",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/rebalance-dates.md"
+    },
+    {
+      "strategy_id": "week-phase",
+      "strategy_version": "1.0.0",
+      "family": "rebalance-dates",
+      "name": "Weekday intervals",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Market holidays can change weekday comparisons.",
+      "rule": "Choose a weekday and a phased week interval with explicit holiday handling.",
+      "data_contract": "week-phase",
+      "entrypoint": {
+        "script": "scripts/rebalance_dates.py",
+        "operation": "evaluate:week-phase",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/rebalance-dates.md"
+    },
+    {
+      "strategy_id": "month-phase",
+      "strategy_version": "1.0.0",
+      "family": "rebalance-dates",
+      "name": "Calendar month intervals",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Month selection and position within a month can affect a test.",
+      "rule": "Select phased calendar months and count sessions back from their last session.",
+      "data_contract": "month-phase",
+      "entrypoint": {
+        "script": "scripts/rebalance_dates.py",
+        "operation": "evaluate:month-phase",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/rebalance-dates.md"
+    },
+    {
+      "strategy_id": "rank-retention",
+      "strategy_version": "1.0.0",
+      "family": "rebalance-dates",
+      "name": "Rank retention",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A wider exit threshold can reduce avoidable turnover.",
+      "rule": "Keep qualifying incumbents within an exit rank and refill from current leaders.",
+      "data_contract": "rank-retention",
+      "entrypoint": {
+        "script": "scripts/rebalance_dates.py",
+        "operation": "evaluate:rank-retention",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/rebalance-dates.md"
+    },
+    {
+      "strategy_id": "drift-band",
+      "strategy_version": "1.0.0",
+      "family": "rebalance-dates",
+      "name": "Weight drift threshold",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "An explicit drift threshold may reduce unnecessary turnover.",
+      "rule": "Compare deviations from target weights against a trigger and calculate a full or partial adjustment.",
+      "data_contract": "drift-band",
+      "entrypoint": {
+        "script": "scripts/rebalance_dates.py",
+        "operation": "evaluate:drift-band",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/rebalance-dates.md"
     }
   ]
 }

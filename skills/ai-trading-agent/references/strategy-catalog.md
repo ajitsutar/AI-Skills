@@ -18,6 +18,8 @@ The price and annual-filing rankings, VQM and its component scores, expected-sho
 
 ## Select a reusable method
 
+Use [selection signals](selection-signals.md) for price paths and benchmark risk, [filing signals](filing-signals.md) for annual accounting data, and [rebalance dates](rebalance-dates.md) for calendar choices or conditions for changing a portfolio. Run the script named in the entry with one local JSON file. Use the selected ID in the strategy, signal or method field described by its guide. Evaluate each method separately. The historical-volatility calculation supplies a specific sample estimator. The older low-total-volatility proposal retains its original draft status for history checks.
+
 Use [stock rankings](stock-rankings.md) for liquidity screens, skipped returns, trend persistence, market sensitivity, rebound candidates and trailing winners. Pass the strategy ID as `strategy` to `scripts/stock_rankings.py`. Use [portfolio methods](portfolio-methods.md) for monthly benchmark wins, separate factor groups, market conditions or reserve eligibility. Pass the ID as `method` to `scripts/portfolio_methods.py`. In each case the script takes one local JSON file. The operation in the catalog identifies the evaluator and its selected method.
 
 Start with the dated population and establish when every input was available. Record parameter choices and calendar conventions before comparing results. Evaluate one date at a time. To test a portfolio, preserve the full set of decisions, account for execution delays, gaps, costs and dividends, and reconcile the resulting path with the registered comparison. A ranking alone cannot establish a return.

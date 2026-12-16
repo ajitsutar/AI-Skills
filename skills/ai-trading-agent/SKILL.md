@@ -4,7 +4,7 @@ description: Investment recommendations, reproducible equity and multi-asset res
 ---
 
 # AI Trading Agent
-Package version: **5.25.0 - December 15, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
+Package version: **5.26.0 - December 16, 2026**. The skill is self-contained and portable across supported hosts, including Muse, Claude and Instinct. Bundle its instructions and helpers; use the chosen host's available tools and execution environment. Do not install or require a local backend, server, daemon or background service unless the user explicitly requests one. Check host capabilities and report unsupported operations instead of assuming identical support.
 For a temporary stock replacement, including a tax-loss harvest or a follow-up about selling another holding, use the [temporary replacement workflow](references/temporary-replacements.md). Rebuild the benchmark from the requested sales and check the scope and dates before reusing an earlier pick. Apply this route in ordinary conversation on every host.
 This skill researches investments, explains evidence and prepares host actions. Every execution task, including each scheduled task, has its own private persistent policy bound to its stable `task_id`; there is no global execution policy. New task policies default to `paper`. Read that task's policy and verify its identity
 against the current host task before actions; see [execution modes](references/execution-modes.md). Its `mode` is `paper`,
@@ -306,6 +306,7 @@ VQM winner. A stock outside the requested universe is a separately labeled
 comparison, not a replacement pick. Unscored sector coverage is not a negative
 investment judgment. Explain disagreements without forcing matching answers.
 ## Portfolio and quantitative work
+For additional cross-sectional research, use [selection signals](references/selection-signals.md) or [annual filing signals](references/filing-signals.md) on comparable dated observations. For a timing comparison, use [rebalance dates and turnover](references/rebalance-dates.md). Change one decision rule at a time. Include the other calendar offsets, eligibility gaps, costs and delayed fills in the comparison. A selected historical date can make performance look better than a different start would have.
 Use [benchmark robustness](references/benchmark-robustness.md) to compare net returns with two benchmarks and report absolute profit, overlapping downturns, missing paths and sensitivity to large winners. Check issuer overlap, dated eligibility and [replacement lists](references/allocation-check.md) before re-entry. For experimental filing reactions, peer leadership or market regimes use [stock rankings](references/stock-experiments.md). For momentum, persistence or rebounds see [stock rankings](references/stock-rankings.md). For monthly wins, factor groups, benchmark signals or reserve eligibility see [portfolio methods](references/portfolio-methods.md). Verify completed sessions and separate simulations from current decisions.
 For calculations, reconcile material values from the current request, its context
 and supplied files before calling them missing. Retain a compact input record with
@@ -417,7 +418,6 @@ Preserve source currency and equity denominators in prose and structured amounts
 Legacy dollar fields do not establish USD. Use `account_basis` when an allocation calculation is relevant and complete compatible inputs are available.
 Historical-result interpretation alone does not require purchase proposals or a model refit.
 ## Portable quantitative extensions
-
 This is a self-contained skill (Option A), with no separate backend, client,
 server or service. Run bundled scripts in the current host's own Python runtime.
 For point-in-time revision selection, costed bar replay and optional ARIMA,
@@ -428,7 +428,6 @@ cointegration, QuantLib European pricing or VADER, read
 only their specific operations; do not fabricate results or silently substitute
 a different model. An upload alone does not establish Muse/Claude runtime support.
 ## Technical, fundamental and sentiment toolkits
-
 For cross-asset research, paper scenarios or production-readiness questions, read
 [multi-asset platform scope](references/multiasset-platform.md). Distinguish
 implemented calculations, hypothetical paper accounting, and actual native-host
@@ -446,7 +445,6 @@ The sentiment transformer adapter is optional and local-only; its model weights 
 are not bundled. Report unavailable dependencies and distinguish supplied interpretations,
 rule-based scores, model outputs and validated predictions. No calculation alone proves alpha.
 ## Handoff and reporting
-
 For numeric conclusions supported by retained helper outputs, use their named
 facts with the applicable units, denominator and horizon. The
 [report facts](references/report-facts.md) adapter provides a traceable table.
@@ -481,7 +479,6 @@ source acquisition/extraction; compare their evidence gaps before comparing pick
 Follow [model-independent research](references/model-independent-research.md).
 
 ## Relevant resources
-
 - [Example prompts from beginner to advanced](EXAMPLE-PROMPTS.md).
 - [Personal setup](references/personal-setup.md), [broker handoff](references/broker-integration.md), [host integration](references/host-execution-integration.md).
 - [Small-account research](references/small-account-research.md), [fractional planning](references/fractional-shares.md), [cash and settlement analysis](references/settled-cash-planning.md). For a supplied trade schedule, pass the source to `planning.cash_plan` and report each fill, settlement date, availability and floor gap on its stated basis. If a proposed purchase can be deferred, inspect the sale-only cash path before judging whether the sale can cover an obligation. For a supplied portfolio context, run `scripts/portfolio_manager.py ACCOUNT.json --account-review --role supplied_observation` with the actual input role. Carry its account basis through holdings, look-through exposure, target gaps and turnover. For labeled trade histories, run `scripts/trade_sample_claims.py HISTORY.json --role supplied_observation` for supplied observations (select the actual input role for scenarios). Report observed win frequency, total after-cost profit and evidence for scalability separately.

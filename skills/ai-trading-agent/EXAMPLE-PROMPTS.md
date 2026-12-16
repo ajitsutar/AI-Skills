@@ -949,6 +949,7 @@ Investors testing a stock screen. [stock rankings](references/stock-rankings.md)
 - [Evaluate a local research workflow on a fund’s evidence](#topic-local-fund-adoption)
 - [Challenge a lead over two benchmarks](#topic-robustness-tests)
 - [Audit selection and eligibility](#topic-policy-components)
+- [Separate selection from timing](#topic-timing-sensitivity)
 
 </details>
 
@@ -1807,5 +1808,24 @@ Researchers designing portfolio rules. [portfolio methods](references/portfolio-
 #### Reconstruct eligibility
 
 > Check every backup candidate since its anchor date. Distinguish an observed breach from an unresolved price gap and show how either affects selection.
+
+
+<a name="topic-timing-sensitivity"></a>
+
+### Separate selection from timing
+
+Researchers comparing portfolio rules. [rebalance dates](references/rebalance-dates.md) · [selection signals](references/selection-signals.md) · [filing signals](references/filing-signals.md)
+
+#### Check timing sensitivity
+
+> Keep the stock signal fixed. Test every feasible offset in my rebalance interval and report the median outcome, the range and every missing price.
+
+#### Assess a return path
+
+> Compare return continuity and volatility-adjusted trend on the same historical universe. Show which leaders fall out when the lookback changes.
+
+#### Check the accounting history
+
+> Rank profitability stability using the annual statements that were available at the cutoff. Explain exclusions and which issuers have incomplete history.
 
 [Skill guide](README.md) · [How examples are maintained](references/maintaining-the-skill.md)
