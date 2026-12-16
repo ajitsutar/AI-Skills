@@ -264,6 +264,7 @@ Investors checking portfolio overlap. [allocation check](references/allocation-c
 - [Read order evidence and recover safely](#topic-execution-and-recovery)
 - [Interpret public trading and short-interest data](#topic-market-evidence)
 - [Study strength around filings and among peers](#topic-market-conditions)
+- [Compare stock rankings](#topic-rank-trends)
 
 </details>
 
@@ -889,6 +890,25 @@ Investors with dated price data. [stock experiments](references/stock-experiment
 > Classify the last completed session using market drawdown, volatility and breadth. Explain how recovery changes the ranking and identify the data needed to reproduce it.
 
 
+<a name="topic-rank-trends"></a>
+
+### Compare stock rankings
+
+Investors testing a stock screen. [stock rankings](references/stock-rankings.md) · [strategy catalog](references/strategy-catalog.md)
+
+#### Separate frequency from magnitude
+
+> Use the same dated universe for a trailing return baseline and a trend persistence screen. Show both ranks, exclusions and how often each finalist gained.
+
+#### Check a recovery
+
+> Rank the recent rebounds among longer-term laggards. Show the three underlying returns so I can see whether any selected stock is still falling.
+
+#### Compare liquidity filters
+
+> Compare mean and median dollar volume over my chosen dates. Which companies move in or out of the pool, and what impact does that have on skipped momentum?
+
+
 ## Advanced
 
 <details>
@@ -928,6 +948,7 @@ Investors with dated price data. [stock experiments](references/stock-experiment
 - [Evaluate the product a research team would receive](#topic-buyer-qualification-and-answer-review)
 - [Evaluate a local research workflow on a fund’s evidence](#topic-local-fund-adoption)
 - [Challenge a lead over two benchmarks](#topic-robustness-tests)
+- [Audit selection and eligibility](#topic-policy-components)
 
 </details>
 
@@ -1767,5 +1788,24 @@ Researchers testing a return hurdle. [benchmark robustness](references/benchmark
 #### Audit a ranked replacement list
 
 > Use the dated issuer roster and my stopped names to replay reserve choices. Show aggregate and distinct-issuer targets, mark drift and identify any proposed purchase that depends on stale identity evidence.
+
+
+<a name="topic-policy-components"></a>
+
+### Audit selection and eligibility
+
+Researchers designing portfolio rules. [portfolio methods](references/portfolio-methods.md) · [strategy catalog](references/strategy-catalog.md)
+
+#### Count matched wins
+
+> Count only complete months in which a stock beat both benchmarks. Apply my minimum win count, trend filter and sector cap. Show the unfilled weight.
+
+#### Trace overlapping factors
+
+> Start from my dated quality and value scores. Compare each selection order and explain which candidates were displaced when two share classes had the same issuer.
+
+#### Reconstruct eligibility
+
+> Check every backup candidate since its anchor date. Distinguish an observed breach from an unresolved price gap and show how either affects selection.
 
 [Skill guide](README.md) · [How examples are maintained](references/maintaining-the-skill.md)

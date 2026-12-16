@@ -16,6 +16,14 @@ The [strategy definitions](../profiles/strategy-catalog-v1.json) record the hypo
 
 The price and annual-filing rankings, VQM and its component scores, expected-shortfall and analyst screens, technical trading baselines, six portfolio policies, equal weighting and disclosure followers appear separately. The insider breadth rule and the three news rules identify the exact observation used. Issuer disclosure, headline, excerpt and permissioned full text have different coverage and information content. Size, dividend yield, growth, gross profitability, low beta and other research proposals retain their implementation status.
 
+## Select a reusable method
+
+Use [stock rankings](stock-rankings.md) for liquidity screens, skipped returns, trend persistence, market sensitivity, rebound candidates and trailing winners. Pass the strategy ID as `strategy` to `scripts/stock_rankings.py`. Use [portfolio methods](portfolio-methods.md) for monthly benchmark wins, separate factor groups, market conditions or reserve eligibility. Pass the ID as `method` to `scripts/portfolio_methods.py`. In each case the script takes one local JSON file. The operation in the catalog identifies the evaluator and its selected method.
+
+Start with the dated population and establish when every input was available. Record parameter choices and calendar conventions before comparing results. Evaluate one date at a time. To test a portfolio, preserve the full set of decisions, account for execution delays, gaps, costs and dividends, and reconcile the resulting path with the registered comparison. A ranking alone cannot establish a return.
+
+When sharing a method, document the general rule, inputs, assumptions and synthetic tests. Keep private combinations, deployment settings, source lists, accounts and performance records out of published examples.
+
 ## Test a stock hypothesis and challenge the result
 
 The experimental entries `filing-reaction`, `peer-leadership` and `market-regime` use [stock experiments](stock-experiments.md). An implemented ranking needs a separate test plan, actual price coverage and a cost convention before reporting performance. Check overlapping share classes or ranked replacements with [the allocation diagnostic](allocation-check.md). Use [the two-benchmark comparison](benchmark-robustness.md) for matched return hurdles and selection sensitivity. A supplemental benchmark does not change registered criteria.

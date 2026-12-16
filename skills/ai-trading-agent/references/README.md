@@ -13,6 +13,8 @@ request. Browse [example prompts](../EXAMPLE-PROMPTS.md) to choose a workflow.
 | Define and run a stock-research campaign | [Research handoff](research-handoff.md), [research campaign](research-campaign.md) |
 | Review fundamentals and accounting | [Screening and value traps](screening-and-value-traps.md), [normalization](financial-normalization.md) |
 | Challenge results against two benchmarks or check ranked replacements | [Benchmark robustness](benchmark-robustness.md), [issuer exposure and reserves](allocation-check.md) |
+| Compare momentum, liquidity and recoveries | [Configurable stock rankings](stock-rankings.md) |
+| Count monthly wins, combine factor lists or audit changing eligibility | [Portfolio methods](portfolio-methods.md) |
 | Investigate filing reactions, correlated peers or changing market regimes | [Experimental stock rankings](stock-experiments.md) |
 | Investigate rising share counts or compare similar stocks | [Share growth and matched stocks](stock-peers.md) |
 | Resolve a holding period and events | [Holding-period planning](holding-period-planning.md) |

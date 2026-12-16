@@ -91,6 +91,76 @@
       "vintage": "Use completed sessions and only evidence available at the signal. Label retrospective coverage.",
       "missing": "Reject invalid grids. Preserve exclusions and leave an insufficient ranking unresolved.",
       "portfolio": "Experimental equal-weight research snapshot. Specify fill time, rebalance, costs and exits separately."
+    },
+    "liquidity-skip": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Aligned adjusted prices, raw closes and volumes. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "trend-persistence": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Aligned adjusted prices, raw closes and volumes. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "durable-strength": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Adjusted prices and a matched benchmark. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "beta-leadership": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Adjusted prices and a matched benchmark with nonzero return variance. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "rebound-rank": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Adjusted prices with three ordered horizons. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "recent-return": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Adjusted prices and a trailing horizon. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "monthly-benchmark-wins": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Stock and benchmark histories, issuer and sector mapping. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "factor-sleeves": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Comparable dated factor scores and stable issuer identifiers. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "benchmark-state": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Positive aligned benchmark levels and threshold parameters. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
+    },
+    "anchor-exclusions": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Ordered candidates, anchor levels and subsequent dated marks. Provide the source, decision date and method settings.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Follow the method guide for incomplete evidence and exclusions. Do not fill gaps using later prices.",
+      "portfolio": "Research snapshot. Record sizing, trade timing, costs and follow-up decisions separately."
     }
   },
   "definitions": [
@@ -908,6 +978,216 @@
         }
       },
       "reference": "references/stock-experiments.md"
+    },
+    {
+      "strategy_id": "liquidity-skip",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "Turnover screen with skipped momentum",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Active trading may help isolate investable trends.",
+      "rule": "Form a pool by mean daily dollar volume and price eligibility. Rank the earlier return ending before a configurable skip and round the requested top fraction up.",
+      "data_contract": "liquidity-skip",
+      "entrypoint": {
+        "script": "scripts/stock_rankings.py",
+        "operation": "evaluate:liquidity-skip",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-rankings.md"
+    },
+    {
+      "strategy_id": "trend-persistence",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "Trend persistence and positive-day frequency",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Two stocks with the same gain can have different paths.",
+      "rule": "Screen on price and median dollar volume. Combine weighted ranks of two skipped returns and the share of up sessions. Require positive trends and a close above the chosen moving average.",
+      "data_contract": "trend-persistence",
+      "entrypoint": {
+        "script": "scripts/stock_rankings.py",
+        "operation": "evaluate:trend-persistence",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-rankings.md"
+    },
+    {
+      "strategy_id": "durable-strength",
+      "strategy_version": "1.0.0",
+      "family": "relative-strength",
+      "name": "Return strength and repeated benchmark wins",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Repeated relative gains may contain information beyond cumulative return.",
+      "rule": "Sum the ranks of a skipped return, two trailing returns and the number of nonoverlapping blocks beating a matched benchmark.",
+      "data_contract": "durable-strength",
+      "entrypoint": {
+        "script": "scripts/stock_rankings.py",
+        "operation": "evaluate:durable-strength",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-rankings.md"
+    },
+    {
+      "strategy_id": "beta-leadership",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "Market sensitivity and trend strength",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Longer trends can differ from recent high market sensitivity.",
+      "rule": "Rank a composite of medium and short returns and beta to the benchmark. Add the rank of that composite to the ranks of skipped and medium returns.",
+      "data_contract": "beta-leadership",
+      "entrypoint": {
+        "script": "scripts/stock_rankings.py",
+        "operation": "evaluate:beta-leadership",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-rankings.md"
+    },
+    {
+      "strategy_id": "rebound-rank",
+      "strategy_version": "1.0.0",
+      "family": "reversal",
+      "name": "Recent strength among longer-term laggards",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A recent recovery among prior laggards may differ from simple momentum.",
+      "rule": "Combine the rank of the negative longer return with the ranks of two shorter returns. Relative ranks do not require a positive gain.",
+      "data_contract": "rebound-rank",
+      "entrypoint": {
+        "script": "scripts/stock_rankings.py",
+        "operation": "evaluate:rebound-rank",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-rankings.md"
+    },
+    {
+      "strategy_id": "recent-return",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "Trailing return ranking",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A single horizon provides a baseline for more complex rankings.",
+      "rule": "Order securities by trailing adjusted return over the requested number of trading sessions.",
+      "data_contract": "recent-return",
+      "entrypoint": {
+        "script": "scripts/stock_rankings.py",
+        "operation": "evaluate:recent-return",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-rankings.md"
+    },
+    {
+      "strategy_id": "monthly-benchmark-wins",
+      "strategy_version": "1.0.0",
+      "family": "relative-strength",
+      "name": "Same-month outperformance of two benchmarks",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Consistent joint wins can differ from a large cumulative lead.",
+      "rule": "Count months beating both total returns strictly. Apply the minimum count and trend filter. Break ties by compounded return then symbol. Enforce sector and issuer limits and report unused slots.",
+      "data_contract": "monthly-benchmark-wins",
+      "entrypoint": {
+        "script": "scripts/portfolio_methods.py",
+        "operation": "evaluate:monthly-benchmark-wins",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/portfolio-methods.md"
+    },
+    {
+      "strategy_id": "factor-sleeves",
+      "strategy_version": "1.0.0",
+      "family": "multifactor",
+      "name": "Separate quality and value selections",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Explicit allocation by factor may control duplication across screens.",
+      "rule": "Use supplied quality and value scores to fill groups in declared order. Count an issuer once and retain any shortfall as cash.",
+      "data_contract": "factor-sleeves",
+      "entrypoint": {
+        "script": "scripts/portfolio_methods.py",
+        "operation": "evaluate:factor-sleeves",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/portfolio-methods.md"
+    },
+    {
+      "strategy_id": "benchmark-state",
+      "strategy_version": "1.0.0",
+      "family": "tactical",
+      "name": "Benchmark trend and volatility conditions",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Market stress and long-term trend can give different signals.",
+      "rule": "Evaluate price against a moving average, loss from a trailing high and short versus long sample volatility against specified conditions. Report observations separately.",
+      "data_contract": "benchmark-state",
+      "entrypoint": {
+        "script": "scripts/portfolio_methods.py",
+        "operation": "evaluate:benchmark-state",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/portfolio-methods.md"
+    },
+    {
+      "strategy_id": "anchor-exclusions",
+      "strategy_version": "1.0.0",
+      "family": "eligibility",
+      "name": "Reserve eligibility since an anchor date",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A candidate may have breached a rule before coming up for selection.",
+      "rule": "Audit all reserve paths against a fraction of their starting levels. Exclude strict breaches and block a choice when a necessary observation is unknown.",
+      "data_contract": "anchor-exclusions",
+      "entrypoint": {
+        "script": "scripts/portfolio_methods.py",
+        "operation": "evaluate:anchor-exclusions",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/portfolio-methods.md"
     }
   ]
 }

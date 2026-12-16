@@ -1018,6 +1018,30 @@
       ]
     },
     {
+      "id": "rank-trends",
+      "title": "Compare stock rankings",
+      "audience": "Investors testing a stock screen",
+      "level": "Intermediate",
+      "guides": [
+        "references/stock-rankings.md",
+        "references/strategy-catalog.md"
+      ],
+      "prompts": [
+        {
+          "title": "Separate frequency from magnitude",
+          "prompt": "Use the same dated universe for a trailing return baseline and a trend persistence screen. Show both ranks, exclusions and how often each finalist gained."
+        },
+        {
+          "title": "Check a recovery",
+          "prompt": "Rank the recent rebounds among longer-term laggards. Show the three underlying returns so I can see whether any selected stock is still falling."
+        },
+        {
+          "title": "Compare liquidity filters",
+          "prompt": "Compare mean and median dollar volume over my chosen dates. Which companies move in or out of the pool, and what impact does that have on skipped momentum?"
+        }
+      ]
+    },
+    {
       "id": "strategy-catalog-disclosures",
       "title": "Test a catalog strategy against an incumbent",
       "audience": "Researchers evaluating versioned signals and portfolios",
@@ -2072,6 +2096,30 @@
         {
           "title": "Audit a ranked replacement list",
           "prompt": "Use the dated issuer roster and my stopped names to replay reserve choices. Show aggregate and distinct-issuer targets, mark drift and identify any proposed purchase that depends on stale identity evidence."
+        }
+      ]
+    },
+    {
+      "id": "policy-components",
+      "title": "Audit selection and eligibility",
+      "audience": "Researchers designing portfolio rules",
+      "level": "Advanced",
+      "guides": [
+        "references/portfolio-methods.md",
+        "references/strategy-catalog.md"
+      ],
+      "prompts": [
+        {
+          "title": "Count matched wins",
+          "prompt": "Count only complete months in which a stock beat both benchmarks. Apply my minimum win count, trend filter and sector cap. Show the unfilled weight."
+        },
+        {
+          "title": "Trace overlapping factors",
+          "prompt": "Start from my dated quality and value scores. Compare each selection order and explain which candidates were displaced when two share classes had the same issuer."
+        },
+        {
+          "title": "Reconstruct eligibility",
+          "prompt": "Check every backup candidate since its anchor date. Distinguish an observed breach from an unresolved price gap and show how either affects selection."
         }
       ]
     }
