@@ -1,0 +1,25 @@
+{
+  "as_of": "2024-07-01T20:00:00Z",
+  "roster_at": "2024-07-01T20:00:00Z",
+  "issuer_policy": "distinct",
+  "limit_bps": 6000,
+  "roster": [
+    {"symbol": "EXA", "issuer_id": "CO1", "state": "eligible"},
+    {"symbol": "EXB", "issuer_id": "CO1", "state": "eligible"},
+    {"symbol": "EXC", "issuer_id": "CO2", "state": "stopped"},
+    {"symbol": "EXD", "issuer_id": "CO3", "state": "eligible"}
+  ],
+  "slots": [
+    {"slot_id": "FIRST", "units": 1, "ranked_at": "2024-06-28T20:00:00Z",
+     "ranked": [{"symbol": "EXA", "issuer_id": "CO1"}]},
+    {"slot_id": "SECOND", "units": 1, "ranked_at": "2024-07-01T20:00:00Z",
+     "ranked": [{"symbol": "EXB", "issuer_id": "CO1"},
+                {"symbol": "EXC", "issuer_id": "CO2"},
+                {"symbol": "EXD", "issuer_id": "CO3"}]}
+  ],
+  "holdings": [
+    {"lot_id": "ONE", "symbol": "EXA", "issuer_id": "CO1", "marked_at": "2024-07-01T20:00:00Z", "value_units": 45},
+    {"lot_id": "TWO", "symbol": "EXB", "issuer_id": "CO1", "marked_at": "2024-07-01T20:00:00Z", "value_units": 20},
+    {"lot_id": "THREE", "symbol": "EXD", "issuer_id": "CO3", "marked_at": "2024-07-01T20:00:00Z", "value_units": 35}
+  ]
+}

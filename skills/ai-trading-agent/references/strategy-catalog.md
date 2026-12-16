@@ -16,6 +16,10 @@ The [strategy definitions](../profiles/strategy-catalog-v1.json) record the hypo
 
 The price and annual-filing rankings, VQM and its component scores, expected-shortfall and analyst screens, technical trading baselines, six portfolio policies, equal weighting and disclosure followers appear separately. The insider breadth rule and the three news rules identify the exact observation used. Issuer disclosure, headline, excerpt and permissioned full text have different coverage and information content. Size, dividend yield, growth, gross profitability, low beta and other research proposals retain their implementation status.
 
+## Test a stock hypothesis and challenge the result
+
+The experimental entries `filing-reaction`, `peer-leadership` and `market-regime` use [stock experiments](stock-experiments.md). An implemented ranking needs a separate test plan, actual price coverage and a cost convention before reporting performance. Check overlapping share classes or ranked replacements with [the allocation diagnostic](allocation-check.md). Use [the two-benchmark comparison](benchmark-robustness.md) for matched return hurdles and selection sensitivity. A supplemental benchmark does not change registered criteria.
+
 ## Assess the requested population on every cutoff
 
 ```sh

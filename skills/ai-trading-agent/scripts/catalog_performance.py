@@ -287,3 +287,45 @@ def compare(linked, registry, cutoff):
         ],
         "external_execution_verified": False, "source_authenticity_verified": False, "execution_authorized": False,
     }
+
+
+def compare_robustness(request, directory):
+    """Opt-in second benchmark for a fresh, registry-reconciled catalog comparison."""
+    from benchmark_robustness import BENCHMARK, PORTFOLIO, _evaluate
+    from strategy_catalog import compare_runs
+
+    fields = {"runs", "as_of", "secondary_benchmark", "hurdles_pp"}
+    require(type(request) is dict and fields <= request.keys() <= fields | {"remove_best_months"},
+            "INVALID_PAIRED_CATALOG_FIELDS")
+    comparison = compare_runs({k: request[k] for k in ("runs", "as_of")}, directory)
+    grid = [instant(t) for t in comparison["expected_marks"]]
+    month_end = {t.strftime("%Y-%m"): i for i, t in enumerate(grid)}
+    require(next(iter(month_end.values())) == 0, "FIRST_MARK_MUST_BE_MONTH_END")
+    recordings = {s["attempt_id"]: instant(s["result_recorded_at"]) for s in comparison["strategies"]}
+    currency = comparison["currency"]
+    primary = dict(id=comparison["benchmark"], basis=BENCHMARK, currency=currency, marks=[])
+    attempts = {name: dict(id=name, currency=currency, basis=PORTFOLIO, marks=[]) for name in recordings}
+    # Use measured time-weighted growth, never unadjusted account-value ratios.
+    with localcontext() as context:
+        context.prec = 100
+        for i in month_end.values():
+            rows = comparison["by_date"][i - 1]["rows"] if i else []
+            at = grid[i].isoformat()
+            primary["marks"].append(dict(at=at, available_at=max(recordings.values()).isoformat(),
+                                         level=1 + Decimal(rows[0]["cumulative_benchmark_return"]) if i else Decimal(1)))
+            if i:
+                for row in rows:
+                    name = row["attempt_id"]
+                    attempts[name]["marks"].append(dict(at=at, available_at=recordings[name].isoformat(),
+                                                        level=1 + Decimal(row["cumulative_net_return"])))
+            else:
+                for name in attempts:
+                    attempts[name]["marks"].append(dict(at=at, available_at=recordings[name].isoformat(),
+                                                        level=Decimal(1)))
+    paired = _evaluate(dict(as_of=request["as_of"], hurdles_pp=request["hurdles_pp"],
+                            remove_best_months=request.get("remove_best_months", 3),
+                            trials=list(attempts.values()), benchmarks=[primary, request["secondary_benchmark"]]),
+                       from_catalog=True)
+    paired["catalog_comparison"] = comparison
+    paired["limitations"].append("The second benchmark is a supplied diagnostic outside the registered ranking.")
+    return paired

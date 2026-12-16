@@ -70,6 +70,27 @@
       "vintage": "Require original availability and revisions before each decision.",
       "missing": "Record unobservable components, unknown membership and missing fields before comparing ranks.",
       "portfolio": "Register depth, weights, rebalance and exits separately from this signal."
+    },
+    "filing-reaction": {
+      "universe": "One US stock per dated issuer in the supplied eligible population.",
+      "required_inputs": "253 aligned USD adjusted closes per symbol, SPY and VUG on XNYS sessions. Include accepted and known timestamps, form, accession, filing date and concurrent-event coverage.",
+      "vintage": "Use completed sessions and only evidence available at the signal. Label retrospective coverage.",
+      "missing": "Reject invalid grids. Preserve exclusions and leave an insufficient ranking unresolved.",
+      "portfolio": "Experimental equal-weight research snapshot. Specify fill time, rebalance, costs and exits separately."
+    },
+    "peer-leadership": {
+      "universe": "One US stock per dated issuer in the supplied eligible population.",
+      "required_inputs": "253 aligned USD adjusted closes per symbol, SPY and VUG on XNYS sessions. Require at least 13 issuers and defined residual correlations.",
+      "vintage": "Use completed sessions and only evidence available at the signal. Label retrospective coverage.",
+      "missing": "Reject invalid grids. Preserve exclusions and leave an insufficient ranking unresolved.",
+      "portfolio": "Experimental equal-weight research snapshot. Specify fill time, rebalance, costs and exits separately."
+    },
+    "market-regime": {
+      "universe": "One US stock per dated issuer in the supplied eligible population.",
+      "required_inputs": "253 aligned USD adjusted closes per symbol, SPY and VUG on XNYS sessions. Include the entire dated pool used for breadth.",
+      "vintage": "Use completed sessions and only evidence available at the signal. Label retrospective coverage.",
+      "missing": "Reject invalid grids. Preserve exclusions and leave an insufficient ranking unresolved.",
+      "portfolio": "Experimental equal-weight research snapshot. Specify fill time, rebalance, costs and exits separately."
     }
   },
   "definitions": [
@@ -824,6 +845,69 @@
       "data_contract": "proposal",
       "entrypoint": null,
       "reference": "references/equity-challengers.md"
+    },
+    {
+      "strategy_id": "filing-reaction",
+      "strategy_version": "1.0.0",
+      "family": "event",
+      "name": "Filing reaction",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Stocks that rose around a recent periodic filing may continue to lead.",
+      "rule": "Rank the two-session return around the latest eligible 10-Q or 10-K less the mean of matched SPY and VUG returns. Apply the filing delay and age limit, exclude latest amendments and disclose concurrent events.",
+      "data_contract": "filing-reaction",
+      "entrypoint": {
+        "script": "scripts/stock_experiments.py",
+        "operation": "evaluate",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-experiments.md"
+    },
+    {
+      "strategy_id": "peer-leadership",
+      "strategy_version": "1.0.0",
+      "family": "relative-strength",
+      "name": "Peer leadership and crowding",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Strong stocks whose closest peers also rose may show persistent leadership.",
+      "rule": "Average ranks on 126-session strength, median 63-session strength of 12 market-residual peers and lead over that median. Flag selected pairs with residual correlation above 0.45.",
+      "data_contract": "peer-leadership",
+      "entrypoint": {
+        "script": "scripts/stock_experiments.py",
+        "operation": "evaluate",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-experiments.md"
+    },
+    {
+      "strategy_id": "market-regime",
+      "strategy_version": "1.0.0",
+      "family": "tactical",
+      "name": "Market stress and recovery",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "The ranking that works in an advancing market may fail during stress or a rebound.",
+      "rule": "Use price drawdown, return volatility and breadth to detect stress, and recent gains to detect recovery within stress. Rank by momentum, defensive strength or rebound as specified in the guide.",
+      "data_contract": "market-regime",
+      "entrypoint": {
+        "script": "scripts/stock_experiments.py",
+        "operation": "evaluate",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-experiments.md"
     }
   ]
 }

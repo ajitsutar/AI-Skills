@@ -242,6 +242,25 @@
       ]
     },
     {
+      "id": "issuer-weights",
+      "title": "See when two picks are one investment",
+      "audience": "Investors checking portfolio overlap",
+      "level": "Beginner",
+      "guides": [
+        "references/allocation-check.md"
+      ],
+      "prompts": [
+        {
+          "title": "Find the hidden company weight",
+          "prompt": "Use the fictional allocation example. Explain why two share classes put 65% of the stock portfolio in one company and why the second list uses its third pick."
+        },
+        {
+          "title": "Run out of alternatives",
+          "prompt": "Remove the last reserve in that example. Show which choice is blocked and why the remaining company does not automatically get the whole portfolio."
+        }
+      ]
+    },
+    {
       "id": "mandates-and-universes",
       "title": "Define the stocks you want to study",
       "audience": "Investors planning a screen",
@@ -971,6 +990,30 @@
         {
           "title": "Investigate a public options-flow alert",
           "prompt": "I’ve attached an Unusual Whales public post that calls attention to a trade. Check the original publication, option terms, spread and later corrections against permitted sources. Report any question that requires access beyond the supplied post."
+        }
+      ]
+    },
+    {
+      "id": "market-conditions",
+      "title": "Study strength around filings and among peers",
+      "audience": "Investors with dated price data",
+      "level": "Intermediate",
+      "guides": [
+        "references/stock-experiments.md",
+        "references/strategy-catalog.md"
+      ],
+      "prompts": [
+        {
+          "title": "Check an apparent filing reaction",
+          "prompt": "Use my filings and adjusted prices. Rank the two-session reactions after applying the availability delay. Show filing age, amendments and whether another news event could explain the move."
+        },
+        {
+          "title": "Check peer confirmation",
+          "prompt": "For this dated stock list, show which leaders beat their nearest peers and which selected pairs move together after accounting for the market."
+        },
+        {
+          "title": "Explain the regime decision",
+          "prompt": "Classify the last completed session using market drawdown, volatility and breadth. Explain how recovery changes the ranking and identify the data needed to reproduce it."
         }
       ]
     },
@@ -2005,6 +2048,30 @@
         {
           "title": "Test a daily activity limit",
           "prompt": "Use the supplied account snapshot, working orders, executions and proposed order to calculate projected order count and gross turnover for the session. Distinguish this research check from actual broker permission."
+        }
+      ]
+    },
+    {
+      "id": "robustness-tests",
+      "title": "Challenge a lead over two benchmarks",
+      "audience": "Researchers testing a return hurdle",
+      "level": "Advanced",
+      "guides": [
+        "references/benchmark-robustness.md",
+        "references/allocation-check.md"
+      ],
+      "prompts": [
+        {
+          "title": "Measure the stronger benchmark",
+          "prompt": "Compare every fully observed rolling year with the stronger of my two total-return benchmarks. Show 10, 20 and 30 point hit rates, separate profitable years, and count distinct downturns."
+        },
+        {
+          "title": "Challenge a fitted result",
+          "prompt": "Freeze my training cutoff and compare later results. Stress the best months, include unresolved trials and label any fit that saw the outcomes. Do not turn fitted weights into orders."
+        },
+        {
+          "title": "Audit a ranked replacement list",
+          "prompt": "Use the dated issuer roster and my stopped names to replay reserve choices. Show aggregate and distinct-issuer targets, mark drift and identify any proposed purchase that depends on stale identity evidence."
         }
       ]
     }

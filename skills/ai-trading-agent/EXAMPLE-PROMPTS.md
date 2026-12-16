@@ -20,6 +20,7 @@ For prompts about orders, execution depends on the task’s permissions and the 
 - [Match an investment to a deadline](#topic-horizons-and-events)
 - [Read the business behind a stock](#topic-business-and-valuation)
 - [Read an earnings release and check the story](#topic-ordinary-research-experience)
+- [See when two picks are one investment](#topic-issuer-weights)
 
 </details>
 
@@ -221,6 +222,21 @@ Investors following a company. [ordinary research workflows](references/ordinary
 > I’ll supply the question, source documents and draft answer. Check the figures and citations, correct material errors and give me a readable answer with any remaining gaps.
 
 
+<a name="topic-issuer-weights"></a>
+
+### See when two picks are one investment
+
+Investors checking portfolio overlap. [allocation check](references/allocation-check.md)
+
+#### Find the hidden company weight
+
+> Use the fictional allocation example. Explain why two share classes put 65% of the stock portfolio in one company and why the second list uses its third pick.
+
+#### Run out of alternatives
+
+> Remove the last reserve in that example. Show which choice is blocked and why the remaining company does not automatically get the whole portfolio.
+
+
 ## Intermediate
 
 <details>
@@ -247,6 +263,7 @@ Investors following a company. [ordinary research workflows](references/ordinary
 - [Trade through a simulated session](#topic-intraday)
 - [Read order evidence and recover safely](#topic-execution-and-recovery)
 - [Interpret public trading and short-interest data](#topic-market-evidence)
+- [Study strength around filings and among peers](#topic-market-conditions)
 
 </details>
 
@@ -853,6 +870,25 @@ Readers assessing unusual activity. [market sources](references/market-sources.m
 > I’ve attached an Unusual Whales public post that calls attention to a trade. Check the original publication, option terms, spread and later corrections against permitted sources. Report any question that requires access beyond the supplied post.
 
 
+<a name="topic-market-conditions"></a>
+
+### Study strength around filings and among peers
+
+Investors with dated price data. [stock experiments](references/stock-experiments.md) · [strategy catalog](references/strategy-catalog.md)
+
+#### Check an apparent filing reaction
+
+> Use my filings and adjusted prices. Rank the two-session reactions after applying the availability delay. Show filing age, amendments and whether another news event could explain the move.
+
+#### Check peer confirmation
+
+> For this dated stock list, show which leaders beat their nearest peers and which selected pairs move together after accounting for the market.
+
+#### Explain the regime decision
+
+> Classify the last completed session using market drawdown, volatility and breadth. Explain how recovery changes the ranking and identify the data needed to reproduce it.
+
+
 ## Advanced
 
 <details>
@@ -891,6 +927,7 @@ Readers assessing unusual activity. [market sources](references/market-sources.m
 - [Assess a research program](#topic-institutional-research)
 - [Evaluate the product a research team would receive](#topic-buyer-qualification-and-answer-review)
 - [Evaluate a local research workflow on a fund’s evidence](#topic-local-fund-adoption)
+- [Challenge a lead over two benchmarks](#topic-robustness-tests)
 
 </details>
 
@@ -1711,5 +1748,24 @@ Teams validating historical data and performance. [research history](references/
 #### Test a daily activity limit
 
 > Use the supplied account snapshot, working orders, executions and proposed order to calculate projected order count and gross turnover for the session. Distinguish this research check from actual broker permission.
+
+
+<a name="topic-robustness-tests"></a>
+
+### Challenge a lead over two benchmarks
+
+Researchers testing a return hurdle. [benchmark robustness](references/benchmark-robustness.md) · [allocation check](references/allocation-check.md)
+
+#### Measure the stronger benchmark
+
+> Compare every fully observed rolling year with the stronger of my two total-return benchmarks. Show 10, 20 and 30 point hit rates, separate profitable years, and count distinct downturns.
+
+#### Challenge a fitted result
+
+> Freeze my training cutoff and compare later results. Stress the best months, include unresolved trials and label any fit that saw the outcomes. Do not turn fitted weights into orders.
+
+#### Audit a ranked replacement list
+
+> Use the dated issuer roster and my stopped names to replay reserve choices. Show aggregate and distinct-issuer targets, mark drift and identify any proposed purchase that depends on stale identity evidence.
 
 [Skill guide](README.md) · [How examples are maintained](references/maintaining-the-skill.md)
