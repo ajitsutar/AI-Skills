@@ -294,6 +294,69 @@
       "vintage": "Use only observations available by the decision. Retain the membership and data vintage.",
       "missing": "Verify coverage and follow the method guide for exclusions and unresolved inputs.",
       "portfolio": "Independent research calculation. Record execution, costs and evaluation separately."
+    },
+    "quality-value-blend-v2": {
+      "universe": "One dated security per issuer with known nonfinancial SIC outside 6000–6999.",
+      "required_inputs": "Consolidated annual US GAAP amounts in USD. Latest operating cash flow, closing assets and common equity, plus issuer common market cap at the decision close.",
+      "vintage": "Identity observed 1–365 days earlier. Use the latest filing for each required period available strictly before the decision date. Latest fiscal end at most 550 days old.",
+      "missing": "Exclude ambiguous revisions, unsupported bases and missing required observations. Require positive assets, book equity and market cap. Exclude small complete peer groups.",
+      "portfolio": "Select up to top_k highest scores, symbol ascending on ties. Define weights, exits and rebalance separately. Earliest entry next session."
+    },
+    "growth-v2": {
+      "universe": "One dated security per issuer with known nonfinancial SIC outside 6000–6999.",
+      "required_inputs": "Consolidated annual US GAAP amounts in USD. Two consecutive annual revenues with matching series identifiers.",
+      "vintage": "Identity observed 1–365 days earlier. Use the latest filing for each required period available strictly before the decision date. Latest fiscal end at most 550 days old.",
+      "missing": "Exclude ambiguous revisions, unsupported bases and missing required observations. Exclude negative current revenue and prior revenue below the positive minimum in USD.",
+      "portfolio": "Select up to top_k highest scores, symbol ascending on ties. Define weights, exits and rebalance separately. Earliest entry next session."
+    },
+    "gross-profitability-v2": {
+      "universe": "One dated security per issuer with known nonfinancial SIC outside 6000–6999.",
+      "required_inputs": "Consolidated annual US GAAP amounts in USD. Latest reported gross profit and closing total assets.",
+      "vintage": "Identity observed 1–365 days earlier. Use the latest filing for each required period available strictly before the decision date. Latest fiscal end at most 550 days old.",
+      "missing": "Exclude ambiguous revisions, unsupported bases and missing required observations. Require positive assets. Do not infer unreported gross profit from other measures.",
+      "portfolio": "Select up to top_k highest scores, symbol ascending on ties. Define weights, exits and rebalance separately. Earliest entry next session."
+    },
+    "size-v2": {
+      "universe": "One dated representative per issuer with a complete list of distinct common classes.",
+      "required_inputs": "USD close and total shares for every class on a common split basis, dated counts and a representative security's trailing 20-session median daily USD turnover.",
+      "vintage": "Use an available snapshot through the decision instant, a common price instant, share measurements no later than that price and explicit price and share age limits.",
+      "missing": "Exclude incomplete coverage, missing class inputs, mismatched share bases, non-USD, stale observations and low turnover. Reject duplicate identities.",
+      "portfolio": "Select up to top_k issuers, smallest first. Specify position weights, capacity, trading dates and exits separately."
+    },
+    "dividend-yield-v2": {
+      "universe": "One dated common share class per issuer with explicit trailing distribution coverage.",
+      "required_inputs": "Recent USD price, ex and availability timestamps, event IDs, regular or special flag, gross USD per share and split basis.",
+      "vintage": "Use the open-left trailing 365-day interval through the decision instant. No qualifying payout may go ex after the chosen close.",
+      "missing": "An explicitly complete empty ledger yields zero. Exclude incomplete coverage, missing regular amounts, non-USD, inconsistent basis or stale prices.",
+      "portfolio": "Select up to top_k representatives. Specify reinvestment, weights, dates and exits independently of the yield ranking."
+    },
+    "earnings-surprise-v2": {
+      "universe": "One security per issuer with dated original quarterly earnings disclosures and consensus histories.",
+      "required_inputs": "USD diluted EPS, matching fiscal period, share basis and accounting basis, timestamps for releases, consensus snapshots and availability, event and forecast horizons and a positive forecast magnitude floor.",
+      "vintage": "Use only releases through the decision instant and consensus known before the original announcement. Ignore later corrections to the same quarter.",
+      "missing": "Exclude stale, ambiguous, incomplete or incomparable events and forecasts below the magnitude floor. Do not revert to an earlier quarter.",
+      "portfolio": "Select up to top_k representatives. Specify post-release entry, event overlap, costs and holding period separately."
+    },
+    "low-total-volatility-v2": {
+      "universe": "One security per issuer in a dated universe on a common XNYS session grid.",
+      "required_inputs": "Positive total-return closing levels, lookback of at least two sessions, annualization and requested count.",
+      "vintage": "Use completed sessions through the decision close and data available at that close.",
+      "missing": "Fail the snapshot on missing sessions, prices or insufficient history. Review flat prices for stale marks.",
+      "portfolio": "The ranking alone has no allocation. Register sizing, dates, exits, execution costs and evaluation separately."
+    },
+    "low-beta-v2": {
+      "universe": "One security per issuer in a dated universe on a common XNYS session grid.",
+      "required_inputs": "Positive stock and named benchmark total-return closing levels, lookback of at least two sessions and requested count.",
+      "vintage": "Use completed sessions through the decision close and data available at that close.",
+      "missing": "Fail the snapshot on incomplete data, insufficient history or an unresolved benchmark slope.",
+      "portfolio": "Register weighting and execution separately. A low slope need not imply low absolute risk."
+    },
+    "minimum-variance-v2": {
+      "universe": "A dated, fixed input basket of up to 128 securities with one line per issuer on a common XNYS session grid.",
+      "required_inputs": "Positive total-return closing levels, lookback, annualization, shrinkage, weight cap and current weights or a declared cash start.",
+      "vintage": "Supply only history through each scheduled decision close. Compare from subsequent execution on unseen returns.",
+      "missing": "Fail on incomplete inputs, all-flat returns, infeasible bounds or lack of convergence.",
+      "portfolio": "Recalculate at each predeclared rebalance close. Model later trades, settlement, costs and out-of-sample returns separately."
     }
   },
   "definitions": [
@@ -1708,6 +1771,177 @@
         }
       },
       "reference": "references/rebalance-dates.md"
+    },
+    {
+      "strategy_id": "quality-value-blend",
+      "strategy_version": "2.0.0",
+      "family": "multifactor",
+      "name": "Quality and value blend",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Pairing valuation and quality can distinguish inexpensive issuers with robust operations.",
+      "rule": "Within SIC peers, blend normalized ascending midranks of operating cash flow divided by closing assets and common book equity divided by same-day common market cap. Set quality weight in basis points and rank the combined scores.",
+      "data_contract": "quality-value-blend-v2",
+      "entrypoint": {
+        "script": "scripts/company_factors.py",
+        "operation": "evaluate:quality-value-blend",
+        "resources": {}
+      },
+      "reference": "references/company-factors.md"
+    },
+    {
+      "strategy_id": "size",
+      "strategy_version": "2.0.0",
+      "family": "size",
+      "name": "Small capitalization",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Size may relate to future return and liquidity risk.",
+      "rule": "Filter the representative class on median daily USD turnover. Sum same-close price times total shares outstanding across all common classes of each issuer. Rank the negative of total capitalization highest first.",
+      "data_contract": "size-v2",
+      "entrypoint": {
+        "script": "scripts/market_events.py",
+        "operation": "evaluate:size",
+        "resources": {}
+      },
+      "reference": "references/market-events.md"
+    },
+    {
+      "strategy_id": "growth",
+      "strategy_version": "2.0.0",
+      "family": "growth",
+      "name": "Fundamental growth",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Persistence of fundamental growth can be studied independently of price momentum.",
+      "rule": "Divide annual revenue by comparable prior annual revenue and subtract one. Require adjacent fiscal years within seven days of equal length.",
+      "data_contract": "growth-v2",
+      "entrypoint": {
+        "script": "scripts/company_factors.py",
+        "operation": "evaluate:growth",
+        "resources": {}
+      },
+      "reference": "references/company-factors.md"
+    },
+    {
+      "strategy_id": "dividend-yield",
+      "strategy_version": "2.0.0",
+      "family": "dividend",
+      "name": "Dividend yield",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Distributions relative to price may distinguish prospective returns.",
+      "rule": "Sum regular gross cash per share with ex instants in the last 365 days and divide by the completed close in matching split units. Rank larger yields first. Exclude specials.",
+      "data_contract": "dividend-yield-v2",
+      "entrypoint": {
+        "script": "scripts/market_events.py",
+        "operation": "evaluate:dividend-yield",
+        "resources": {}
+      },
+      "reference": "references/market-events.md"
+    },
+    {
+      "strategy_id": "gross-profitability",
+      "strategy_version": "2.0.0",
+      "family": "profitability",
+      "name": "Gross profitability",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Gross profits relative to total assets may predict cross-sectional returns.",
+      "rule": "Divide reported annual gross profit by same-period closing total assets. Keep losses signed.",
+      "data_contract": "gross-profitability-v2",
+      "entrypoint": {
+        "script": "scripts/company_factors.py",
+        "operation": "evaluate:gross-profitability",
+        "resources": {}
+      },
+      "reference": "references/company-factors.md"
+    },
+    {
+      "strategy_id": "low-total-volatility",
+      "strategy_version": "2.0.0",
+      "family": "low-volatility",
+      "name": "Low total volatility",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Low observed total volatility may persist.",
+      "rule": "Rank by ascending sample volatility of L simple session returns times the square root of a declared annualization factor. Break ties by symbol.",
+      "data_contract": "low-total-volatility-v2",
+      "entrypoint": {
+        "script": "scripts/risk_allocation.py",
+        "operation": "evaluate:low-total-volatility",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/risk-allocation.md"
+    },
+    {
+      "strategy_id": "low-beta",
+      "strategy_version": "2.0.0",
+      "family": "beta",
+      "name": "Low market beta",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Low sensitivity to a chosen market benchmark can change exposure.",
+      "rule": "Rank by the smallest signed ordinary least squares slope with intercept of raw stock returns on matched benchmark returns over L sessions. Keep outliers and break ties by symbol.",
+      "data_contract": "low-beta-v2",
+      "entrypoint": {
+        "script": "scripts/risk_allocation.py",
+        "operation": "evaluate:low-beta",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/risk-allocation.md"
+    },
+    {
+      "strategy_id": "minimum-variance",
+      "strategy_version": "2.0.0",
+      "family": "allocation",
+      "name": "Minimum-variance allocation",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Portfolio covariance can support allocations with lower estimated variance.",
+      "rule": "Minimize variance with full investment, nonnegative weights and a uniform cap. Shrink sample covariance toward mean variance times the identity. Report turnover against prior holdings at each supplied decision.",
+      "data_contract": "minimum-variance-v2",
+      "entrypoint": {
+        "script": "scripts/risk_allocation.py",
+        "operation": "evaluate:minimum-variance",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/risk-allocation.md"
+    },
+    {
+      "strategy_id": "earnings-surprise",
+      "strategy_version": "2.0.0",
+      "family": "earnings-surprise",
+      "name": "Earnings surprise",
+      "kind": "signal",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Subsequent returns may drift after an unanticipated release.",
+      "rule": "For the newest reported fiscal quarter compare its first release with the last comparable consensus observed and available strictly before the release. Rank (actual minus forecast) divided by absolute forecast highest first.",
+      "data_contract": "earnings-surprise-v2",
+      "entrypoint": {
+        "script": "scripts/market_events.py",
+        "operation": "evaluate:earnings-surprise",
+        "resources": {}
+      },
+      "reference": "references/market-events.md"
     }
   ]
 }

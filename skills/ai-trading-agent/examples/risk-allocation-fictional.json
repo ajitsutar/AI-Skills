@@ -1,0 +1,12 @@
+{
+  "strategy_id": "minimum-variance",
+  "source": "Fictional adjusted closing levels",
+  "as_of": "2023-11-29",
+  "sessions": ["2023-11-22", "2023-11-24", "2023-11-27", "2023-11-28", "2023-11-29"],
+  "stocks": [
+    {"symbol": "MOCKA", "issuer_id": "ISS1", "prices": [100, 110, 99, 108.9, 98.01]},
+    {"symbol": "MOCKB", "issuer_id": "ISS2", "prices": [100, 120, 144, 115.2, 92.16]}
+  ],
+  "parameters": {"lookback": 4, "annualization": 252, "shrink_bps": 2000, "cap_bps": 9000},
+  "current_weights": {"MOCKA": 0.5, "MOCKB": 0.5}
+}

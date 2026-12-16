@@ -21,6 +21,7 @@ For prompts about orders, execution depends on the task’s permissions and the 
 - [Read the business behind a stock](#topic-business-and-valuation)
 - [Read an earnings release and check the story](#topic-ordinary-research-experience)
 - [See when two picks are one investment](#topic-issuer-weights)
+- [Understand company size and risk](#topic-risk-and-size)
 
 </details>
 
@@ -237,6 +238,21 @@ Investors checking portfolio overlap. [allocation check](references/allocation-c
 > Remove the last reserve in that example. Show which choice is blocked and why the remaining company does not automatically get the whole portfolio.
 
 
+<a name="topic-risk-and-size"></a>
+
+### Understand company size and risk
+
+Investors comparing stock characteristics. [market events](references/market-events.md) · [risk allocation](references/risk-allocation.md)
+
+#### Compare company sizes
+
+> Run the fictional market events example. Explain how the share classes count toward company size and what the liquidity filter changes.
+
+#### Explain the risk numbers
+
+> Use a small fictional example to show why a stock can have low beta and still be volatile. Show which benchmark and dates you used.
+
+
 ## Intermediate
 
 <details>
@@ -265,6 +281,7 @@ Investors checking portfolio overlap. [allocation check](references/allocation-c
 - [Interpret public trading and short-interest data](#topic-market-evidence)
 - [Study strength around filings and among peers](#topic-market-conditions)
 - [Compare stock rankings](#topic-rank-trends)
+- [Compare the information available on a date](#topic-dated-comparisons)
 
 </details>
 
@@ -909,6 +926,25 @@ Investors testing a stock screen. [stock rankings](references/stock-rankings.md)
 > Compare mean and median dollar volume over my chosen dates. Which companies move in or out of the pool, and what impact does that have on skipped momentum?
 
 
+<a name="topic-dated-comparisons"></a>
+
+### Compare the information available on a date
+
+Investors with dated records. [company factors](references/company-factors.md) · [market events](references/market-events.md) · [strategy catalog](references/strategy-catalog.md)
+
+#### Check the price of quality
+
+> Rank the companies in my file by blended quality and value within their peer groups. Explain the largest changes when I give more weight to quality.
+
+#### Separate sales from profits
+
+> Compare sales growth with gross profitability for these issuers. Flag companies missing comparable annual periods and show each denominator.
+
+#### Review two event signals
+
+> Compare trailing dividend yield and earnings surprise at my cutoff. Flag incomplete dividend histories and forecasts issued after the announcement. Keep the two rankings separate.
+
+
 ## Advanced
 
 <details>
@@ -950,6 +986,7 @@ Investors testing a stock screen. [stock rankings](references/stock-rankings.md)
 - [Challenge a lead over two benchmarks](#topic-robustness-tests)
 - [Audit selection and eligibility](#topic-policy-components)
 - [Separate selection from timing](#topic-timing-sensitivity)
+- [Evaluate a minimum-variance portfolio](#topic-risk-weight-tests)
 
 </details>
 
@@ -1827,5 +1864,20 @@ Researchers comparing portfolio rules. [rebalance dates](references/rebalance-da
 #### Check the accounting history
 
 > Rank profitability stability using the annual statements that were available at the cutoff. Explain exclusions and which issuers have incomplete history.
+
+
+<a name="topic-risk-weight-tests"></a>
+
+### Evaluate a minimum-variance portfolio
+
+Researchers with dated constituent and return histories. [risk allocation](references/risk-allocation.md) · [strategy catalog](references/strategy-catalog.md) · [rebalance dates](references/rebalance-dates.md)
+
+#### Test the allocation
+
+> Estimate long-only minimum-variance weights at each rebalance with my position cap. Compare with equal weights over the next period after turnover costs. Show any failures to estimate or converge.
+
+#### Challenge a low-risk ranking
+
+> Compare the low-beta and low-total-volatility rankings on identical dates and report their overlap. Test sensitivity to the estimation window without choosing it from the final period.
 
 [Skill guide](README.md) · [How examples are maintained](references/maintaining-the-skill.md)

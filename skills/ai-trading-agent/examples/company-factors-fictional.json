@@ -1,0 +1,121 @@
+{
+  "strategy_id": "quality-value-blend",
+  "as_of": "2024-03-04",
+  "source": "Fictional annual reports and closing values",
+  "parameters": {
+    "top_k": 2,
+    "quality_bps": 6000,
+    "sic_digits": 2,
+    "min_group_size": 3
+  },
+  "stocks": [
+    {
+      "symbol": "Demo-A",
+      "issuer_id": "fictional-A",
+      "identity_on": "2024-02-20",
+      "sic": "3571",
+      "common_cap_usd": 100000000,
+      "cap_on": "2024-03-04",
+      "reports": [
+        {
+          "issuer_id": "fictional-A",
+          "accession": "demo-A-2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "filed_on": "2023-02-12",
+          "available_on": "2023-02-14",
+          "basis": "US-GAAP-consolidated-USD",
+          "series_id": "consolidated-sales",
+          "revenue": 100000000
+        },
+        {
+          "issuer_id": "fictional-A",
+          "accession": "demo-A-2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "filed_on": "2024-02-12",
+          "available_on": "2024-02-14",
+          "basis": "US-GAAP-consolidated-USD",
+          "series_id": "consolidated-sales",
+          "revenue": 120000000,
+          "assets": 100000000,
+          "operating_cash_flow": 20000000,
+          "common_equity": 40000000,
+          "gross_profit": 40000000
+        }
+      ]
+    },
+    {
+      "symbol": "Demo-B",
+      "issuer_id": "fictional-B",
+      "identity_on": "2024-02-20",
+      "sic": "3572",
+      "common_cap_usd": 100000000,
+      "cap_on": "2024-03-04",
+      "reports": [
+        {
+          "issuer_id": "fictional-B",
+          "accession": "demo-B-2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "filed_on": "2023-02-12",
+          "available_on": "2023-02-14",
+          "basis": "US-GAAP-consolidated-USD",
+          "series_id": "consolidated-sales",
+          "revenue": 200000000
+        },
+        {
+          "issuer_id": "fictional-B",
+          "accession": "demo-B-2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "filed_on": "2024-02-12",
+          "available_on": "2024-02-14",
+          "basis": "US-GAAP-consolidated-USD",
+          "series_id": "consolidated-sales",
+          "revenue": 300000000,
+          "assets": 200000000,
+          "operating_cash_flow": 20000000,
+          "common_equity": 80000000,
+          "gross_profit": 80000000
+        }
+      ]
+    },
+    {
+      "symbol": "Demo-C",
+      "issuer_id": "fictional-C",
+      "identity_on": "2024-02-20",
+      "sic": "3571",
+      "common_cap_usd": 100000000,
+      "cap_on": "2024-03-04",
+      "reports": [
+        {
+          "issuer_id": "fictional-C",
+          "accession": "demo-C-2022",
+          "period_start": "2022-01-01",
+          "period_end": "2022-12-31",
+          "filed_on": "2023-02-12",
+          "available_on": "2023-02-14",
+          "basis": "US-GAAP-consolidated-USD",
+          "series_id": "consolidated-sales",
+          "revenue": 150000000
+        },
+        {
+          "issuer_id": "fictional-C",
+          "accession": "demo-C-2023",
+          "period_start": "2023-01-01",
+          "period_end": "2023-12-31",
+          "filed_on": "2024-02-12",
+          "available_on": "2024-02-14",
+          "basis": "US-GAAP-consolidated-USD",
+          "series_id": "consolidated-sales",
+          "revenue": 120000000,
+          "assets": 300000000,
+          "operating_cash_flow": 60000000,
+          "common_equity": 60000000,
+          "gross_profit": 90000000
+        }
+      ]
+    }
+  ]
+}

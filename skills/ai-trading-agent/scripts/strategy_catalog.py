@@ -77,6 +77,16 @@ def read_catalog():
     return definition_index(strict_load(PROFILE.read_bytes()))
 
 
+def current_definitions(index):
+    """Select the newest numeric version per ID for discovery only."""
+    latest = {}
+    for (sid, version), entry in index.items():
+        if sid not in latest or tuple(map(int, version.split("."))) > tuple(
+                map(int, latest[sid]["strategy_version"].split("."))):
+            latest[sid] = entry
+    return latest
+
+
 def verify_resources(definition):
     require((ROOT / definition["reference"]).is_file(), "MISSING_STRATEGY_GUIDE")
     if definition["entrypoint"]:
@@ -396,7 +406,8 @@ def compare_runs(request, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("list")
+    listing = sub.add_parser("list")
+    listing.add_argument("--current", action="store_true", help="Show only the highest version of each ID")
     sub.add_parser("verify")
     show = sub.add_parser("show")
     show.add_argument("id")
@@ -411,13 +422,19 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "list":
+            index = read_catalog()
+            if args.current:
+                index = current_definitions(index)
             result = [{k: d[k] for k in ("strategy_id", "strategy_version", "family", "kind", "status", "name", "aliases")}
-                      for d in read_catalog().values()]
+                      for d in index.values()]
         elif args.command == "verify":
             index = read_catalog()
             for item in index.values():
                 verify_resources(item)
-            result = {"status": "VERIFIED", "versions": len(index), "implementation_sha256": implementation_hash(ROOT)}
+            current = current_definitions(index)
+            result = {"status": "VERIFIED", "versions": len(index), "distinct_ids": len(current),
+                      "current_implemented": sum(d["status"] == "implemented" for d in current.values()),
+                      "implementation_sha256": implementation_hash(ROOT)}
         elif args.command == "show":
             definition = select(read_catalog(), args.id, args.version)
             result = {"definition": definition, **identity(definition)}

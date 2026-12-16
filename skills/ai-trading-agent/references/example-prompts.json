@@ -261,6 +261,26 @@
       ]
     },
     {
+      "id": "risk-and-size",
+      "title": "Understand company size and risk",
+      "audience": "Investors comparing stock characteristics",
+      "level": "Beginner",
+      "guides": [
+        "references/market-events.md",
+        "references/risk-allocation.md"
+      ],
+      "prompts": [
+        {
+          "title": "Compare company sizes",
+          "prompt": "Run the fictional market events example. Explain how the share classes count toward company size and what the liquidity filter changes."
+        },
+        {
+          "title": "Explain the risk numbers",
+          "prompt": "Use a small fictional example to show why a stock can have low beta and still be volatile. Show which benchmark and dates you used."
+        }
+      ]
+    },
+    {
       "id": "mandates-and-universes",
       "title": "Define the stocks you want to study",
       "audience": "Investors planning a screen",
@@ -1038,6 +1058,31 @@
         {
           "title": "Compare liquidity filters",
           "prompt": "Compare mean and median dollar volume over my chosen dates. Which companies move in or out of the pool, and what impact does that have on skipped momentum?"
+        }
+      ]
+    },
+    {
+      "id": "dated-comparisons",
+      "title": "Compare the information available on a date",
+      "audience": "Investors with dated records",
+      "level": "Intermediate",
+      "guides": [
+        "references/company-factors.md",
+        "references/market-events.md",
+        "references/strategy-catalog.md"
+      ],
+      "prompts": [
+        {
+          "title": "Check the price of quality",
+          "prompt": "Rank the companies in my file by blended quality and value within their peer groups. Explain the largest changes when I give more weight to quality."
+        },
+        {
+          "title": "Separate sales from profits",
+          "prompt": "Compare sales growth with gross profitability for these issuers. Flag companies missing comparable annual periods and show each denominator."
+        },
+        {
+          "title": "Review two event signals",
+          "prompt": "Compare trailing dividend yield and earnings surprise at my cutoff. Flag incomplete dividend histories and forecasts issued after the announcement. Keep the two rankings separate."
         }
       ]
     },
@@ -2145,6 +2190,27 @@
         {
           "title": "Check the accounting history",
           "prompt": "Rank profitability stability using the annual statements that were available at the cutoff. Explain exclusions and which issuers have incomplete history."
+        }
+      ]
+    },
+    {
+      "id": "risk-weight-tests",
+      "title": "Evaluate a minimum-variance portfolio",
+      "audience": "Researchers with dated constituent and return histories",
+      "level": "Advanced",
+      "guides": [
+        "references/risk-allocation.md",
+        "references/strategy-catalog.md",
+        "references/rebalance-dates.md"
+      ],
+      "prompts": [
+        {
+          "title": "Test the allocation",
+          "prompt": "Estimate long-only minimum-variance weights at each rebalance with my position cap. Compare with equal weights over the next period after turnover costs. Show any failures to estimate or converge."
+        },
+        {
+          "title": "Challenge a low-risk ranking",
+          "prompt": "Compare the low-beta and low-total-volatility rankings on identical dates and report their overlap. Test sensitivity to the estimation window without choosing it from the final period."
         }
       ]
     }

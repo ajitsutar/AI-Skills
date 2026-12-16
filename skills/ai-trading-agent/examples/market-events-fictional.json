@@ -1,0 +1,25 @@
+{
+  "strategy_id": "size",
+  "as_of": "2025-04-15T22:00:00Z",
+  "source": "fictional-class-snapshot",
+  "parameters": {"top_k": 1, "max_price_hours": 24, "max_shares_days": 90, "min_turnover_usd": 20000},
+  "securities": [
+    {
+      "issuer_id": "toy-one", "symbol": "Toy-A", "currency": "USD", "complete": true,
+      "available_at": "2025-04-15T21:00:00Z", "price_at": "2025-04-15T20:00:00Z",
+      "share_basis": "april-units", "turnover_usd": 30000,
+      "classes": [
+        {"symbol": "Toy-A", "price": 5, "shares": 100000, "shares_at": "2025-03-31T20:00:00Z", "share_basis": "april-units"},
+        {"symbol": "Toy-B", "price": 3, "shares": 300000, "shares_at": "2025-03-31T20:00:00Z", "share_basis": "april-units"}
+      ]
+    },
+    {
+      "issuer_id": "toy-two", "symbol": "Toy-C", "currency": "USD", "complete": true,
+      "available_at": "2025-04-15T21:00:00Z", "price_at": "2025-04-15T20:00:00Z",
+      "share_basis": "april-units", "turnover_usd": 20000,
+      "classes": [
+        {"symbol": "Toy-C", "price": 10, "shares": 120000, "shares_at": "2025-03-31T20:00:00Z", "share_basis": "april-units"}
+      ]
+    }
+  ]
+}

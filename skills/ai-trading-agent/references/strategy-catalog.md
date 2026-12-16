@@ -7,6 +7,7 @@ Use the catalog to identify a reusable rule and its exact version before assessi
 Run these commands from the skill directory. They use the local Python standard library.
 
 ```sh
+python -B scripts/strategy_catalog.py list --current
 python -B scripts/strategy_catalog.py list
 python -B scripts/strategy_catalog.py show close-high-252 --version 1.0.0
 python -B scripts/strategy_catalog.py verify
@@ -14,11 +15,28 @@ python -B scripts/strategy_catalog.py verify
 
 The [strategy definitions](../profiles/strategy-catalog-v1.json) record the hypothesis, rule, data contract, version, guide and applicable executable entry point. The guide and referenced profiles supply details such as lookback, skip, peers, ties, weights and trade cadence. A signal-only entry deliberately leaves portfolio construction to a registered test. `implemented` identifies bundled calculation logic. `specified` can describe a defined rule awaiting an implementation. `draft` identifies an economic hypothesis with unresolved choices. Only implemented variants can carry scored observations in this version of the helper. The search inventory and scoring status contain no performance ordering.
 
-The price and annual-filing rankings, VQM and its component scores, expected-shortfall and analyst screens, technical trading baselines, six portfolio policies, equal weighting and disclosure followers appear separately. The insider breadth rule and the three news rules identify the exact observation used. Issuer disclosure, headline, excerpt and permissioned full text have different coverage and information content. Size, dividend yield, growth, gross profitability, low beta and other research proposals retain their implementation status.
+The price and annual-filing rankings, VQM and its component scores, expected-shortfall and analyst screens, technical trading baselines, six portfolio policies, equal weighting and disclosure followers appear separately. The insider breadth rule and the three news rules identify the exact observation used. Issuer disclosure, headline, excerpt and permissioned full text have different coverage and information content. Use `list --current` for one row per strategy ID, choosing the highest numeric version. Plain `list` includes every historical definition. For IDs with more than one version, always specify the version in a lookup. The original 1.0.0 drafts remain available for audit and cannot accept scores. Use 2.0.0 for the nine methods below.
+
+| Guide | Strategy IDs | Output |
+|---|---|---|
+| [Company factors](company-factors.md) | `quality-value-blend`, `growth`, `gross-profitability` | A peer-relative blend or an individual accounting measure |
+| [Market events](market-events.md) | `size`, `dividend-yield`, `earnings-surprise` | A dated stock ranking |
+| [Risk allocation](risk-allocation.md) | `low-total-volatility`, `low-beta`, `minimum-variance` | A risk ranking or a constrained set of weights |
+
+Run an example from the skill folder. Use the matching guide to change the inputs and parameters when switching IDs.
+
+```sh
+python -B scripts/strategy_catalog.py show growth --version 2.0.0
+python -B scripts/company_factors.py examples/company-factors-fictional.json
+python -B scripts/market_events.py examples/market-events-fictional.json
+python -B scripts/risk_allocation.py examples/risk-allocation-fictional.json
+```
+
+Retain the input, result and exact definition identity. If assessing coverage, record the original members and their individual outcomes. A score is evidence of calculation only. A weight needs a separate execution and evaluation record. The workflow importer below is limited to the documented disclosure and news formats.
 
 ## Select a reusable method
 
-Use [selection signals](selection-signals.md) for price paths and benchmark risk, [filing signals](filing-signals.md) for annual accounting data, and [rebalance dates](rebalance-dates.md) for calendar choices or conditions for changing a portfolio. Run the script named in the entry with one local JSON file. Use the selected ID in the strategy, signal or method field described by its guide. Evaluate each method separately. The historical-volatility calculation supplies a specific sample estimator. The older low-total-volatility proposal retains its original draft status for history checks.
+Use [selection signals](selection-signals.md) for price paths and benchmark risk, [filing signals](filing-signals.md) for annual accounting data, and [rebalance dates](rebalance-dates.md) for calendar choices or conditions for changing a portfolio. Run the script named in the entry with one local JSON file. Use the selected ID in the strategy, signal or method field described by its guide. Evaluate each method separately. The historical-volatility calculation supplies a specific sample estimator. The low-beta rule prefers lower slopes, whereas the market-sensitivity screen prefers higher slopes. Keep the choice of direction explicit.
 
 Use [stock rankings](stock-rankings.md) for liquidity screens, skipped returns, trend persistence, market sensitivity, rebound candidates and trailing winners. Pass the strategy ID as `strategy` to `scripts/stock_rankings.py`. Use [portfolio methods](portfolio-methods.md) for monthly benchmark wins, separate factor groups, market conditions or reserve eligibility. Pass the ID as `method` to `scripts/portfolio_methods.py`. In each case the script takes one local JSON file. The operation in the catalog identifies the evaluator and its selected method.
 
