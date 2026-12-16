@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "observations": [
+    {
+      "issuer_id": "ALFA",
+      "as_of": "2025-06-16",
+      "filings": [
+        {
+          "accession": "DEMO-ALFA",
+          "filed_on": "2025-05-05",
+          "start": "2025-01-01",
+          "end": "2025-03-31",
+          "prior_start": "2024-01-01",
+          "prior_end": "2024-03-31",
+          "basic": [
+            110,
+            100
+          ],
+          "diluted": null,
+          "verified": true
+        }
+      ],
+      "market": {
+        "price": 10,
+        "median_dollars": 2000000,
+        "volatility": 0.04,
+        "return_3m": -0.15,
+        "max_daily_log_return": 0.12
+      },
+      "score": 0.8
+    },
+    {
+      "issuer_id": "BETA",
+      "as_of": "2025-06-16",
+      "filings": [
+        {
+          "accession": "DEMO-BETA",
+          "filed_on": "2025-05-05",
+          "start": "2025-01-01",
+          "end": "2025-03-31",
+          "prior_start": "2024-01-01",
+          "prior_end": "2024-03-31",
+          "basic": [
+            102,
+            100
+          ],
+          "diluted": null,
+          "verified": true
+        }
+      ],
+      "market": {
+        "price": 11,
+        "median_dollars": 2000000,
+        "volatility": 0.04,
+        "return_3m": -0.15,
+        "max_daily_log_return": 0.12
+      },
+      "score": 0.8
+    },
+    {
+      "issuer_id": "GAMMA",
+      "as_of": "2025-06-16",
+      "filings": [
+        {
+          "accession": "DEMO-GAMMA",
+          "filed_on": "2025-05-05",
+          "start": "2025-01-01",
+          "end": "2025-03-31",
+          "prior_start": "2024-01-01",
+          "prior_end": "2024-03-31",
+          "basic": null,
+          "diluted": [
+            89,
+            100
+          ],
+          "verified": true
+        }
+      ],
+      "market": {
+        "price": 12,
+        "median_dollars": 2000000,
+        "volatility": 0.04,
+        "return_3m": -0.15,
+        "max_daily_log_return": 0.12
+      },
+      "score": 0.4
+    },
+    {
+      "issuer_id": "DELTA",
+      "as_of": "2025-06-16",
+      "filings": [],
+      "market": {
+        "price": 60,
+        "median_dollars": 2000000,
+        "volatility": 0.04,
+        "return_3m": -0.15,
+        "max_daily_log_return": 0.12
+      },
+      "score": 0.1
+    }
+  ],
+  "evaluation": {
+    "as_of": "2025-09-17",
+    "outcomes": [
+      {
+        "issuer_id": "ALFA",
+        "as_of": "2025-06-16",
+        "entry": "2025-06-17",
+        "exit": "2025-09-16",
+        "gross": 5
+      },
+      {
+        "issuer_id": "BETA",
+        "as_of": "2025-06-16",
+        "entry": "2025-06-17",
+        "exit": "2025-09-16",
+        "gross": 0.5
+      },
+      {
+        "issuer_id": "GAMMA",
+        "as_of": "2025-06-16",
+        "entry": "2025-06-17",
+        "exit": "2025-09-16",
+        "gross": 0.8
+      },
+      {
+        "issuer_id": "DELTA",
+        "as_of": "2025-06-16",
+        "entry": "2025-06-17",
+        "exit": "2025-09-16",
+        "gross": null
+      }
+    ]
+  }
+}

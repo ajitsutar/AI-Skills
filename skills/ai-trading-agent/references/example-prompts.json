@@ -653,7 +653,8 @@
       "guides": [
         "references/fundamental-toolkit.md",
         "references/market-valuation-comparisons.md",
-        "references/analysis-contracts.md"
+        "references/analysis-contracts.md",
+        "references/stock-peers.md"
       ],
       "prompts": [
         {
@@ -675,6 +676,14 @@
         {
           "title": "Look at the range of possible values",
           "prompt": "Using my declared distributions for growth and margins, simulate a range of values with a fixed seed. Give the central estimate, downside percentiles and the assumptions most responsible for the range."
+        },
+        {
+          "title": "Check a jump in weighted-average shares",
+          "prompt": "In a fictional filing, basic weighted-average shares grew from 80 million to 88 million over comparable quarters a year apart. Would this trigger a warning? Show the calculation, explain what else could cause the change and list what you would verify before calling it dilution."
+        },
+        {
+          "title": "Compare share growth across my holdings",
+          "prompt": "Review the latest eligible filing for each of my holdings at the supplied decision date. Flag annual growth of at least 10% in weighted-average shares. Show the source, dates, units and whether you used basic or diluted shares. Keep missing data separate and explain what warrants investigation."
         }
       ]
     },
@@ -1016,7 +1025,8 @@
       "level": "Advanced",
       "guides": [
         "references/equity-challengers.md",
-        "references/filing-challengers.md"
+        "references/filing-challengers.md",
+        "references/stock-peers.md"
       ],
       "prompts": [
         {
@@ -1026,6 +1036,14 @@
         {
           "title": "Freeze a momentum rule before choosing stocks",
           "prompt": "Test this hypothesis on my dated US stock universe. At each month-end select up to ten stocks that beat the supplied growth-index total return over the prior month, rank them by that return, and allocate one tenth per name. Freeze missing-slot, tie, cost and next-entry rules first. Compare rolling one-year net results with the index and disclose overlap and alternative lookbacks tested."
+        },
+        {
+          "title": "Find comparable stocks for a rebound",
+          "prompt": "Use my dated rebound screen and filings to compare high share-growth stocks with similar lower-growth peers. Show the three nearest qualifying names where possible, distances, unmatched stocks and controls used more than once. Keep unknown share growth separate. Do not exclude a holding on this warning alone."
+        },
+        {
+          "title": "Test a score against severe losses",
+          "prompt": "Run the fictional stock-peers example. Explain why the same score ranks differently against all matched losers and against those that lost at least half. Then describe what to freeze before repeating this on historical data and how to count repeat winners and missing outcomes."
         }
       ]
     },

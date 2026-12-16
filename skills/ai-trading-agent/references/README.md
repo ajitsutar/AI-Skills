@@ -12,6 +12,7 @@ request. Browse [example prompts](../EXAMPLE-PROMPTS.md) to choose a workflow.
 | Install and configure personal operation | [Personal setup](personal-setup.md), [runtime contract](runtime-contract.md) |
 | Define and run a stock-research campaign | [Research handoff](research-handoff.md), [research campaign](research-campaign.md) |
 | Review fundamentals and accounting | [Screening and value traps](screening-and-value-traps.md), [normalization](financial-normalization.md) |
+| Investigate rising share counts or compare similar stocks | [Share growth and matched stocks](stock-peers.md) |
 | Resolve a holding period and events | [Holding-period planning](holding-period-planning.md) |
 | Follow news, sentiment and guidance | [News and guidance](news-and-guidance.md) |
 | Discover reports, targets and analyst evidence | [Analyst research](analyst-research.md) |

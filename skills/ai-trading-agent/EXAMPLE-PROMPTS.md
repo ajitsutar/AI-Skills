@@ -586,7 +586,7 @@ Readers working with daily or intraday bars. [technical toolkit](references/tech
 
 ### Build a financial model from filings
 
-Readers comfortable with financial statements. [fundamental toolkit](references/fundamental-toolkit.md) · [market valuation comparisons](references/market-valuation-comparisons.md) · [analysis contracts](references/analysis-contracts.md)
+Readers comfortable with financial statements. [fundamental toolkit](references/fundamental-toolkit.md) · [market valuation comparisons](references/market-valuation-comparisons.md) · [analysis contracts](references/analysis-contracts.md) · [stock peers](references/stock-peers.md)
 
 #### Compare accounting screens
 
@@ -607,6 +607,14 @@ Readers comfortable with financial statements. [fundamental toolkit](references/
 #### Look at the range of possible values
 
 > Using my declared distributions for growth and margins, simulate a range of values with a fixed seed. Give the central estimate, downside percentiles and the assumptions most responsible for the range.
+
+#### Check a jump in weighted-average shares
+
+> In a fictional filing, basic weighted-average shares grew from 80 million to 88 million over comparable quarters a year apart. Would this trigger a warning? Show the calculation, explain what else could cause the change and list what you would verify before calling it dilution.
+
+#### Compare share growth across my holdings
+
+> Review the latest eligible filing for each of my holdings at the supplied decision date. Flag annual growth of at least 10% in weighted-average shares. Show the source, dates, units and whether you used basic or diluted shares. Keep missing data separate and explain what warrants investigation.
 
 
 <a name="topic-sentiment-toolkit"></a>
@@ -925,7 +933,7 @@ Researchers evaluating versioned signals and portfolios. [strategy catalog](refe
 
 ### Compare stock-selection rules
 
-Researchers testing a new equity signal. [equity challengers](references/equity-challengers.md) · [filing challengers](references/filing-challengers.md)
+Researchers testing a new equity signal. [equity challengers](references/equity-challengers.md) · [filing challengers](references/filing-challengers.md) · [stock peers](references/stock-peers.md)
 
 #### Compare four price signals and two filing signals
 
@@ -934,6 +942,14 @@ Researchers testing a new equity signal. [equity challengers](references/equity-
 #### Freeze a momentum rule before choosing stocks
 
 > Test this hypothesis on my dated US stock universe. At each month-end select up to ten stocks that beat the supplied growth-index total return over the prior month, rank them by that return, and allocate one tenth per name. Freeze missing-slot, tie, cost and next-entry rules first. Compare rolling one-year net results with the index and disclose overlap and alternative lookbacks tested.
+
+#### Find comparable stocks for a rebound
+
+> Use my dated rebound screen and filings to compare high share-growth stocks with similar lower-growth peers. Show the three nearest qualifying names where possible, distances, unmatched stocks and controls used more than once. Keep unknown share growth separate. Do not exclude a holding on this warning alone.
+
+#### Test a score against severe losses
+
+> Run the fictional stock-peers example. Explain why the same score ranks differently against all matched losers and against those that lost at least half. Then describe what to freeze before repeating this on historical data and how to count repeat winners and missing outcomes.
 
 
 <a name="topic-market-data"></a>
