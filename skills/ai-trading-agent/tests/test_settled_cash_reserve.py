@@ -12,6 +12,7 @@ from test_risk_and_execution import Fixture
 class SettledCashReserveTests(Fixture):
     def setUp(self):
         super().setUp()
+        self.policy['limits']['fee_per_share'] = '0.005'
         self.cost = (Decimal(self.order['quantity']) *
                      (Decimal(self.order['limit_price']) + Decimal(self.policy['limits']['fee_per_share'])))
         self.floor = Decimal('5000')

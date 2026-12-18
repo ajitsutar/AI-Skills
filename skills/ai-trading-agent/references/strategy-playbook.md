@@ -16,6 +16,8 @@ rules of that backtest, not conditions imposed on a real user-directed order.
 The daily trend example uses one bar per session and a default 20-period SMA.
 Neither strategy uses GARCH as a directional forecast.
 
+Use zero modeled trading costs unless the user explicitly requests costs. The replay and walk-forward commands default to zero for both `--slippage-bps` and `--fee-per-share`. A requested fee alone leaves slippage at zero. For a dual moving average, `cost_per_side_bps` defaults to zero. Record any requested rate in each applicable variant. Preserve the supplied prices and trading clock.
+
 When a user asks for a daily SMA without specifying its rule, name the method
 you use. `sma_trend` compares the completed close with one trailing average.
 `backtest.dual_sma` compares two trailing averages. Their position sizes, costs

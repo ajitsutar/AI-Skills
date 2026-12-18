@@ -115,7 +115,7 @@ def validate_policy(policy):
 
 
 def size_tactical(equity, entry, stop, risk_fraction, notional_cap,
-                  slippage_bps=5, fee_per_share=0, quantity_increment="1",
+                  slippage_bps=0, fee_per_share=0, quantity_increment="1",
                   min_notional="0", fee_per_order="0"):
     """Sizing suggestion only; approval must bind the final rounded quantity."""
     equity, entry, stop = map(positive, (equity, entry, stop))

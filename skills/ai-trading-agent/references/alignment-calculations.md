@@ -311,7 +311,7 @@ An optional legacy `synthetic` flag must be false/zero/empty; label fictional or
 unverified material honestly with the separate `data_kind` field.
 
 `backtest.dual_sma`: optional defaults are `fast=20,slow=60,initial_cash=1.0,
-cost_per_side_bps=10,delay_bars=0,capital_fraction=1.0,terminal_policy=mark,
+cost_per_side_bps=0,delay_bars=0,capital_fraction=1.0,terminal_policy=mark,
 initial_signal_policy=enter_if_above,missed_entry_signal_indices=[],
 data_kind=supplied_unverified`. Fast/slow are integers with 1 <= fast < slow;
 delay is a nonnegative integer; capital fraction is (0,1], cash positive,
@@ -342,8 +342,8 @@ Multiple changed parameters do not establish isolated causal attribution or a
 selected winner.
 
 `backtest.opening_range`: optional defaults are
-`initial_cash=100000,risk_fraction=0.001,capital_fraction=0.05,slippage_bps=5,
-fee_per_share=0.005,opening_bars=3,bar_minutes=5,trade_start=0,
+`initial_cash=100000,risk_fraction=0.001,capital_fraction=0.05,slippage_bps=0,
+fee_per_share=0,opening_bars=3,bar_minutes=5,trade_start=0,
 data_kind=supplied_unverified`. Uses existing `strategy_lab` opening-range replay
 with identity `strategy-lab-opening-range-breakout-1`; its result is nested under
 `result` alongside explicit parameter/input/implementation hashes. The baseline

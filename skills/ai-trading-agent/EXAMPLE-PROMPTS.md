@@ -1131,6 +1131,14 @@ Researchers with dated prices and rules. [quant workbench](references/quant-work
 
 > Use the daily trend or dual-moving-average rule I specify. Identify the first completed signal and the first feasible subsequent execution. Compare net results with holding the same eligible securities.
 
+#### Check the default trading costs
+
+> Backtest my strategy against its benchmark with the default assumptions. Show how much you deduct for trading costs and separate any loss caused by a gap before the next open.
+
+#### Request a specific trading cost
+
+> Repeat the same test charging 10 basis points per side on the dollars traded. Keep all other modeled trading costs at zero. Show the change in final value and total fees.
+
 #### Test a paper portfolio after costs
 
 > Replay my dated target portfolios with cash, spreads, fees, trade-size limits and a total-return benchmark. Show the turnover, maximum drawdown and periods of underperformance.

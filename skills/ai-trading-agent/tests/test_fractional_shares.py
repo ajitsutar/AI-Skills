@@ -171,6 +171,7 @@ class FractionalRiskTests(unittest.TestCase):
         self.assertIn("NATIVE_DOLLAR_ORDER_ADAPTER_UNAVAILABLE", self.result()["reasons"])
 
     def test_dollar_budget_reserves_fees_and_cents(self):
+        self.policy["limits"]["fee_per_share"] = "0.005"
         self.order["dollar_budget"] = "12.34"
         self.assertIn("ORDER_EXCEEDS_DOLLAR_BUDGET_INCLUDING_FEES", self.result()["reasons"])
         self.order["dollar_budget"] = "12.36"

@@ -6,7 +6,7 @@ Use one method at a time. Run the command at the skill root with a private JSON 
 python -B scripts/portfolio_methods.py INPUT.json
 ```
 
-Each method evaluates the evidence supplied for a single decision. It does not retrieve data, choose a trading schedule, simulate fills, manage positions or authorize orders. For a historical comparison, rebuild each dated universe and retain each input, exclusion list and result. Test costs, funding delays and missing execution prices separately.
+Each method evaluates the evidence supplied for a single decision. It does not retrieve data, choose a trading schedule, simulate fills, manage positions or authorize orders. For a historical comparison, rebuild each dated universe and retain each input, exclusion list and result. Test funding delays and missing execution prices separately. Use zero trading costs unless the user explicitly requests a cost assumption or sensitivity.
 
 ## Input conventions
 

@@ -116,8 +116,9 @@ helper verification and report-facts do not validate arbitrary custom code or pr
 Measure quoted spreads, commissions, impact, delay, unfilled opportunity cost,
 borrow, financing, exchange/clearing fees, taxes and FX separately. Coefficients
 must come from the intended instrument, order size and venue; do not transplant
-institutional execution averages into a small retail account. Stress fees/spreads,
-participation and halts. An OHLC touch is not a guaranteed limit fill.
+institutional execution averages into a small retail account. Use zero modeled trading costs unless
+the user explicitly requests costs. Stress fees or spreads only on request.
+Check participation and halts. An OHLC touch is not a guaranteed limit fill.
 
 `ops.shortfall` decomposes arrival execution, decision-to-arrival delay, fees and
 unfilled opportunity cost with correct buy/sell signs. It compares intended and

@@ -134,7 +134,7 @@ reject an underfunded purchase. Start in cash to charge the initial purchase.
 `universe_vintage`, `source_contract`, `base_one_way_cost_bps`,
 `stress_one_way_cost_bps`, and timezone-aware `sealed_at`. Optional `counts`
 defaults to `{screen: 10, finalists: 5, selected: 2}`; explicit user counts
-override it. Freeze the design before reading new candidate performance. Keep
+override it. For a new study, set `base_one_way_cost_bps` to `0` and `stress_one_way_cost_bps` to `[]` unless the user requests trading costs or a cost sensitivity. Freeze the design before reading new candidate performance. Keep
 composition, weighting and accounting conventions unchanged between stages.
 
 The fixed scoring rule is 50% CAGR percentile, 25% Sharpe percentile and 25%

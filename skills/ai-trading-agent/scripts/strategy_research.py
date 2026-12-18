@@ -58,7 +58,7 @@ def checked_bars(rows, as_of, daily=False):
 
 
 def dual_sma(bars, as_of, fast=20, slow=60, initial_cash=1.0,
-             cost_per_side_bps=10, delay_bars=0, capital_fraction=1.0,
+             cost_per_side_bps=0, delay_bars=0, capital_fraction=1.0,
              terminal_policy='mark', initial_signal_policy='enter_if_above',
              missed_entry_signal_indices=None, data_kind='supplied_unverified'):
     """Trailing dual-SMA crossings; fractional long/cash; fill at open after 1+delay bars.
@@ -251,7 +251,7 @@ def _nasdaq_regular_bars(parsed, step):
 
 
 def opening_range(bars, as_of, initial_cash=100000, risk_fraction=.001, capital_fraction=.05,
-                  slippage_bps=5, fee_per_share=.005, opening_bars=3, bar_minutes=5,
+                  slippage_bps=0, fee_per_share=0, opening_bars=3, bar_minutes=5,
                   trade_start=0, data_kind='supplied_unverified', session_profile=None):
     parsed = checked_bars(bars, as_of)
     integer(opening_bars, 'opening_bars', 1); integer(bar_minutes, 'bar_minutes', 1)

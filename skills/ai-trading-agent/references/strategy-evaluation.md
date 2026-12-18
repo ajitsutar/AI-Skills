@@ -216,7 +216,7 @@ that the rules were precommitted or that a paper trade occurred.
    replacements into this experiment. Record early risk exits separately where
    the mandate permits them. Compare the same dates with benchmark and cash.
 2. **Monthly rebalanced portfolio:** recalculate signals at month-end and trade
-   afterwards with realistic delay, spread/slippage, market impact, turnover,
+   afterwards with realistic delay, requested trading costs, turnover,
    capital and constraints. This supports a monthly managed-strategy claim, not a
    claim about the unchanged set of today's ten stocks held for one year.
 
@@ -305,7 +305,7 @@ Research context for avoiding combinatorial overfitting:
 [Novy-Marx, Backtesting Strategies Based on Multiple Signals](https://www.nber.org/papers/w21329).
 This protocol does not bundle that paper's code or claim its results for this skill.
 
-Bind each trading-cost assumption to the strategy, scenario or individual trade that supplied it. For a strategy with an explicit cost in basis points per side, apply that rate to each executed side of every variant unless the variant declares a different cost. A separate trade example with per-share slippage and a flat fee can illustrate sensitivity. Report that example independently and use the declared strategy rate for the primary comparison. Where the strategy itself leaves costs open, state the assumption or range.
+Bind each trading-cost assumption to the strategy, scenario or individual trade that supplied it. For a strategy with an explicit cost in basis points per side, apply that rate to each executed side of every variant unless the variant declares a different cost. A separate trade example with per-share slippage and a flat fee can illustrate sensitivity. Report that example independently and use the declared strategy rate for the primary comparison. Use zero modeled trading costs unless the user explicitly requests costs. Disclose the assumption. Never infer a positive stress test from a multiple of zero. Leave a required stress check unverified if its evidence is missing.
 
 For a requested dual-moving-average crossover, run `python -B scripts/crossover_plan.py parameters.json`.
 Supply the integer `fast` and `slow` windows, `fee_bps_per_side`, and the actual

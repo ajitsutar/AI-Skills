@@ -109,8 +109,15 @@ def completed_bar_execution(entry_offset):
             "broker_execution_records_used": False}
 
 
+def _check_costs(slippage_bps, fee_per_share):
+    for amount in (slippage_bps, fee_per_share):
+        if (isinstance(amount, bool) or not isinstance(amount, (int, float))
+                or not math.isfinite(amount) or amount < 0):
+            raise ValueError("Trading costs must be finite nonnegative numbers")
+
+
 def replay(bars, strategy, initial_cash=100000, risk_fraction=0.001,
-           capital_fraction=0.05, slippage_bps=5, fee_per_share=0.005,
+           capital_fraction=0.05, slippage_bps=0, fee_per_share=0,
            lookback=20, opening_bars=3, bar_minutes=5, trade_start=0):
     """One position, one symbol; no leverage, one intraday entry per session.
 
@@ -121,11 +128,12 @@ def replay(bars, strategy, initial_cash=100000, risk_fraction=0.001,
     """
     if not bars or initial_cash <= 0 or not 0 < risk_fraction <= 1 or not 0 < capital_fraction <= 1:
         raise ValueError("Invalid capital or risk configuration")
-    if slippage_bps < 0 or fee_per_share < 0 or lookback < 2 or opening_bars < 1 or bar_minutes <= 0:
+    _check_costs(slippage_bps, fee_per_share)
+    if lookback < 2 or opening_bars < 1 or bar_minutes <= 0:
         raise ValueError("Invalid model settings")
     if not 0 <= trade_start < len(bars):
         raise ValueError("Invalid trade start")
-    if not all(math.isfinite(float(v)) for v in (initial_cash, risk_fraction, capital_fraction, slippage_bps, fee_per_share)):
+    if not all(math.isfinite(float(v)) for v in (initial_cash, risk_fraction, capital_fraction)):
         raise ValueError("Nonfinite model settings")
     slip = slippage_bps / 10000
     cash, peak, max_dd = float(initial_cash), float(initial_cash), 0.0
@@ -254,17 +262,20 @@ def replay(bars, strategy, initial_cash=100000, risk_fraction=0.001,
     return result
 
 
-def walk_forward(bars, strategy, train_bars=60, test_bars=20, **kwargs):
+def walk_forward(bars, strategy, train_bars=60, test_bars=20, *,
+                 slippage_bps=0, fee_per_share=0, **kwargs):
     """Frozen-rule expanding history, nonoverlapping forward windows, one-bar embargo.
 
     There is no optimizer. Each test fold starts flat and resets cash; fold returns
     must not be presented as a continuous portfolio track record.
     """
+    _check_costs(slippage_bps, fee_per_share)
     if train_bars < 2 or test_bars < 2:
         raise ValueError("Invalid fold sizes")
     folds = []
     for start in range(train_bars + 1, len(bars) - test_bars + 1, test_bars):
-        result = replay(bars[:start + test_bars], strategy, trade_start=start, **kwargs)
+        result = replay(bars[:start + test_bars], strategy, trade_start=start,
+                        slippage_bps=slippage_bps, fee_per_share=fee_per_share, **kwargs)
         folds.append({"train_end": bars[start - 2].end.isoformat(), "test_start": bars[start].end.isoformat(),
                       "test_end": bars[start + test_bars - 1].end.isoformat(),
                       **{k: result[k] for k in ("return", "max_drawdown", "closed_trades", "buy_hold_return")}})
@@ -285,6 +296,7 @@ def walk_forward(bars, strategy, train_bars=60, test_bars=20, **kwargs):
         ),
     }
     return {"folds": folds, "selection": "fixed_rules_no_parameter_optimization",
+            "assumptions": {"slippage_bps": slippage_bps, "fee_per_share": fee_per_share},
             "fold_capital_resets": True, "fold_return_summary": summary}
 
 
@@ -292,8 +304,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path)
     parser.add_argument("--strategy", choices=["opening_range_breakout", "sma_trend"], required=True)
-    parser.add_argument("--slippage-bps", type=float, default=5)
-    parser.add_argument("--fee-per-share", type=float, default=0.005)
+    parser.add_argument("--slippage-bps", type=float, default=0, help="Modeled slippage in basis points (default 0)")
+    parser.add_argument("--fee-per-share", type=float, default=0, help="Fee per share per side (default 0)")
     parser.add_argument("--walk-forward", action="store_true")
     args = parser.parse_args()
     bars = read_bars(args.csv)
