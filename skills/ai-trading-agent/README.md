@@ -6,6 +6,10 @@ It fits an investor who wants to inspect a recommendation, a portfolio manager w
 
 **Trading costs default to zero.** New simulations and position sizes use zero commissions, transaction fees, spread penalties, slippage and market impact unless you ask for them. For example, ask for “10 basis points per side” to charge 0.1% on each purchase and sale. Account reviews keep actual fills and charges. Timing, missed trades and liquidity constraints still matter.
 
+## How soon could I have acted on a headline?
+
+[News-Driven Trading](references/news-driven.md) compares the time a story appeared with the time your assistant actually received and scored it. Replay the fictional example offline or use a supported host to monitor a defined window. Review the exact headline, model score, spread, price move and remaining paper budget before approving a simulation. A later quote determines the simulated fill. The journal separates missed opportunities, unfilled requests, open positions and realized results. Live data, a suitable local model and sustained operation depend on the host.
+
 ## Try it on a decision you recognize
 
 After loading the skill, paste this prompt. The example uses fictional holdings and needs no account connection.

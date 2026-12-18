@@ -357,6 +357,13 @@
       "vintage": "Supply only history through each scheduled decision close. Compare from subsequent execution on unseen returns.",
       "missing": "Fail on incomplete inputs, all-flat returns, infeasible bounds or lack of convergence.",
       "portfolio": "Recalculate at each predeclared rebalance close. Model later trades, settlement, costs and out-of-sample returns separately."
+    },
+    "news-driven-paper": {
+      "universe": "Host-verified eligible stocks, unambiguous issuer and identified catalysts during one specified window.",
+      "required_inputs": "Ordered private journal with policy, feed status, original headline, timing, model and title hashes, signed class probabilities, prior reference, executable quotes and paper decisions.",
+      "vintage": "Use the first observed version available after baseline. Retain receipt, scoring, decision and post-approval quote times.",
+      "missing": "Skip unverifiable signals. Cancel reservations on a gap and leave a missing exit unresolved.",
+      "portfolio": "Long-only fixed gross purchase budget, per-entry limit, approval expiry, one outstanding exposure per symbol, single quote entry and timed exit. No recycling."
     }
   },
   "definitions": [
@@ -1942,6 +1949,24 @@
         "resources": {}
       },
       "reference": "references/market-events.md"
+    },
+    {
+      "strategy_id": "news-driven-trading",
+      "strategy_version": "1.0.0",
+      "family": "news-sentiment",
+      "name": "News-Driven Trading",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A favorable new catalyst may precede a further price move if a feasible quote remains available after scoring and approval.",
+      "rule": "Require a positive minus negative probability threshold, fresh first headline, verified eligibility, bounded spread and price rise. Reserve capped principal and simulate a buy only on a later qualifying post-approval ask. Exit at a sufficient bid after the holding period.",
+      "data_contract": "news-driven-paper",
+      "entrypoint": {
+        "script": "scripts/news_driven.py",
+        "operation": "replay",
+        "resources": {}
+      },
+      "reference": "references/news-driven.md"
     }
   ]
 }

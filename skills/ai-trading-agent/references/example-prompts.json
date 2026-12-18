@@ -355,7 +355,8 @@
         "references/news-and-guidance.md",
         "references/halt-review.md",
         "references/portfolio-event-watch.md",
-        "references/portfolio-event-sources.md"
+        "references/portfolio-event-sources.md",
+        "references/news-driven.md"
       ],
       "prompts": [
         {
@@ -385,6 +386,10 @@
         {
           "title": "Audit the news record behind a conclusion",
           "prompt": "For each story used in my sentiment comparison, show the time it became available, its original publisher, the company it actually refers to and the text accessible at the cutoff. Identify repeated, corrected or missing stories."
+        },
+        {
+          "title": "Trace a headline to a possible paper trade",
+          "prompt": "Run the fictional News-Driven Trading example offline. Show when the article was published, received and scored, why a simulation was proposed and what changed while the assistant waited for approval. Explain how much of the paper budget is still available."
         }
       ]
     },
@@ -951,7 +956,10 @@
       "guides": [
         "references/execution-handoff.md",
         "references/host-execution-integration.md",
-        "references/broker-integration.md"
+        "references/broker-integration.md",
+        "references/news-intake.md",
+        "references/news-classifier.md",
+        "references/news-driven.md"
       ],
       "prompts": [
         {
@@ -973,6 +981,10 @@
         {
           "title": "Review old execution records",
           "prompt": "Compare these legacy task and order records with the current format. Trace each migrated identifier and status to its original evidence and flag uncertain mappings."
+        },
+        {
+          "title": "Test a news feed before relying on it",
+          "prompt": "Plan a News-Driven Trading paper window. Compare raw headlines with analyzed push events by publisher ID. Separate heartbeat, coverage, receipt age and decision age. Ask for my budget and risk limits. Demonstrate how the journal handles a correction, a feed gap, a late approval and a missing exit quote. Do not start monitoring or send an order."
         }
       ]
     },

@@ -1,0 +1,108 @@
+{
+  "policy": {
+    "task": "fictional-release",
+    "mode": "paper",
+    "start": "2025-04-08T14:00:00Z",
+    "end": "2025-04-08T14:30:00Z",
+    "settled_at": "2025-04-08T14:00:00Z",
+    "settled_cents": 45000,
+    "budget_cents": 45000,
+    "order_cents": 15000,
+    "increment_milli": 1000,
+    "min_score": 0.6,
+    "max_age_s": 35,
+    "quote_age_s": 2,
+    "reference_age_s": 45,
+    "max_spread_bps": 25,
+    "max_rise_bps": 150,
+    "approval_s": 20,
+    "hold_s": 300,
+    "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "events": [
+    {
+      "type": "ready",
+      "at": "2025-04-08T14:00:00Z"
+    },
+    {
+      "type": "signal",
+      "at": "2025-04-08T14:00:14Z",
+      "article": {
+        "source": "instnews",
+        "article_id": "900000001",
+        "title": "Fictional Quarry raises its full-year outlook",
+        "published_at": "2025-04-08T14:00:10Z",
+        "received_at": "2025-04-08T14:00:12Z",
+        "action": "observed"
+      },
+      "event_key": "quarry.forecast.1",
+      "symbol": "XQZ",
+      "catalyst": "guidance",
+      "eligible": true,
+      "security_id": "fictional-common",
+      "listed_at": "2025-04-08T14:00:00Z",
+      "eligibility_at": "2025-04-08T14:00:12Z",
+      "eligible_until": "2025-04-08T14:30:00Z",
+      "reference_available_at": "2025-04-08T14:00:09Z",
+      "reference_at": "2025-04-08T14:00:08Z",
+      "reference_cents": 2490,
+      "score": {
+        "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title_sha256": "2f358433acb494c95435ad7d2b3ed765582ff4b7a61a45f653a2b480992d184b",
+        "positive": 0.83,
+        "negative": 0.03,
+        "neutral": 0.14,
+        "scored_at": "2025-04-08T14:00:13Z"
+      },
+      "quote": {
+        "at": "2025-04-08T14:00:14Z",
+        "available_at": "2025-04-08T14:00:14Z",
+        "observed": true,
+        "security_id": "fictional-common",
+        "symbol": "XQZ",
+        "bid_cents": 2498,
+        "ask_cents": 2500,
+        "bid_milli": 20000,
+        "ask_milli": 20000,
+        "executable": true
+      }
+    },
+    {
+      "type": "approve",
+      "at": "2025-04-08T14:00:19Z",
+      "proposal": "6462dd6fca27377dcaed5fa4f0851b5317637e7077ab934b4b1a8f6cd10a9aa4"
+    },
+    {
+      "type": "quote",
+      "at": "2025-04-08T14:00:20Z",
+      "quote": {
+        "at": "2025-04-08T14:00:20Z",
+        "available_at": "2025-04-08T14:00:20Z",
+        "observed": true,
+        "security_id": "fictional-common",
+        "symbol": "XQZ",
+        "bid_cents": 2496,
+        "ask_cents": 2498,
+        "bid_milli": 20000,
+        "ask_milli": 4500,
+        "executable": true
+      }
+    },
+    {
+      "type": "quote",
+      "at": "2025-04-08T14:05:20Z",
+      "quote": {
+        "at": "2025-04-08T14:05:20Z",
+        "available_at": "2025-04-08T14:05:20Z",
+        "observed": true,
+        "security_id": "fictional-common",
+        "symbol": "XQZ",
+        "bid_cents": 2530,
+        "ask_cents": 2532,
+        "bid_milli": 20000,
+        "ask_milli": 20000,
+        "executable": true
+      }
+    }
+  ]
+}

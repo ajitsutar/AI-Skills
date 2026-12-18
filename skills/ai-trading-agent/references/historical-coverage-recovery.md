@@ -596,3 +596,168 @@ use a documented conservative upper bound supported by the source rounding rule
 and retain its uncertainty; a policy bound is not an observed reporting date.
 Keep reporting-period eligibility separate from filing acceptance/publication
 availability, and label any approximate-period comparisons explicitly.
+
+## Import separate price layers
+
+Use `scripts/historical_layers.py` for a bounded, local slice after identity review.
+Continue to use `historical_coverage.py` for the expected sessions per security.
+The importer validates declared levels and changes on a supplied calendar.
+It cannot establish historical membership, source truth, action completeness,
+terminal proceeds or executable prices.
+
+```text
+python scripts/historical_layers.py contract.json
+python scripts/historical_layers.py contract.json --experimental
+```
+
+Choose private inputs and output destinations. The CLI reads a UTF-8 JSON
+contract up to 1 MiB and 1–128 named sibling gzip JSONL files up to 64 MiB
+combined compressed and 64 MiB combined expanded. It emits one JSON report
+on stdout. Read only trusted local files. Use `load_layers(contract, members)`
+with a mapping of those exact names to compressed bytes for in-memory use.
+Use a new contract for each cutoff. Pin the contract outside the data package.
+
+### Prepare the contract
+
+The exact fields are shown in the fictional generator below. A witness names
+a retained record with `ref` and its lower-case SHA-256. Provide reviewed US
+sessions in increasing date order with their actual close timestamps, including
+early closes. Keep exchange time zones and holiday evidence. Every timestamp
+must include a known offset and seconds. Supply a unique episode for each
+dated symbol assignment using a half-open interval. A security ID must map to
+one issuer and share class and vice versa. The same symbol may identify another
+security only in a disjoint interval. Keep an alias link for evidence, with a
+separate episode, even when a rename represents the same security.
+
+Each named layer sets one provider, compressed SHA-256, native source witness,
+row count, adjustment vintage and basis (`raw`, `split_adjusted` or
+`distribution_adjusted`). The vintage is the exact snapshot or revision clock.
+Every row must repeat its layer name and role, supply the matching security ID,
+episode and symbol, and document when this exact positive level became available.
+Omit a missing level and report that gap against the original denominator.
+Rows within any one role must be unique by security and session across all files.
+
+- `observed` requires both the row availability and vintage by the requested
+  cutoff. A known price retrieved later needs independent proof of its earlier
+  vintage and availability to qualify. The output `effective_at` enforces the
+  later of those two clocks. Filter again at each historical decision.
+- `later_observation` is a separate retrospective source layer. Use it to
+  measure recovery or explain discrepancies. Never substitute it into a
+  historical decision.
+- `experimental` requires a distribution-adjusted run anchored on its final
+  session. Its full time range is retrospective, including every action needed
+  to construct it. Rows are checked but withheld unless explicitly requested.
+  Use `experimental=True` in Python. Other layers require a null anchor.
+
+A change requires both adjacent sessions on this grid, the same episode and
+partition, and a nonempty `transition_evidence` list on the ending row with
+`transition_available_at`. Verify the entire edge, including flags, action
+ledger, scale, source basis and any class conversion. Use an empty list and
+null time for unreviewed edges. `change_fraction` is the ending level divided
+by its predecessor minus one on that basis. For raw levels this may include a
+split discontinuity. Use only basis-appropriate, reviewed edges.
+`change_available_at` respects both endpoints, the vintage and the review
+clock. Missing edges stay null. Never chain across files, episodes or roles.
+
+Run this example with the scripts directory on the Python import path. The
+source and evidence digests stand in for separately reviewed originals.
+
+```python
+import gzip, hashlib, json
+from historical_layers import load_layers
+
+days = ["2030-01-03", "2030-01-04"]
+witness = {"ref": "fictional/control", "sha256": "a" * 64}
+name = "slice.jsonl.gz"
+identity = dict(security_id="S1", episode="first", symbol="NA")
+rows = [
+    dict(**identity, layer=name, role="observed", date=d, level=80 + 2*i,
+         available_at=d+"T21:01:00Z", transition_evidence=[witness] if i else [],
+         transition_available_at=d+"T21:02:00Z" if i else None)
+    for i, d in enumerate(days)
+]
+data = gzip.compress("".join(json.dumps(r)+"\n" for r in rows).encode(), mtime=0)
+spec = dict(
+    schema_version=1, as_of="2030-01-05T00:00:00Z",
+    calendar_reviewed=True, calendar_evidence=[witness],
+    sessions=[dict(date=d, close_at=d+"T21:00:00Z") for d in days],
+    episodes=[dict(**identity, issuer_id="firm", share_class_id="class",
+                   start_inclusive=days[0], end_exclusive="2030-01-05",
+                   reviewed=True, evidence=[witness])],
+    layers=[dict(name=name, role="observed", provider="fictional", source=witness,
+                 vintage_at="2030-01-04T22:00:00Z", basis="distribution_adjusted",
+                 sha256=hashlib.sha256(data).hexdigest(), rows=2, anchor=None)])
+result = load_layers(spec, {name: data})
+assert abs(result["layers"]["observed"][1]["change_fraction"] - 0.025) < 1e-10
+```
+
+### Compare and reconstruct an isolated segment
+
+These offline Python helpers use a panel with exactly `security_id`, `episode`,
+`provider`, `source` (one witness), `vintage_at`, `role` (one of the two
+observation roles), `basis` and `bars`. A raw bar needs `date`, `open`, `high`,
+`low`, `close`, `volume` with positive values and valid ranges. An adjusted
+control bar needs `date` and `level`. Both comparisons require the same
+security and episode and different provider labels, witness references and
+digests. Independently check original source lineage. Two distributors can
+repackage one upstream feed.
+
+1. Call `check_overlap(candidate, reference, price_tolerance=..., volume_tolerance=..., min_dates=..., scale=1)`.
+   Predeclare independent dates, units, minimum sample size and tolerances as
+   fractions. Both panels must be raw, vary in close and volume, and contain
+   exactly the same selected dates. The scale multiplies only candidate prices.
+   Each absolute relative error above tolerance appears in the result.
+   A single discrepancy fails the comparison. Keep fitting dates separate
+   from validation dates when estimating a scale and never multiply returns by it.
+2. Call `reconstruct(raw, sessions, actions, control=..., tolerance=...)` for one
+   contiguous episode. Supply every reviewed session date in order and an
+   explicit action state on each date after the first with fields `date`,
+   `security_id`, `episode`, `cash` per old share, `split` in new shares per
+   old share and `evidence` (witness list). Verify zero cash and unit split
+   explicitly when there is no action. Do not use an already adjusted input.
+3. The last factor equals one. Multiply the next factor by
+   `(1 - cash / prior_close) / split` to obtain the previous factor, then
+   multiply each raw close by its own factor. The opening ratio equals
+   `open / prior_close * split / (1 - cash / prior_close)`. Conservative
+   diagnostic screens reject cash above 15% of prior close, simultaneous
+   actions, corrected opening moves above 35%, and splits without at least a
+   5% raw opening break, a smaller corrected move and at most 12% residual.
+   These are screening assumptions. Investigate exceptions separately.
+4. Compare adjacent computed ratios to a separate distribution-adjusted
+   control for the same dates. The default relative tolerance is 0.001.
+   An untested run has a null maximum error. Keep `DISAGREEMENT`, `PARTIAL`
+   and `UNTESTED` quarantined. Even `WITHIN_TOLERANCE` is experimental.
+   Preserve the inputs, review terms, control failures and anchor. The tests
+   in `tests/test_historical_layers.py` include a synthetic distribution and
+   split on different dates plus negative cases.
+
+### Recover an archive and verify retention
+
+For missing or delisted symbols, inspect dated exchange directories, issuer
+notices and archived historical releases before trying successor or OTC
+queries. Record the original and query symbols, archived version, native
+member, hash and effective intervals. Require same-class identity evidence
+and matched overlapping controls. Verify listing boundaries separately.
+Reconcile each mapping with the date-coverage audit above. Count missing
+days, unavailable edges, later observations and estimated dates separately.
+Do not infer takeover proceeds or zero losses from the last print.
+
+For a private Parquet source, use a reviewed external adapter to project
+only a bounded date and security partition into the declared JSONL schema.
+Inspect embedded types and flags before conversion. Preserve literal strings
+such as `NA`, avoid automatic null substitution, retain numeric precision
+and reject many-to-many joins. Partition by provider, role, vintage, basis
+and anchor. Reconcile unique keys, counts, exact values, missingness,
+adjustment factors, exclusions and source/member locators against the
+independently retained input. Keep evidence-only candidates separate.
+Never coalesce conflicting observations, estimates or reference marks.
+This helper does not read Parquet or execute an archive's bundled code.
+
+Before authorized cleanup, close writers, verify that the replacement is a
+separate durable copy and open both copies as binary streams. Call
+`verify_copy(original, retained, expected_bytes, expected_sha256)` using
+an independently pinned count and digest. It reads both streams from the
+beginning. For repacked archives verify each original member and recheck
+manifest coverage and all active references separately. A changed projection
+alone cannot replace the raw source. Never remove the last verified original.
+The helper cannot detect two handles to the same inode and performs no deletion.

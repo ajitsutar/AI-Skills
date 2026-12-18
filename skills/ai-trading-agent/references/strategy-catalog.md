@@ -2,6 +2,8 @@
 
 Use the catalog to identify a reusable rule and its exact version before assessing a requested universe. A value factor, the VQM composite that uses it, and an allocator applied to the resulting stocks answer different questions. The catalog identifies each as a component, signal, screen, portfolio, policy or benchmark. A dated private strategy may use several catalog entries. Retain that campaign's original identifier and evidence when mapping it. An alias in the catalog applies to a specific variant and version.
 
+The [News-Driven Trading policy](news-driven.md) uses individual headline arrival times, price checks and a paper budget. The three cross-sectional news sentiment signals remain available for ranking issuers on a different time scale.
+
 ## Discover a definition
 
 Run these commands from the skill directory. They use the local Python standard library.
