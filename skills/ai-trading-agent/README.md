@@ -10,6 +10,8 @@ It fits an investor who wants to inspect a recommendation, a portfolio manager w
 
 [News-Driven Trading](references/news-driven.md) compares the time a story appeared with the time your assistant actually received and scored it. Replay the fictional example offline or use a supported host to monitor a defined window. Review the exact headline, model score, spread, price move and remaining paper budget before approving a simulation. A later quote determines the simulated fill. The journal separates missed opportunities, unfilled requests, open positions and realized results. Live data, a suitable local model and sustained operation depend on the host.
 
+Is waiting for a second report worthwhile? [Compare headline rules](references/news-confirmation.md) on the same stream. See which opportunities disappear when you require independent evidence, how far the price moves while you wait and whether the stock subsequently beats a benchmark. A target cut can disqualify a bullish headline. Missing quotes, feed outages and short sessions stay visible in the report.
+
 ## Try it on a decision you recognize
 
 After loading the skill, paste this prompt. The example uses fictional holdings and needs no account connection.

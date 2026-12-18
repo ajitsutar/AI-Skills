@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "skill_version": "5.28.0",
-  "input_fingerprint_sha256": "dadaea5469ce76a8bc10e486b94dd375d29587788c2852e063c0d51d191db8cc",
-  "input_file_count": 572,
-  "catalog_sha256": "e50e9fdd8d74300f9239618d34c2ffb292e72c516487326269fa8b4c6d199b72",
-  "readme_sha256": "20b2c65b02277e700895f17b9b50a938535f44646c9c397837c4733f4e11d9bb",
-  "examples_sha256": "ff230bb8fd495fcf81bf23d1ea29a7b54e56f5fff6c9c8b8075f82c2da505b32",
+  "skill_version": "5.29.0",
+  "input_fingerprint_sha256": "3bd79f942de8eb80c88e6ec53fa593e82211856d69bae32fff31e640ad834a00",
+  "input_file_count": 580,
+  "catalog_sha256": "e1eb587a38754829ed5081952c53abf0af0dc9c7e24239421f2a69f4ec996290",
+  "readme_sha256": "887b9ad52102c5923cb508527e1828f45cc23e54ea70d73756714d59a467047b",
+  "examples_sha256": "c81ab6f15de8c6c2a4ba29ea4f2b2228fc02383b37805cfe382c3ec354aff524",
   "section_count": 69,
-  "example_count": 328,
+  "example_count": 330,
   "hash_basis": "UTF-8 files with LF/CRLF normalized; excludes generated state and package manifest"
 }

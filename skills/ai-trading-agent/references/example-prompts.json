@@ -356,7 +356,8 @@
         "references/halt-review.md",
         "references/portfolio-event-watch.md",
         "references/portfolio-event-sources.md",
-        "references/news-driven.md"
+        "references/news-driven.md",
+        "references/news-confirmation.md"
       ],
       "prompts": [
         {
@@ -390,6 +391,10 @@
         {
           "title": "Trace a headline to a possible paper trade",
           "prompt": "Run the fictional News-Driven Trading example offline. Show when the article was published, received and scored, why a simulation was proposed and what changed while the assistant waited for approval. Explain how much of the paper budget is still available."
+        },
+        {
+          "title": "Should I wait for a second headline?",
+          "prompt": "Compare the fictional headlines offline. Explain why two copies of one release count only once. Show how a price target cut changes the decision when an analyst keeps a positive rating. Separate signals from requests and paper fills."
         }
       ]
     },
@@ -959,7 +964,9 @@
         "references/broker-integration.md",
         "references/news-intake.md",
         "references/news-classifier.md",
-        "references/news-driven.md"
+        "references/news-driven.md",
+        "references/news-recovery.md",
+        "references/news-outcomes.md"
       ],
       "prompts": [
         {
@@ -985,6 +992,10 @@
         {
           "title": "Test a news feed before relying on it",
           "prompt": "Plan a News-Driven Trading paper window. Compare raw headlines with analyzed push events by publisher ID. Separate heartbeat, coverage, receipt age and decision age. Ask for my budget and risk limits. Demonstrate how the journal handles a correction, a feed gap, a late approval and a missing exit quote. Do not start monitoring or send an order."
+        },
+        {
+          "title": "Measure the price of waiting for evidence",
+          "prompt": "Use my private news journal and quote history. Compare a single headline, independent confirmation and a selective rule at the same event horizon and after each decision. Show the price move while waiting and benchmark excess. Report unmatched cases, incomplete horizons and feed gaps separately. Reconcile the one paper budget and any pending approvals. Do not start a feed or contact a broker."
         }
       ]
     },

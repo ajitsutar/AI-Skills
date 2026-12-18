@@ -1,0 +1,163 @@
+{
+  "policy": {
+    "task": "fictional-confirmation",
+    "mode": "paper",
+    "start": "2025-04-08T14:00:00Z",
+    "end": "2025-04-08T14:30:00Z",
+    "settled_at": "2025-04-08T14:00:00Z",
+    "settled_cents": 45000,
+    "budget_cents": 45000,
+    "order_cents": 15000,
+    "increment_milli": 1000,
+    "min_score": 0.6,
+    "max_age_s": 35,
+    "quote_age_s": 2,
+    "reference_age_s": 45,
+    "max_spread_bps": 25,
+    "max_rise_bps": 150,
+    "approval_s": 20,
+    "hold_s": 300,
+    "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "events": [
+    {
+      "type": "ready",
+      "at": "2025-04-08T14:00:00Z"
+    },
+    {
+      "type": "signal",
+      "at": "2025-04-08T14:00:14Z",
+      "article": {
+        "source": "instnews",
+        "article_id": "900000001",
+        "title": "Fictional Quarry raises its full-year outlook",
+        "published_at": "2025-04-08T14:00:10Z",
+        "received_at": "2025-04-08T14:00:12Z",
+        "action": "observed"
+      },
+      "event_key": "quarry.forecast.1",
+      "symbol": "XQZ",
+      "catalyst": "guidance",
+      "eligible": true,
+      "security_id": "fictional-common",
+      "listed_at": "2025-04-08T14:00:00Z",
+      "eligibility_at": "2025-04-08T14:00:12Z",
+      "eligible_until": "2025-04-08T14:30:00Z",
+      "reference_available_at": "2025-04-08T14:00:09Z",
+      "reference_at": "2025-04-08T14:00:08Z",
+      "reference_cents": 2490,
+      "score": {
+        "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title_sha256": "2f358433acb494c95435ad7d2b3ed765582ff4b7a61a45f653a2b480992d184b",
+        "positive": 0.83,
+        "negative": 0.03,
+        "neutral": 0.14,
+        "scored_at": "2025-04-08T14:00:13Z"
+      },
+      "quote": {
+        "at": "2025-04-08T14:00:14Z",
+        "available_at": "2025-04-08T14:00:14Z",
+        "observed": true,
+        "security_id": "fictional-common",
+        "symbol": "XQZ",
+        "bid_cents": 2498,
+        "ask_cents": 2500,
+        "bid_milli": 20000,
+        "ask_milli": 20000,
+        "executable": true
+      },
+      "context": {
+        "assessed_at": "2025-04-08T14:00:12Z",
+        "evidence": "review-a",
+        "instrument": "common_stock",
+        "issuer_verified": true,
+        "topic": "forecast-quarry",
+        "origin": "issuer",
+        "material": true,
+        "conflict": false,
+        "analyst": false,
+        "rating": "none",
+        "target": "none"
+      }
+    },
+    {
+      "type": "signal",
+      "at": "2025-04-08T14:01:14Z",
+      "article": {
+        "source": "instnews",
+        "article_id": "900000002",
+        "title": "Independent channel checks support stronger orders for Fictional Quarry",
+        "published_at": "2025-04-08T14:01:10Z",
+        "received_at": "2025-04-08T14:01:12Z",
+        "action": "observed"
+      },
+      "event_key": "quarry.checks.1",
+      "symbol": "XQZ",
+      "catalyst": "guidance",
+      "eligible": true,
+      "security_id": "fictional-common",
+      "listed_at": "2025-04-08T14:00:00Z",
+      "eligibility_at": "2025-04-08T14:01:12Z",
+      "eligible_until": "2025-04-08T14:30:00Z",
+      "reference_available_at": "2025-04-08T14:01:09Z",
+      "reference_at": "2025-04-08T14:01:08Z",
+      "reference_cents": 2500,
+      "score": {
+        "model_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "title_sha256": "8fd1725cfa0a2726e37625ab467451b250d20032aa0772c4a5f7523e8d774be7",
+        "positive": 0.83,
+        "negative": 0.03,
+        "neutral": 0.14,
+        "scored_at": "2025-04-08T14:01:13Z"
+      },
+      "quote": {
+        "at": "2025-04-08T14:01:14Z",
+        "available_at": "2025-04-08T14:01:14Z",
+        "observed": true,
+        "security_id": "fictional-common",
+        "symbol": "XQZ",
+        "bid_cents": 2508,
+        "ask_cents": 2510,
+        "bid_milli": 20000,
+        "ask_milli": 20000,
+        "executable": true
+      },
+      "context": {
+        "assessed_at": "2025-04-08T14:01:12Z",
+        "evidence": "review-b",
+        "instrument": "common_stock",
+        "issuer_verified": true,
+        "topic": "forecast-quarry",
+        "origin": "channel",
+        "material": true,
+        "conflict": false,
+        "analyst": false,
+        "rating": "none",
+        "target": "none"
+      }
+    }
+  ],
+  "rules": {
+    "raw": {
+      "mode": "control",
+      "window_s": null,
+      "strong_score": null
+    },
+    "screen": {
+      "mode": "first",
+      "window_s": null,
+      "strong_score": null
+    },
+    "pair": {
+      "mode": "corroborated",
+      "window_s": 180,
+      "strong_score": null
+    },
+    "hybrid": {
+      "mode": "selective",
+      "window_s": 180,
+      "strong_score": 0.9
+    }
+  },
+  "paper_rule": "hybrid"
+}

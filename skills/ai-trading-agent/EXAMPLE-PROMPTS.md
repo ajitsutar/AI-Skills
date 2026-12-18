@@ -343,7 +343,7 @@ Investors running a first stock screen. [research campaign](references/research-
 
 ### Follow news, earnings and guidance
 
-Investors monitoring holdings. [news and guidance](references/news-and-guidance.md) · [halt review](references/halt-review.md) · [portfolio event watch](references/portfolio-event-watch.md) · [portfolio event sources](references/portfolio-event-sources.md) · [news driven](references/news-driven.md)
+Investors monitoring holdings. [news and guidance](references/news-and-guidance.md) · [halt review](references/halt-review.md) · [portfolio event watch](references/portfolio-event-watch.md) · [portfolio event sources](references/portfolio-event-sources.md) · [news driven](references/news-driven.md) · [news confirmation](references/news-confirmation.md)
 
 #### Build a source list for my watchlist
 
@@ -376,6 +376,10 @@ Investors monitoring holdings. [news and guidance](references/news-and-guidance.
 #### Trace a headline to a possible paper trade
 
 > Run the fictional News-Driven Trading example offline. Show when the article was published, received and scored, why a simulation was proposed and what changed while the assistant waited for approval. Explain how much of the paper budget is still available.
+
+#### Should I wait for a second headline?
+
+> Compare the fictional headlines offline. Explain why two copies of one release count only once. Show how a price target cut changes the decision when an analyst keeps a positive rating. Separate signals from requests and paper fills.
 
 
 <a name="topic-analysts-and-information"></a>
@@ -838,7 +842,7 @@ Readers working with intraday timestamps. [short term trading](references/short-
 
 ### Read order evidence and recover safely
 
-Readers reviewing host and broker records. [execution handoff](references/execution-handoff.md) · [host execution integration](references/host-execution-integration.md) · [broker integration](references/broker-integration.md) · [news intake](references/news-intake.md) · [news classifier](references/news-classifier.md) · [news driven](references/news-driven.md)
+Readers reviewing host and broker records. [execution handoff](references/execution-handoff.md) · [host execution integration](references/host-execution-integration.md) · [broker integration](references/broker-integration.md) · [news intake](references/news-intake.md) · [news classifier](references/news-classifier.md) · [news driven](references/news-driven.md) · [news recovery](references/news-recovery.md) · [news outcomes](references/news-outcomes.md)
 
 #### Check a handoff end to end
 
@@ -863,6 +867,10 @@ Readers reviewing host and broker records. [execution handoff](references/execut
 #### Test a news feed before relying on it
 
 > Plan a News-Driven Trading paper window. Compare raw headlines with analyzed push events by publisher ID. Separate heartbeat, coverage, receipt age and decision age. Ask for my budget and risk limits. Demonstrate how the journal handles a correction, a feed gap, a late approval and a missing exit quote. Do not start monitoring or send an order.
+
+#### Measure the price of waiting for evidence
+
+> Use my private news journal and quote history. Compare a single headline, independent confirmation and a selective rule at the same event horizon and after each decision. Show the price move while waiting and benchmark excess. Report unmatched cases, incomplete horizons and feed gaps separately. Reconcile the one paper budget and any pending approvals. Do not start a feed or contact a broker.
 
 
 <a name="topic-market-evidence"></a>

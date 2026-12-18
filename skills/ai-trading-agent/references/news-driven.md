@@ -2,6 +2,8 @@
 
 Use this long-only **paper** policy to test a specific question. After the assistant receives a favorable corporate headline, scores it and gets approval, is there still an executable price inside the user's limits? The catalog identifier is `news-driven-trading` version `1.0.0`. Sentiment measures tone. The paper replay makes no prediction about profitability.
 
+For regular-session common stocks, the optional [comparison workflow](news-confirmation.md) adds independent confirmation, materiality and analyst checks, one entry per security per day and a shadow control. It shares the paper approval and budget engine. Use [feed recovery](news-recovery.md) for interrupted polling and [matched outcomes](news-outcomes.md) to assess the cost of waiting in price terms. Keep the original replay for the unchanged catalog contract.
+
 ## Try the fictional example offline
 
 Run from the skill directory with Python 3.10 or later. No model, account or network is needed for this replay.
