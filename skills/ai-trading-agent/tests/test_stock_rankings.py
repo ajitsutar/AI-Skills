@@ -126,6 +126,115 @@ class StockRankingsTests(unittest.TestCase):
         self.assertEqual(r["exclusions"], [dict(symbol="SYN0", reason="SAME_ISSUER")])
         self.assertFalse(r["execution_authorized"])
 
+    def test_skipped_return_and_beta_use_separate_endpoints(self):
+        doc = case("beta-adjusted-momentum", [[100]*5 + [125, 131.25], [100]*5 + [115, 143.75]],
+                   lookback=6, skip=1, beta_days=2, top_k=2)
+        doc["benchmark"] = [100]*5 + [110, 110]
+        r = sr.evaluate(doc)
+        self.assertEqual((r["return_start"], r["return_end"]), (DATES[0], DATES[5]))
+        self.assertEqual((r["beta_start"], r["beta_end"]), (DATES[4], DATES[6]))
+        self.assertEqual(r["earliest_entry"], "NEXT_SESSION")
+        self.assertFalse(r["execution_authorized"])
+        # Market returns 10%, 0%. Stock returns 25%, 5% and 15%, 25%.
+        self.assertEqual([x["factors"]["beta"] for x in r["ranking"]], [-1, 2])
+        self.assertEqual([x["score"] for x in r["ranking"]], [.25, .05])
+        self.assertEqual(r["ranking"][0]["factors"]["market_contribution"], -.1)
+        doc["parameters"]["skip"] = 0
+        self.assertEqual([x["score"] for x in sr.evaluate(doc)["ranking"]], [.5375, .1125])
+
+    def test_pair_mask_excludes_both_edges_of_each_market_or_stock_gap(self):
+        doc = case("beta-adjusted-momentum", [[100, 125, None, 100, 120, 120, 174]],
+                   lookback=6, skip=1, beta_days=6, min_pairs=2, top_k=1)
+        doc["benchmark"] = [100, 110, 99, 99, None, 110, 132]
+        r = sr.evaluate(doc)
+        f = r["selected"][0]["factors"]
+        # Only the first and last intervals survive. Slope = (.45-.25)/(.2-.1).
+        self.assertEqual(f["paired_count"], 2)
+        self.assertEqual((f["stock_gap_ends"], f["benchmark_gap_ends"]), (DATES[2:4], DATES[4:6]))
+        self.assertEqual((f["beta"], f["primary_return"], f["benchmark_return"]), (2, .2, .1))
+        self.assertEqual(r["selected"][0]["score"], 0)
+        doc["stocks"][0]["prices"][6] = 162
+        self.assertEqual(sr.evaluate(doc)["selected"][0]["score"], .1)
+        del doc["parameters"]["min_pairs"]
+        r = sr.evaluate(doc)
+        self.assertEqual((r["status"], r["min_pairs"]), ("NO_QUALIFIERS", 6))
+        self.assertEqual(r["exclusions"][0]["reason"], "INSUFFICIENT_PAIRS")
+        self.assertEqual(r["exclusions"][0]["factors"]["paired_count"], 2)
+
+    def test_paired_endpoint_and_constant_exclusions_are_explicit(self):
+        doc = case("beta-adjusted-momentum", [[100]*5 + [125, 131.25], [100]*7],
+                   lookback=6, skip=1, beta_days=2, top_k=2)
+        doc["benchmark"] = [100]*5 + [110, 110]
+        self.assertEqual(sr.evaluate(doc)["exclusions"][0]["reason"], "CONSTANT_STOCK_RETURNS")
+        for series in ["stock", "benchmark"]:
+            for pos in (0, 5, 6):
+                bad = deepcopy(doc)
+                levels = bad["benchmark"] if series == "benchmark" else bad["stocks"][0]["prices"]
+                levels[pos] = None
+                r = sr.evaluate(bad)
+                self.assertFalse(r["selected"])
+                self.assertEqual(r["exclusions"][0]["reason"], "MISSING_ENDPOINT_OR_CUTOFF")
+        doc["benchmark"] = [1, 2, 4, 8, 16, 32, 64]
+        self.assertEqual({x["reason"] for x in sr.evaluate(doc)["exclusions"]},
+                         {"CONSTANT_BENCHMARK_RETURNS"})
+
+    def test_paired_screen_rejects_invalid_data_even_on_unpaired_intervals(self):
+        doc = case("beta-adjusted-momentum", [[100, 125, None, 100, 120, 120, 174]],
+                   lookback=6, skip=1, beta_days=6, min_pairs=2, top_k=1)
+        doc["benchmark"] = [100, 110, 99, 99, None, 110, 132]
+        for value in (True, "2", 1, 0, 7, None):
+            with self.assertRaises(ValueError):
+                sr.evaluate(dict(doc, parameters=dict(doc["parameters"], min_pairs=value)))
+        for value in (True, "3", 0, -1, float("nan"), float("inf")):
+            bad = deepcopy(doc)
+            bad["stocks"][0]["prices"][4] = value
+            with self.assertRaises(ValueError):
+                sr.evaluate(bad)
+
+    def test_strict_screen_checks_all_references_and_ranks_the_weakest_lead(self):
+        doc = case("multi-benchmark-strength", [[100]*5 + [120, 138], [100]*5 + [100, 130],
+                                                 [100]*5 + [120, 132], [100]*5 + [90, 125]],
+                   horizons=[6, 1], top_k=3)
+        doc["benchmarks"] = {"IDXB": [100]*5 + [120, 126], "IDXA": [100]*5 + [110, 121]}
+        r = sr.evaluate(doc)
+        self.assertEqual([(v["horizon"], v["start"], v["strongest"]) for v in r["comparisons"]],
+                         [(1, DATES[-2], "IDXA"), (6, DATES[0], "IDXB")])
+        self.assertEqual([v["score"] for v in r["selected"]], [.05, .04])
+        self.assertEqual([v["factors"]["weakest_benchmark"] for v in r["selected"]], ["IDXA", "IDXB"])
+        self.assertEqual(r["selected"][0]["factors"]["returns"], [.15, .38])
+        self.assertEqual([v["factors"]["minimum_excess"] for v in r["exclusions"]], [0, -.01])
+        self.assertEqual(r["pool_size"], 4)
+        doc["stocks"].reverse()
+        doc["parameters"]["horizons"].reverse()
+        doc["benchmarks"] = dict(reversed(list(doc["benchmarks"].items())))
+        self.assertEqual(sr.evaluate(doc), r)
+        doc["stocks"] = doc["stocks"][:2]
+        self.assertEqual(sr.evaluate(doc)["status"], "NO_QUALIFIERS")
+
+    def test_strict_screen_negative_returns_ties_and_issuer_deduplication(self):
+        doc = case("multi-benchmark-strength", [[100]*6 + [95]] * 3,
+                   horizons=[3, 1], top_k=3)
+        doc["stocks"][1]["issuer_id"] = "COMPANY0"
+        doc["benchmarks"] = {"REFZ": [200]*6 + [180], "REFA": [100]*6 + [90]}
+        r = sr.evaluate(doc)
+        self.assertEqual([v["symbol"] for v in r["ranking"]], ["SYN0", "SYN2"])
+        self.assertEqual(r["exclusions"][0]["reason"], "SAME_ISSUER")
+        f = r["selected"][0]["factors"]
+        self.assertEqual((f["weakest_horizon"], f["weakest_benchmark"], f["minimum_excess"]),
+                         (1, "REFA", .05))
+
+    def test_strict_screen_requires_distinct_lags_and_complete_references(self):
+        path = [100]*7
+        doc = case("multi-benchmark-strength", [path], horizons=[3, 1], top_k=1)
+        doc["benchmarks"] = {"X": path, "Y": path}
+        for horizons in ([1], [1, 1], [0, 3], [3, True], [2, 7], [2, 1.5], [1, []], None):
+            with self.assertRaises(ValueError):
+                sr.evaluate(dict(doc, parameters=dict(doc["parameters"], horizons=horizons)))
+        for refs in ({"X": path}, {"X": path, " Y": path}, {"X": path, "Y": path[:-1]},
+                     {"X": path, "Y": [100, None]+[100]*5}, [path, path], None):
+            with self.assertRaises(ValueError):
+                sr.evaluate(dict(doc, benchmarks=refs))
+
     def test_validation_does_not_silently_shrink_the_universe(self):
         base = case("recent-return", [[1] * 7, [2] * 7], top_k=1, lookback=2)
         for key, bad in (("lookback", 7), ("top_k", True), ("lookback", 0), ("other", 1)):

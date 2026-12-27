@@ -9,8 +9,8 @@ Run `python -B scripts/stock_rankings.py INPUT.json` from the skill folder. The 
 - `source` is a nonempty, trimmed printable label for the retained evidence. Keep membership, listing histories and any exclusions as known at the decision. A present-day list used in the past can bias the results.
 - `sessions` contains 2 to 5,000 consecutive XNYS regular session dates in ascending YYYY-MM-DD order. `as_of` is the final date. The bundled historical calendar works offline. Other dates need compatible coverage from `exchange_calendars`. The caller must verify the latest completed close and when data became available. Future dates are hypothetical.
 - `stocks` is a nonempty array of up to 50,000 rows. Give each security a unique uppercase `symbol` (1–16 letters, digits, dots or hyphens, starting with a letter), a stable `issuer_id` (1–80 uppercase letters, digits, dots, colons, underscores or hyphens, starting with a letter or digit) and `prices`. Use a continuous history on a consistent split- and dividend-adjusted basis. Check corporate actions, stale quotes, exceptional jumps and reused symbols before ranking.
-- Supply one positive price per session in every price array. The two turnover methods also require row arrays `raw_close` in USD and `volume` in shares on the same unadjusted basis. The two benchmark methods require a single top-level `benchmark` array of aligned total-return levels. Omit unrelated fields.
-- Use finite JSON numbers with at most 24 significant digits and 24 fractional places. Prices and benchmark levels range from 1e-12 through 1e15. Volume and the minimum raw price range from zero through 1e15. Inputs such as nulls, duplicate keys, missing sessions and truncated histories fail the request. The CLI accepts a regular non-symlink file up to 128 MiB.
+- Supply one positive price per session in every price array, subject to the gap rule below. The two turnover methods also require row arrays `raw_close` in USD and `volume` in shares on the same unadjusted basis. Durable strength, beta leadership and beta-adjusted momentum require one top-level `benchmark` array of aligned total-return levels. Multi-benchmark strength takes a `benchmarks` object. Omit unrelated fields.
+- Use finite JSON numbers with at most 24 significant digits and 24 fractional places. Prices and benchmark levels range from 1e-12 through 1e15. Volume and the minimum raw price range from zero through 1e15. Duplicate keys, missing sessions and truncated histories fail the request. Only beta-adjusted momentum accepts explicit `null` observations. The CLI accepts a regular non-symlink file up to 128 MiB.
 - Choose `strategy` from the table. Supply exactly its `parameters`. Session lags count back from the final close. A return with `lookback=L` and `skip=S` divides the close S sessions ago by the close L sessions ago and subtracts one. Without a skip, use today's close as the numerator.
 
 ## Methods
@@ -21,10 +21,12 @@ Run `python -B scripts/stock_rankings.py INPUT.json` from the skill folder. The 
 | `trend-persistence` | `lookback, skip, liquidity_days, pool_size, min_price, secondary, average_days, weights, top_k` | Which liquid stocks gained over two intervals with frequent positive days and still trade above trend? |
 | `durable-strength` | `lookback, skip, medium, short, block_days, blocks, top_k` | Does return strength coincide with repeated wins over a benchmark? |
 | `beta-leadership` | `lookback, skip, medium, short, beta_days, top_k` | Which leaders also rank highly on recent returns and market sensitivity? |
+| `beta-adjusted-momentum` | `lookback, skip, beta_days, top_k` and optional `min_pairs` | How much return remains after subtracting the estimated market contribution? |
+| `multi-benchmark-strength` | `horizons, top_k` | Which stocks beat every benchmark at every horizon and retained the largest minimum lead? |
 | `rebound-rank` | `lookback, medium, short, top_k` | Which long-term laggards rank better in recent intervals? |
 | `recent-return` | `lookback, top_k` | Which stocks gained most or lost least over a single interval? |
 
-Except for `min_price` and `weights`, parameters are positive integers. A skip can be zero. Require short < medium < lookback, skip < lookback and, where applicable, skip < secondary < lookback. Each lag and the product of block length and count must be smaller than the session count. Turnover and moving average windows count closes, including the last. The average window and beta return count must each be at least two. Supply up to 50,000 for pool size and top count.
+Except for `min_price`, `horizons` and `weights`, parameters are positive integers. A skip can be zero. Require short < medium < lookback, skip < lookback and, where applicable, skip < secondary < lookback. Each lag and the product of block length and count must be smaller than the session count. Turnover and moving average windows count closes, including the last. The average window and beta return count must each be at least two. Supply up to 50,000 for pool size and top count.
 
 **Turnover filters.** Multiply each unadjusted close by share volume. Require the last raw close to meet the price floor. Keep up to `pool_size` security lines by highest turnover statistic, resolving ties alphabetically. The skip method uses the trailing arithmetic mean, which must be positive. Rank the pool on the skipped return. Take the requested fraction of the final issuer list rounded up to the next whole name. Use 1 through 10,000 basis points.
 
@@ -35,6 +37,53 @@ The persistence method requires positive turnover on every trailing observation 
 Beta leadership first combines the percentile ranks of unskipped medium and short returns and the slope of daily simple stock returns on benchmark returns with an intercept over `beta_days` returns. Higher beta ranks higher. A constant benchmark return makes beta unavailable. Rank this combined score again. Average that rank with the ranks of the skipped lookback and unskipped medium returns. This emphasizes medium-term strength twice. The `inner_rank_sum` field reports the sum of the three one-based midranks before reranking.
 
 **Other screens.** Rebound averages the percentile ranks of the negative lookback return and the two unskipped medium and short returns. It favors weaker long-term performance and stronger recent performance without requiring an outright loss or gain. Recent return simply ranks on the unskipped lookback return.
+
+## Beta-adjusted momentum
+
+For each stock, calculate its skipped cumulative return and the benchmark's return over the same `return_start` and `return_end`. Subtract `market_contribution = beta × benchmark_return` from the stock's `primary_return`. Rank the differences from high to low. These are historical decimal returns adjusted for one estimated market exposure. They do not establish alpha.
+
+Estimate beta separately over the final `beta_days` daily returns through the decision close, including the skip period. The output dates `beta_start` and `beta_end` identify the first and last closes used to define that window. On each adjacent session pair, calculate simple returns for both series. Use the slope from a regression with an intercept, dividing the sum of paired centered cross-products by the sum of paired squared benchmark deviations. Negative slopes are allowed. Short samples and low benchmark variance can make estimates unstable.
+
+An explicit `null` removes each affected daily interval from **both** series. Never bridge a gap. The factors `stock_gap_ends` and `benchmark_gap_ends` list the ending session of each affected interval within the beta window. An interval may appear on both lists. The slope uses the remaining `paired_count` intervals. Require every interval by default. To permit gaps, set `min_pairs` from 2 through `beta_days` before screening. Exclude a row for either missing cumulative endpoint, a missing decision close, insufficient pairs or a constant paired return series. Malformed prices still fail the request.
+
+This fictional stock gained 25% through April 4. The benchmark gained 10%. The last two daily returns through April 5 were 25% and 5% for the stock and 10% and 0% for the benchmark. The slope is 2, so the adjusted score is 0.05. Two pairs illustrate the arithmetic only.
+
+```json
+{
+  "strategy": "beta-adjusted-momentum",
+  "source": "Fictional adjusted prices",
+  "as_of": "2024-04-05",
+  "sessions": ["2024-04-03", "2024-04-04", "2024-04-05"],
+  "parameters": {"lookback": 2, "skip": 1, "beta_days": 2, "top_k": 1},
+  "benchmark": [100, 110, 110],
+  "stocks": [{"symbol": "SYNA", "issuer_id": "ISS1", "prices": [100, 125, 131.25]}]
+}
+```
+
+## Multi-benchmark strength
+
+Give 2–32 distinct positive session lags in `horizons` and 2–32 benchmark arrays in `benchmarks`. Each distinct reference label follows the same character rules as an issuer ID. Check that the labels identify the intended series and that all histories share the same dates and return basis. Every array must be complete.
+
+Calculate cumulative returns through the decision close. At each horizon the stock must strictly beat the strongest benchmark, which means it beats every reference. The score is the smallest stock return minus benchmark return across all comparisons. A tie or loss excludes the stock. A passing stock may still have lost money. Overlapping horizons share observations.
+
+The output `comparisons` lists benchmark returns by increasing lag. Stock `factors.returns` follow that order. The fields `weakest_horizon`, `weakest_benchmark` and `minimum_excess` identify the binding comparison. Ties use the shortest lag and then alphabetical benchmark label. Both screens use exact fractions before rounding output.
+
+In this fictional example SYNA gains 15% and 38% against the strongest returns of 10% and 26%. Its smaller lead of five percentage points beats SYNB's four-point minimum.
+
+```json
+{
+  "strategy": "multi-benchmark-strength",
+  "source": "Fictional adjusted prices",
+  "as_of": "2024-04-05",
+  "sessions": ["2024-04-03", "2024-04-04", "2024-04-05"],
+  "parameters": {"horizons": [1, 2], "top_k": 1},
+  "benchmarks": {"IDXA": [100, 110, 121], "IDXB": [100, 120, 126]},
+  "stocks": [
+    {"symbol": "SYNA", "issuer_id": "ISS1", "prices": [100, 120, 138]},
+    {"symbol": "SYNB", "issuer_id": "ISS2", "prices": [100, 100, 130]}
+  ]
+}
+```
 
 ## Output and example
 

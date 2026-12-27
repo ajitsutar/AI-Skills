@@ -364,6 +364,34 @@
       "vintage": "Use the first observed version available after baseline. Retain receipt, scoring, decision and post-approval quote times.",
       "missing": "Skip unverifiable signals. Cancel reservations on a gap and leave a missing exit unresolved.",
       "portfolio": "Long-only fixed gross purchase budget, per-entry limit, approval expiry, one outstanding exposure per symbol, single quote entry and timed exit. No recycling."
+    },
+    "beta-adjusted-momentum": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Session-aligned adjusted stock and benchmark closes. Set the lookback, skip, beta window, minimum pair count when needed, and selection count.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Use only valid paired intervals. Exclude undefined slopes, missing return endpoints and insufficient pairs. Never join returns across gaps.",
+      "portfolio": "Ranked screen only. Register the universe, portfolio weights, turnover and execution separately."
+    },
+    "multi-benchmark-strength": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Aligned adjusted stock and benchmark closes for at least two named benchmarks and at least two distinct session lags. Supply a selection count.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "All comparisons are required. Do not silently shorten the history or drop a benchmark to admit an issuer.",
+      "portfolio": "A historical qualification screen. Register a separate portfolio and timing rule before measuring returns."
+    },
+    "overlapping-sleeves": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Common dated sleeve targets with explicit cash and relative position units, sleeve budgets, a total budget and stable security and issuer mapping.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Reject conflicting identities, duplicate rows in one sleeve, misaligned dates or overallocated budgets. Retain cash explicitly.",
+      "portfolio": "A target calculation. Align price conventions and verify limits on the combined exposure before simulating trades."
+    },
+    "bounded-inverse-volatility": {
+      "universe": "Caller-supplied dated population with verified identities where applicable.",
+      "required_inputs": "Positive finite volatilities on a common scale for unique names, with optional equity budget and position bounds. Record the estimation window and data vintage separately.",
+      "vintage": "Use only observations available by the decision. Verify current eligibility and mark retrospective histories.",
+      "missing": "Reject invalid volatility and infeasible bounds. Do not rebalance the residual by renormalizing clipped weights.",
+      "portfolio": "Pre-fee target weights and residual cash only. Treat a per-position floor separately from any post-trade cash requirement."
     }
   },
   "definitions": [
@@ -1967,6 +1995,87 @@
         "resources": {}
       },
       "reference": "references/news-driven.md"
+    },
+    {
+      "strategy_id": "beta-adjusted-momentum",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "Beta-adjusted momentum",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A recent gain may reflect the stock’s sensitivity to the market. Removing that contribution may change the ranking.",
+      "rule": "Estimate the slope with an intercept on paired adjacent daily returns through the decision. Subtract beta times the benchmark return from the stock return over the same skipped interval. Rank the differences from highest to lowest.",
+      "data_contract": "beta-adjusted-momentum",
+      "entrypoint": {
+        "script": "scripts/stock_rankings.py",
+        "operation": "evaluate:beta-adjusted-momentum",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-rankings.md"
+    },
+    {
+      "strategy_id": "multi-benchmark-strength",
+      "strategy_version": "1.0.0",
+      "family": "momentum",
+      "name": "Outperformance across benchmarks and horizons",
+      "kind": "screen",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "A strict comparison across several references can identify stocks whose lead survives changes in benchmark or horizon.",
+      "rule": "At each supplied lag compare the stock return with every benchmark return. Require every difference to be strictly positive and rank survivors by their smallest difference, highest first.",
+      "data_contract": "multi-benchmark-strength",
+      "entrypoint": {
+        "script": "scripts/stock_rankings.py",
+        "operation": "evaluate:multi-benchmark-strength",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/stock-rankings.md"
+    },
+    {
+      "strategy_id": "overlapping-sleeves",
+      "strategy_version": "1.0.0",
+      "family": "allocation",
+      "name": "Portfolio weights across overlapping sleeves",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "The same security in multiple allocations can produce more issuer exposure than any single allocation suggests.",
+      "rule": "Weight each position by its share of its sleeve and the sleeve’s share of the total budget. Add contributions by security. Show issuer exposure, sleeve cash and unassigned budget.",
+      "data_contract": "overlapping-sleeves",
+      "entrypoint": {
+        "script": "scripts/portfolio_methods.py",
+        "operation": "evaluate:overlapping-sleeves",
+        "resources": {
+          "profiles/xnys-historical-sessions.json": "f04de507f3bbf286ae00ae874cdc9759b08e33e882ace3c01701a7305771ac33",
+          "profiles/america-new-york-zone.json": "4a624dca5f2b043119962d25ddd580d9666c7ad6869c849d0b20aa60b8519c71"
+        }
+      },
+      "reference": "references/portfolio-methods.md"
+    },
+    {
+      "strategy_id": "bounded-inverse-volatility",
+      "strategy_version": "1.0.0",
+      "family": "allocation",
+      "name": "Inverse volatility with allocation bounds",
+      "kind": "policy",
+      "status": "implemented",
+      "aliases": [],
+      "hypothesis": "Minimum and maximum weights may limit the concentration or fragmentation of an inverse-volatility allocation.",
+      "rule": "Choose one multiplier so that its ratio to each volatility, bounded by the supplied per-name floor and cap, sums to the equity budget.",
+      "data_contract": "bounded-inverse-volatility",
+      "entrypoint": {
+        "script": "scripts/monthly_experiment.py",
+        "operation": "weights",
+        "resources": {}
+      },
+      "reference": "references/monthly-portfolio-validation.md"
     }
   ]
 }

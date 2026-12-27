@@ -1081,6 +1081,14 @@
         {
           "title": "Compare liquidity filters",
           "prompt": "Compare mean and median dollar volume over my chosen dates. Which companies move in or out of the pool, and what impact does that have on skipped momentum?"
+        },
+        {
+          "title": "Separate price strength from market exposure",
+          "prompt": "Rank these stocks by skipped return after adjusting for market beta. Show both return dates, the benchmark contribution, the paired observation count and every omitted interval."
+        },
+        {
+          "title": "Find the smallest lead",
+          "prompt": "Which stocks beat every supplied benchmark over every requested horizon? Exclude ties. Show the weakest comparison for each qualifier and explain any exclusions."
         }
       ]
     },
@@ -1272,6 +1280,10 @@
         {
           "title": "Keep a large experiment reviewable",
           "prompt": "Run my specified large calculation using the retained data and storage budget. Return a compact record of inputs, code identity, parameters, outputs and missing evidence that another reader can verify."
+        },
+        {
+          "title": "Test the equity budget against position limits",
+          "prompt": "Use these volatility estimates to target a 92% equity allocation across four assets. Require at least 9% and at most 34% per asset. Report any binding constraints, cash and the feasibility check."
         }
       ]
     },
@@ -2196,6 +2208,10 @@
         {
           "title": "Reconstruct eligibility",
           "prompt": "Check every backup candidate since its anchor date. Distinguish an observed breach from an unresolved price gap and show how either affects selection."
+        },
+        {
+          "title": "Combine portfolios that share holdings",
+          "prompt": "Use my dated sleeve budgets and relative position units. Show how much each sleeve contributes to every security, add up issuer exposure across share classes and reconcile all cash."
         }
       ]
     },

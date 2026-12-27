@@ -73,6 +73,47 @@ Choose `factor-sleeves`. Supply `groups` and `stocks` with comparable numeric `q
 
 Value takes ALFA. Quality skips ALFA, takes BRAVO and leaves one slot unfilled.
 
+## Overlapping sleeves
+
+Choose `overlapping-sleeves` to combine independent long-only targets for the same decision date. A security may appear in several sleeves. Sum its contributions and check the resulting issuer exposure before applying any portfolio limits.
+
+- Supply a positive integer `total_units` for the portfolio budget and a nonempty `sleeves` array. Each sleeve requires a unique `sleeve_id`, the same `as_of` as the portfolio, and positive `units` in the portfolio's budget scale. The method rejects an excess over the total. Unassigned budget remains cash.
+- Within each sleeve, supply `positions` and explicit `cash_units`, including zero when fully invested. Use **relative units** for position and cash amounts on a scale of your choice within that sleeve. Use integer units up to 10¹⁸ per input. Position units must be positive, and cash units may be zero or positive. An empty positions list requires positive cash units. Never omit missing holdings and normalize the remainder.
+- For each position supply `symbol`, `security_id`, `issuer_id` and `units`. Use the uppercase identifier format above. Each symbol maps to one security and each security maps to one symbol and issuer for this date. Include each security once per sleeve. Distinct share classes retain separate security targets and contribute to a common issuer total.
+
+For each sleeve, `relative_units` is the sum of its position units and cash units. Multiply each inner amount by `(sleeve units / total_units) / relative_units`. The resulting contributions are fractions of the entire portfolio. The calculation checks exact conservation before rounding for display. Reconstruct any contribution from the reported integer inputs.
+
+Save this fictional request as `INPUT.json` and run the command above.
+
+```json
+{
+  "method": "overlapping-sleeves",
+  "as_of": "2024-02-29",
+  "source": "Fictional target sheets",
+  "total_units": 100,
+  "sleeves": [
+    {
+      "sleeve_id": "RED", "as_of": "2024-02-29", "units": 60, "cash_units": 1,
+      "positions": [
+        {"symbol":"ALFA","security_id":"A1","issuer_id":"ONE","units":2},
+        {"symbol":"BRAVO","security_id":"B1","issuer_id":"TWO","units":1}
+      ]
+    },
+    {
+      "sleeve_id": "BLUE", "as_of": "2024-02-29", "units": 30, "cash_units": 0,
+      "positions": [
+        {"symbol":"ALFA","security_id":"A1","issuer_id":"ONE","units":1},
+        {"symbol":"ALFA.B","security_id":"A2","issuer_id":"ONE","units":2}
+      ]
+    }
+  ]
+}
+```
+
+In `targets`, ALFA receives 30% from RED and 10% from BLUE. ALFA.B receives 20%, bringing ONE to 60% in `issuer_weights`. BRAVO receives 15%. RED contributes 15% cash and the unassigned budget contributes another 10%, so `cash_weight` is 25%.
+
+Confirm all targets, identifiers, price bases and underlying signals were available at the same decision time. Matching session dates alone cannot establish that. This snapshot does not resolve changing identifiers, apply position caps, rebalance between dates or account for drift. Check the combined target separately before simulation.
+
 ## Benchmark state
 
 Choose `benchmark-state`. Supply `sessions`, one to 50 `benchmarks` and the following controls. The output reports individual comparisons for each series. No particular combination or portfolio action is implied.

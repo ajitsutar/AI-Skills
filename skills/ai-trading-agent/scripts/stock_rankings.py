@@ -22,11 +22,13 @@ PARAMETERS = {
     "trend-persistence": "lookback skip liquidity_days pool_size min_price secondary average_days weights top_k",
     "durable-strength": "lookback skip medium short block_days blocks top_k",
     "beta-leadership": "lookback skip medium short beta_days top_k",
+    "beta-adjusted-momentum": "lookback skip beta_days top_k",
+    "multi-benchmark-strength": "horizons top_k",
     "rebound-rank": "lookback medium short top_k",
     "recent-return": "lookback top_k",
 }
 LIQUIDITY = ("liquidity-skip", "trend-persistence")
-BENCHMARK = ("durable-strength", "beta-leadership")
+BENCHMARK = ("durable-strength", "beta-leadership", "beta-adjusted-momentum")
 
 
 def _fields(obj, keys):
@@ -42,15 +44,22 @@ def _number(x, zero=False):
     return v
 
 
-def _series(values, n, zero=False):
+def _series(values, n, zero=False, *, gaps=False):
     require(type(values) is list and len(values) == n, "SERIES_GRID_MISMATCH")
-    return [_number(x, zero) for x in values]
+    return [None if gaps and x is None else _number(x, zero) for x in values]
 
 
 def _parameters(strategy, p, n):
-    _fields(p, PARAMETERS[strategy])
+    keys = PARAMETERS[strategy]
+    if strategy == "beta-adjusted-momentum" and type(p) is dict and "min_pairs" in p:
+        keys += " min_pairs"
+    _fields(p, keys)
     for name, value in p.items():
-        if name == "weights":
+        if name == "horizons":
+            require(type(value) is list and 2 <= len(value) <= 32 and
+                    all(type(x) is int and 1 <= x < n for x in value) and
+                    len(set(value)) == len(value), "INVALID_HORIZONS")
+        elif name == "weights":
             require(type(value) is list and len(value) == 3 and
                     all(type(w) is int and 1 <= w <= 10**6 for w in value), "THREE_POSITIVE_WEIGHTS")
         elif name == "min_price":
@@ -62,6 +71,8 @@ def _parameters(strategy, p, n):
             require(type(value) is int and minimum <= value <= maximum, "INVALID_" + name.upper())
     if "skip" in p:
         require(p["skip"] < p["lookback"], "SKIP_MUST_LEAVE_HISTORY")
+    if "min_pairs" in p:
+        require(2 <= p["min_pairs"] <= p["beta_days"], "INVALID_MIN_PAIRS")
     if "medium" in p:
         require(p["short"] < p["medium"] < p["lookback"], "UNORDERED_HORIZONS")
     if "blocks" in p:
@@ -75,7 +86,8 @@ def _snapshot(doc):
             doc["strategy"] in PARAMETERS, "UNKNOWN_RANKING")
     strategy = doc["strategy"]
     _fields(doc, "strategy source as_of sessions parameters stocks" +
-            (" benchmark" if strategy in BENCHMARK else ""))
+            (" benchmark" if strategy in BENCHMARK else
+             " benchmarks" if strategy == "multi-benchmark-strength" else ""))
     require(text(doc["source"], "SOURCE_REQUIRED").isprintable(), "PRINTABLE_SOURCE_REQUIRED")
     dates = doc["sessions"]
     require(type(dates) is list and 2 <= len(dates) <= 5000, "SESSION_COUNT")
@@ -92,7 +104,16 @@ def _snapshot(doc):
     n = len(dates)
     p = doc["parameters"]
     _parameters(strategy, p, n)
-    benchmark = _series(doc["benchmark"], n) if strategy in BENCHMARK else None
+    gaps = strategy == "beta-adjusted-momentum"
+    benchmark = None
+    if strategy in BENCHMARK:
+        benchmark = _series(doc["benchmark"], n, gaps=gaps)
+    elif strategy == "multi-benchmark-strength":
+        refs = doc["benchmarks"]
+        require(type(refs) is dict and 2 <= len(refs) <= 32 and
+                all(type(k) is str and re.fullmatch(r"[A-Z0-9][A-Z0-9_.:-]{0,79}", k)
+                    for k in refs), "INVALID_BENCHMARKS")
+        benchmark = {k: _series(refs[k], n) for k in sorted(refs)}
     stocks = doc["stocks"]
     require(type(stocks) is list and 1 <= len(stocks) <= 50000, "STOCK_COUNT")
     names, pool, excluded = set(), [], []
@@ -104,7 +125,7 @@ def _snapshot(doc):
         require(type(issuer) is str and re.fullmatch(r"[A-Z0-9][A-Z0-9_.:-]{0,79}", issuer),
                 "INVALID_ISSUER_ID")
         names.add(name)
-        item = dict(symbol=name, issuer_id=issuer, prices=_series(row["prices"], n))
+        item = dict(symbol=name, issuer_id=issuer, prices=_series(row["prices"], n, gaps=gaps))
         if strategy in LIQUIDITY:
             raw = _series(row["raw_close"], n)
             shares = _series(row["volume"], n, True)
@@ -164,6 +185,78 @@ def _beta(prices, benchmark, n):
     return [coefficient(series) for series in prices]
 
 
+def _return(levels, lag, skip=0):
+    return Fraction(levels[-1 - skip]) / Fraction(levels[-1 - lag]) - 1
+
+
+def _paired_momentum(pool, benchmark, dates, p):
+    lag, skip, window = p["lookback"], p["skip"], p["beta_days"]
+    minimum = p.get("min_pairs", window)
+    start, end = len(dates) - 1 - lag, len(dates) - 1 - skip
+
+    def daily(levels):
+        values = levels[-window-1:]
+        return [None if a is None or b is None else Fraction(b) / Fraction(a) - 1
+                for a, b in zip(values, values[1:])]
+
+    market = daily(benchmark)
+    ends = dates[-window:]
+    for row in pool:
+        stock = row["prices"]
+        returns = daily(stock)
+        pairs = [(x, y) for x, y in zip(market, returns) if x is not None and y is not None]
+        n = len(pairs)
+        facts = dict(paired_count=n,
+                     stock_gap_ends=[d for d, v in zip(ends, returns) if v is None],
+                     benchmark_gap_ends=[d for d, v in zip(ends, market) if v is None])
+        row["factors"] = facts
+        if any(series[i] is None for series in (stock, benchmark) for i in (start, end, -1)):
+            row["reason"] = "MISSING_ENDPOINT_OR_CUTOFF"
+            continue
+        if n < minimum:
+            row["reason"] = "INSUFFICIENT_PAIRS"
+            continue
+        # An OLS slope with an intercept. Both sums use precisely the same dates.
+        x, y = zip(*pairs)
+        if len(set(x)) == 1 or len(set(y)) == 1:
+            row["reason"] = ("CONSTANT_BENCHMARK_RETURNS" if len(set(x)) == 1
+                             else "CONSTANT_STOCK_RETURNS")
+            continue
+        sx = sum(x)
+        beta = (n * sum(a*b for a, b in pairs) - sx * sum(y)) / (n * sum(a*a for a in x) - sx*sx)
+        primary = _return(stock, lag, skip)
+        index = _return(benchmark, lag, skip)
+        row["score"] = primary - beta * index
+        facts.update(primary_return=float(primary), benchmark_return=float(index),
+                     beta=float(beta), market_contribution=float(beta * index))
+    return dict(return_start=dates[start], return_end=dates[end],
+                beta_start=dates[-window-1], beta_end=dates[-1], min_pairs=minimum)
+
+
+def _strict_strength(pool, benchmarks, dates, p):
+    # Beating the strongest reference at each horizon is necessary and
+    # sufficient. Preserve every return and the binding comparison for audit.
+    refs, leaders = [], []
+    for lag in sorted(p["horizons"]):
+        changes = {k: _return(v, lag) for k, v in benchmarks.items()}
+        name = max(changes, key=changes.get)  # reference keys sorted at intake
+        leaders.append((lag, name, changes[name]))
+        refs.append(dict(horizon=lag, start=dates[-1-lag], strongest=name,
+                         returns={k: float(v) for k, v in changes.items()}))
+    for row in pool:
+        changes = [_return(row["prices"], lag) for lag, _, _ in leaders]
+        excess = [v - ref for v, (_, _, ref) in zip(changes, leaders)]
+        i = excess.index(min(excess))
+        lag, name, _ = leaders[i]
+        row["factors"] = dict(returns=list(map(float, changes)), weakest_horizon=lag,
+                              weakest_benchmark=name, minimum_excess=float(excess[i]))
+        if excess[i] <= 0:
+            row["reason"] = "DID_NOT_BEAT_ALL"
+        else:
+            row["score"] = excess[i]
+    return dict(comparisons=refs)
+
+
 def _scores(strategy, pool, p, benchmark):
     prices = [r["prices"] for r in pool]
     long, skip = p["lookback"], p.get("skip", 0)
@@ -205,7 +298,16 @@ def evaluate(request):
     with localcontext(Context(prec=96)):
         cutoff, pool, benchmark, excluded = _snapshot(request)
         strategy, p = request["strategy"], request["parameters"]
-        scores, metrics = _scores(strategy, pool, p, benchmark)
+        pool_size, details = len(pool), {}
+        if strategy in ("beta-adjusted-momentum", "multi-benchmark-strength"):
+            screen = _paired_momentum if strategy == "beta-adjusted-momentum" else _strict_strength
+            details = screen(pool, benchmark, request["sessions"], p)
+            excluded.extend(dict(symbol=r["symbol"], reason=r["reason"], factors=r["factors"])
+                            for r in pool if "reason" in r)
+            pool = [r for r in pool if "reason" not in r]
+            scores, metrics = [r["score"] for r in pool], {}
+        else:
+            scores, metrics = _scores(strategy, pool, p, benchmark)
         ranking, issuers = [], set()
         for i in sorted(range(len(pool)), key=lambda i: (-scores[i], pool[i]["symbol"])):
             row = pool[i]
@@ -222,6 +324,7 @@ def evaluate(request):
                 continue
             issuers.add(issuer)
             factors = {key: float(col[i]) for key, col in metrics.items()}
+            factors.update(row.get("factors", {}))
             if "turnover" in row:
                 factors["turnover"] = float(row["turnover"])
             ranking.append(dict(symbol=symbol, issuer_id=issuer, score=float(scores[i]), factors=factors))
@@ -230,7 +333,8 @@ def evaluate(request):
         else:
             count = p["top_k"]
         return dict(strategy=strategy, as_of=request["as_of"], cutoff=cutoff, source=request["source"],
-                    status="RESEARCH_ONLY" if ranking else "NO_QUALIFIERS", pool_size=len(pool),
+                    status="RESEARCH_ONLY" if ranking else "NO_QUALIFIERS", pool_size=pool_size,
+                    **details,
                     ranking=ranking, selected=ranking[:count], requested_count=count,
                     exclusions=sorted(excluded, key=lambda item: item["symbol"]),
                     execution_authorized=False, earliest_entry="NEXT_SESSION",

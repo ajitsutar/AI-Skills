@@ -941,6 +941,14 @@ Investors testing a stock screen. [stock rankings](references/stock-rankings.md)
 
 > Compare mean and median dollar volume over my chosen dates. Which companies move in or out of the pool, and what impact does that have on skipped momentum?
 
+#### Separate price strength from market exposure
+
+> Rank these stocks by skipped return after adjusting for market beta. Show both return dates, the benchmark contribution, the paired observation count and every omitted interval.
+
+#### Find the smallest lead
+
+> Which stocks beat every supplied benchmark over every requested horizon? Exclude ties. Show the weakest comparison for each qualifier and explain any exclusions.
+
 
 <a name="topic-dated-comparisons"></a>
 
@@ -1135,6 +1143,10 @@ Researchers running repeated portfolio experiments. [backtest data storage](refe
 #### Keep a large experiment reviewable
 
 > Run my specified large calculation using the retained data and storage budget. Return a compact record of inputs, code identity, parameters, outputs and missing evidence that another reader can verify.
+
+#### Test the equity budget against position limits
+
+> Use these volatility estimates to target a 92% equity allocation across four assets. Require at least 9% and at most 34% per asset. Report any binding constraints, cash and the feasibility check.
 
 
 <a name="topic-backtesting"></a>
@@ -1869,6 +1881,10 @@ Researchers designing portfolio rules. [portfolio methods](references/portfolio-
 #### Reconstruct eligibility
 
 > Check every backup candidate since its anchor date. Distinguish an observed breach from an unresolved price gap and show how either affects selection.
+
+#### Combine portfolios that share holdings
+
+> Use my dated sleeve budgets and relative position units. Show how much each sleeve contributes to every security, add up issuer exposure across share classes and reconcile all cash.
 
 
 <a name="topic-timing-sensitivity"></a>

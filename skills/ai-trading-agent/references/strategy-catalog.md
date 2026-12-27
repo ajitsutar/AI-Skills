@@ -4,6 +4,27 @@ Use the catalog to identify a reusable rule and its exact version before assessi
 
 The [News-Driven Trading policy](news-driven.md) uses individual headline arrival times, price checks and a paper budget. To investigate the timing of a paper request, [compare headline rules](news-confirmation.md) separately using additional verified evidence. The three cross-sectional news sentiment signals remain available for ranking issuers on a different time scale.
 
+## Choose a calculation
+
+These independent methods use version `1.0.0`. Each guide includes a fictional input. For a ranking, report the decision date, the eligible population and any exclusions. For an allocation, reconcile the target weights and cash to the total portfolio.
+
+| Question | Strategy ID | What to inspect |
+|---|---|---|
+| How much of each stock’s gain remains after adjusting for market sensitivity? | [`beta-adjusted-momentum`](stock-rankings.md) | Return interval, paired beta observations and dropped intervals |
+| Which stocks led every reference over every requested period? | [`multi-benchmark-strength`](stock-rankings.md) | Smallest return advantage and the comparison that determined it |
+| How much of a holding comes from each portfolio? | [`overlapping-sleeves`](portfolio-methods.md) | Contributions to each security, issuer totals and cash |
+| Can a portfolio meet its minimum and maximum weights? | [`bounded-inverse-volatility`](monthly-portfolio-validation.md) | Feasibility, individual pre-fee targets and residual cash |
+
+The beta calculation subtracts one estimated market contribution over the specified interval. For standardized daily forecast errors use `market-residual-momentum`. The strict benchmark screen compares cumulative returns. For a count of winning calendar months use `monthly-benchmark-wins`. If groups must exclude shared issuers during selection, use `factor-sleeves`. The overlap calculation starts with already selected holdings.
+
+To run a method, copy the corresponding JSON example to a private file outside the skill directory. Use either stock screen as `ranking.json`. Run the matching command from the skill directory. The weights command requires NumPy and a new output path.
+
+```sh
+python -B scripts/stock_rankings.py ../ranking.json
+python -B scripts/portfolio_methods.py ../sleeves.json
+python -B scripts/monthly_experiment.py weights ../volatility.json --output ../targets.json
+```
+
 ## Discover a definition
 
 Run these commands from the skill directory. They use the local Python standard library.

@@ -44,6 +44,15 @@ def factors():
                         dict(symbol="BRAVO", issuer_id="SECOND", quality=-1, value=-2)])
 
 
+def overlapping():
+    common = dict(symbol="ALFA", security_id="A1", issuer_id="ONE", units=2)
+    return dict(BASE, method="overlapping-sleeves", total_units=100, sleeves=[
+        dict(sleeve_id="RED", as_of=BASE["as_of"], units=60, cash_units=1, positions=[
+            common, dict(symbol="BRAVO", security_id="B1", issuer_id="TWO", units=1)]),
+        dict(sleeve_id="BLUE", as_of=BASE["as_of"], units=30, cash_units=0, positions=[
+            dict(common, units=1), dict(symbol="ALFA.B", security_id="A2", issuer_id="ONE", units=2)])])
+
+
 def state():
     return dict(BASE, method="benchmark-state", sessions=DAYS[-5:], mean_sessions=3,
                 peak_sessions=4, short_returns=2, long_returns=4,
@@ -118,6 +127,99 @@ class PortfolioMethodsTests(unittest.TestCase):
         result = evaluate(doc)
         self.assertEqual(result["groups"][0]["selected"], ["ALFA", "BRAVO"])
         self.assertEqual(result["groups"][1]["selected"], [])
+
+    def test_contributions_cash_and_distinct_share_classes(self):
+        doc = overlapping()
+        saved = deepcopy(doc)
+        result = evaluate(doc)
+        self.assertEqual(doc, saved)
+        self.assertEqual(result["status"], "RESEARCH_ONLY")
+        self.assertFalse(result["execution_authorized"])
+        self.assertEqual([(r["security_id"], r["symbol"], r["weight"]) for r in result["targets"]],
+                         [("A1", "ALFA", .4), ("A2", "ALFA.B", .2), ("B1", "BRAVO", .15)])
+        self.assertEqual(result["targets"][0]["contributions"],
+                         [dict(sleeve_id="BLUE", units=1, weight=.1),
+                          dict(sleeve_id="RED", units=2, weight=.3)])
+        self.assertEqual(result["issuer_weights"], {"ONE": .6, "TWO": .15})
+        self.assertEqual(result["unassigned_units"], 10)
+        self.assertEqual(result["unassigned_cash_weight"], .1)
+        self.assertEqual(result["sleeves"][1], dict(sleeve_id="RED", units=60, weight=.6,
+                                                   cash_units=1, relative_units=4, cash_contribution=.15))
+        self.assertEqual((result["cash_weight"], result["invested_weight"]), (.25, .75))
+        doc["sleeves"].reverse()
+        for group in doc["sleeves"]:
+            group["positions"].reverse()
+        self.assertEqual(evaluate(doc), result)
+
+    def test_relative_units_full_investment_and_cash_only(self):
+        doc = overlapping()
+        doc["total_units"] = 90
+        red, blue = doc["sleeves"]
+        red["cash_units"] = 0
+        for holding in blue["positions"]:
+            holding["units"] *= 17
+        answer = evaluate(doc)
+        self.assertEqual(answer["cash_weight"], 0)
+        self.assertEqual(answer["issuer_weights"], {"ONE": 7/9, "TWO": 2/9})
+        for sleeve in doc["sleeves"]:
+            sleeve.update(positions=[], cash_units=1)
+        cash = evaluate(doc)
+        self.assertEqual((cash["cash_weight"], cash["targets"], cash["issuer_weights"]), (1, [], {}))
+        red["cash_units"] = 0
+        with self.assertRaisesRegex(ValueError, "EMPTY_SLEEVE"):
+            evaluate(doc)
+
+    def test_sleeve_duplicate_and_identity_conflicts(self):
+        for change, reason in [({"security_id": "ALT"}, "SYMBOL_SECURITY"),
+                               ({"issuer_id": "ALT"}, "SECURITY_IDENTITY"),
+                               ({"symbol": "ALT"}, "SECURITY_IDENTITY"),
+                               ({"symbol": "lower"}, "IDENTIFIER")]:
+            doc = overlapping()
+            doc["sleeves"][1]["positions"][0].update(change)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, reason):
+                evaluate(doc)
+        doc = overlapping()
+        positions = doc["sleeves"][0]["positions"]
+        positions.append(deepcopy(positions[0]))
+        with self.assertRaisesRegex(ValueError, "DUPLICATE_SLEEVE_SECURITY"):
+            evaluate(doc)
+        doc = overlapping()
+        doc["sleeves"][1]["sleeve_id"] = "RED"
+        with self.assertRaisesRegex(ValueError, "DUPLICATE_SLEEVE"):
+            evaluate(doc)
+
+    def test_sleeve_dates_fields_and_unit_limits(self):
+        for update in [dict(as_of="2024-02-28"), dict(as_of="2024-03-01"), dict(units=0),
+                       dict(units=71), dict(units=True), dict(cash_units=-1),
+                       dict(cash_units=0.0), dict(unrecognized=True)]:
+            doc = overlapping()
+            doc["sleeves"][0].update(update)
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                evaluate(doc)
+        for bad in [True, 0, -2, 10**18 + 1, 1.0, "10", float("inf")]:
+            doc = overlapping()
+            doc["sleeves"][0]["positions"][0]["units"] = bad
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                evaluate(doc)
+        doc = overlapping()
+        del doc["sleeves"][1]["cash_units"]
+        with self.assertRaisesRegex(ValueError, "EXPECTED_FIELDS"):
+            evaluate(doc)
+        with self.assertRaises(ValueError):
+            evaluate(dict(overlapping(), sleeves=[]))
+        with self.assertRaises(ValueError):
+            evaluate(dict(overlapping(), total_units=False))
+
+    def test_sleeve_unassigned_unit_near_precision_limit(self):
+        doc = overlapping()
+        doc["total_units"] = 10**18
+        doc["sleeves"][0].update(units=10**18-31, cash_units=0)
+        answer = evaluate(doc)
+        self.assertEqual(answer["unassigned_units"], 1)
+        self.assertEqual(answer["cash_weight"], 1e-18)
+        doc["sleeves"][0]["units"] += 2
+        with self.assertRaisesRegex(ValueError, "SLEEVE_BUDGET_EXCEEDED"):
+            evaluate(doc)
 
     def test_independent_flags_at_threshold(self):
         doc = state()

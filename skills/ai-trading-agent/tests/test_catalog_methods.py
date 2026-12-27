@@ -3,6 +3,7 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import unittest
@@ -19,6 +20,67 @@ FAMILIES = {
 
 
 class CatalogMethodsTests(unittest.TestCase):
+    def test_research_components_have_separate_routes(self):
+        definitions = catalog.current_definitions(catalog.read_catalog())
+        expected = {
+            "beta-adjusted-momentum": ("stock_rankings", "screen"),
+            "multi-benchmark-strength": ("stock_rankings", "screen"),
+            "overlapping-sleeves": ("portfolio_methods", "policy"),
+            "bounded-inverse-volatility": ("monthly_experiment", "policy"),
+        }
+        for name, (module, kind) in expected.items():
+            with self.subTest(name=name):
+                spec = definitions[name]
+                self.assertEqual(spec["status"], "implemented")
+                self.assertEqual(spec["strategy_version"], "1.0.0")
+                self.assertEqual(spec["kind"], kind)
+                route = spec["entrypoint"]
+                self.assertEqual(route["script"], f"scripts/{module}.py")
+                operation = "weights" if module == "monthly_experiment" else "evaluate:" + name
+                self.assertEqual(route["operation"], operation)
+                catalog.verify_resources(spec)
+                self.assertIn(name, (ROOT / spec["reference"]).read_text(encoding="utf-8"))
+
+    def component_example(self, name):
+        guide = catalog.current_definitions(catalog.read_catalog())[name]["reference"]
+        markdown = (ROOT / guide).read_text(encoding="utf-8")
+        for block in re.findall(r"```json\n(.*?)\n```", markdown, re.DOTALL):
+            doc = json.loads(block)
+            if name in (doc.get("strategy"), doc.get("method")):
+                return doc
+            if name == "bounded-inverse-volatility" and {"volatilities", "floor"} <= doc.keys():
+                return doc
+        self.fail(f"Missing example for {name}")
+
+    def test_catalog_component_examples_are_runnable(self):
+        import stock_rankings
+        import portfolio_methods
+        for name in ("beta-adjusted-momentum", "multi-benchmark-strength", "overlapping-sleeves"):
+            with self.subTest(name=name):
+                doc = self.component_example(name)
+                module = portfolio_methods if "method" in doc else stock_rankings
+                result = module.evaluate(doc)
+                self.assertEqual(result["status"], "RESEARCH_ONLY")
+                self.assertFalse(result["execution_authorized"])
+                if "method" in doc:
+                    self.assertTrue(result["targets"])
+                    self.assertAlmostEqual(result["invested_weight"] + result["cash_weight"], 1)
+                else:
+                    self.assertTrue(result["selected"])
+
+    def test_catalog_bounds_example(self):
+        doc = self.component_example("bounded-inverse-volatility")
+        try:
+            import monthly_experiment
+        except ModuleNotFoundError as exc:
+            if exc.name == "numpy":
+                self.skipTest("NumPy is required for monthly sizing")
+            raise
+        result = monthly_experiment.capped_inverse_volatility(doc)
+        for symbol, expected in dict(A=0.4, B=0.3, C=0.15, D=0.1).items():
+            self.assertAlmostEqual(result["weights"][symbol], expected)
+        self.assertAlmostEqual(result["cash_weight_before_fees"], 0.05)
+
     def test_new_methods_preserve_draft_identity(self):
         index = catalog.read_catalog()
         current = catalog.current_definitions(index)

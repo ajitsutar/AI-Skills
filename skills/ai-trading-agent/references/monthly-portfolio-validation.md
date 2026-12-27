@@ -113,7 +113,7 @@ and `decision_delay_seconds` to 1. Adaptive mode calculates sample volatility by
 default. A zero volatility fails that formation. Equal mode uses the same fixed
 list and keeps zero-volatility names.
 
-**Minimum and maximum weights.** The direct weights helper and monthly targets accept
+**Minimum and maximum weights.** The catalog ID is `bounded-inverse-volatility` version `1.0.0`. The direct weights helper and monthly targets accept
 `equity_weight` (default 0.99), `floor` (default 0) and `cap` (default 0.15).
 Each is a finite fraction of total pre-fee portfolio value. With `n` names,
 require `0 < equity_weight <= 1` and

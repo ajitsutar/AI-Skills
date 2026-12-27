@@ -165,6 +165,62 @@ def _factors(doc):
     return dict(groups=results, **_targets(selected, sum(g["slots"] for g in groups)))
 
 
+def _overlapping_sleeves(doc):
+    """Combine same-date long-only targets with distinct outer and inner unit scales."""
+    fields(doc, "method as_of source total_units sleeves")
+    _calendar(doc)
+    total = _count(doc["total_units"], 10**18)
+    unassigned = total
+    parts, securities, symbols, contributions = {}, {}, {}, {}
+    weights, issuers = Counter(), Counter()
+    sleeve_cash = Fraction(0)
+    for sleeve in records(doc["sleeves"], "sleeve_id as_of units cash_units positions"):
+        key = identifier(sleeve["sleeve_id"])
+        require(key not in parts, "DUPLICATE_SLEEVE")
+        require(day(sleeve["as_of"]) == doc["as_of"], "SLEEVE_DATE_MISMATCH")
+        units = _count(sleeve["units"], 10**18)
+        unassigned -= units
+        require(unassigned >= 0, "SLEEVE_BUDGET_EXCEEDED")
+        cash = _count(sleeve["cash_units"], 10**18, 0)
+        holdings = {}
+        for row in records(sleeve["positions"], "symbol security_id issuer_id units", True):
+            security = identifier(row["security_id"])
+            symbol, issuer = identifier(row["symbol"]), identifier(row["issuer_id"])
+            require(security not in holdings, "DUPLICATE_SLEEVE_SECURITY")
+            require(symbols.setdefault(symbol, security) == security, "SYMBOL_SECURITY_CONFLICT")
+            require(securities.setdefault(security, (symbol, issuer)) == (symbol, issuer),
+                    "SECURITY_IDENTITY_CONFLICT")
+            holdings[security] = _count(row["units"], 10**18)
+
+        # A sleeve's relative units can use a different scale from its budget.
+        inner = cash + sum(holdings.values())
+        require(inner > 0, "EMPTY_SLEEVE_REQUIRES_CASH")
+        scale = Fraction(units, total * inner)
+        sleeve_cash += cash * scale
+        parts[key] = dict(sleeve_id=key, units=units, weight=units / total,
+                          cash_units=cash, relative_units=inner, cash_contribution=float(cash * scale))
+        for security, amount in holdings.items():
+            weight = amount * scale
+            weights[security] += weight
+            issuers[securities[security][1]] += weight
+            contributions.setdefault(security, []).append(
+                dict(sleeve_id=key, units=amount, weight=float(weight)))
+
+    invested = sum(weights.values())
+    retained = sleeve_cash + Fraction(unassigned, total)
+    require(invested == sum(issuers.values()) and invested + retained == 1, "WEIGHT_MISMATCH")
+    targets = []
+    for security in sorted(weights):
+        symbol, issuer = securities[security]
+        targets.append(dict(symbol=symbol, issuer_id=issuer, security_id=security,
+                            weight=float(weights[security]),
+                            contributions=sorted(contributions[security], key=lambda c: c["sleeve_id"])))
+    return dict(total_units=total, unassigned_units=unassigned, unassigned_cash_weight=unassigned / total,
+                sleeves=[parts[k] for k in sorted(parts)], targets=targets,
+                issuer_weights={k: float(issuers[k]) for k in sorted(issuers)},
+                invested_weight=float(invested), cash_weight=float(retained))
+
+
 def _variance(returns):
     n = len(returns)
     # Rational moments preserve the cutoff even for near-constant returns.
@@ -221,6 +277,7 @@ def _reserves(doc):
 
 
 METHODS = {"monthly-benchmark-wins": _monthly, "factor-sleeves": _factors,
+           "overlapping-sleeves": _overlapping_sleeves,
            "benchmark-state": _states, "anchor-exclusions": _reserves}
 
 
