@@ -10,6 +10,7 @@ import copy
 import json
 import math
 from datetime import date, timedelta
+from decimal import Context, Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 
@@ -27,44 +28,70 @@ def _symbols(values):
     return list(values)
 
 
+def _weight_bounds(document, count):
+    budget = scalar(document.get('equity_weight', .99), 'equity_weight', 0, 1)
+    cap = scalar(document.get('cap', .15), 'cap', 0, 1)
+    floor = scalar(document.get('floor', 0), 'floor', 0, 1)
+    # Compare the common feasible weight at output precision. Divide the
+    # decimal budget exactly first, so e.g. 0.3 / 3 has the same value as 0.1.
+    equal = float(Fraction(str(budget)) / count)
+    # A caller may also supply the rounded float product count * bound.
+    if count * cap == budget:
+        equal = cap
+    elif count * floor == budget:
+        equal = floor
+    require(budget > 0 and cap > 0 and equal <= cap, 'INFEASIBLE_POSITIVE_WEIGHT_CAP')
+    require(floor <= equal, 'INFEASIBLE_WEIGHT_FLOOR')
+    require(equal > 0 and math.isclose(equal*count, budget, rel_tol=1e-14),
+            'WEIGHT_NUMERICAL_RESOLUTION_FAILED')
+    return budget, floor, cap, equal
+
+
+def _waterfill(vols, budget, floor, cap, equal):
+    """Solve sum(clip(k / volatility, floor, cap)) = budget."""
+    if equal in (floor, cap):
+        return {s: equal for s in vols}
+    # A fixed decimal context keeps reciprocal ratios finite even when the
+    # smallest and largest volatilities span the full float exponent range.
+    with localcontext(Context(prec=50)):
+        left, low, high = (Decimal(str(x)) for x in (budget, floor, cap))
+        free = {s: 1 / Decimal(str(vols[s])) for s in sorted(vols)}
+        weights = {}
+        while free:
+            scale = left / sum(free.values())
+            trial = {s: min(high, max(low, scale * v)) for s, v in free.items()}
+            delta = sum(trial.values()) - left
+            # Too much allocated means the multiplier must fall. Only names
+            # at the floor are certain to stay bound. Reverse for a shortfall.
+            bound = low if delta > 0 else high
+            fixed = [s for s in free if trial[s] == bound]
+            if not delta or not fixed:
+                weights.update(trial)
+                break
+            for s in fixed:
+                weights[s] = bound
+                del free[s]
+            left -= len(fixed) * bound
+    return {s: float(w) for s, w in weights.items()}
+
+
 def capped_inverse_volatility(document):
-    """Long-only inverse-volatility waterfill; caps and cash are pre-fee targets."""
+    """Long-only inverse-volatility waterfill with optional per-name floor."""
     vols = document['volatilities']
     require(isinstance(vols, dict) and vols, 'VOLATILITIES_REQUIRED')
     _symbols(list(vols))
     vols = {s: scalar(v, 'volatility', 0) for s, v in vols.items()}
     require(all(v > 0 for v in vols.values()), 'POSITIVE_VOLATILITY_REQUIRED')
-    budget = scalar(document.get('equity_weight', .99), 'equity_weight', 0, 1)
-    cap = scalar(document.get('cap', .15), 'cap', 0, 1)
-    require(budget > 0 and cap > 0 and len(vols)*cap >= budget,
-            'INFEASIBLE_POSITIVE_WEIGHT_CAP')
-    remaining, weights, left = sorted(vols), {}, budget
-    while remaining:
-        # Scale by minimum volatility, avoiding overflow in 1/tiny-volatility.
-        smallest = min(vols[s] for s in remaining)
-        inverse = {s: smallest/vols[s] for s in remaining}
-        total = math.fsum(inverse.values())
-        proposal = {s: left*inverse[s]/total for s in remaining}
-        capped = [s for s in remaining if proposal[s] > cap]
-        if not capped:
-            weights.update(proposal)
-            break
-        for s in capped:
-            weights[s] = cap
-        remaining = [s for s in remaining if s not in capped]
-        left = budget-math.fsum(weights.values())
-    residual = budget-math.fsum(weights.values())
-    for s in sorted(weights):
-        if 0 <= weights[s]+residual <= cap:
-            weights[s] += residual
-            break
-    require(all(0 < w <= cap+1e-12 for w in weights.values()) and
-            abs(math.fsum(weights.values())-budget) < 1e-12,
+    budget, floor, cap, equal = _weight_bounds(document, len(vols))
+    weights = _waterfill(vols, budget, floor, cap, equal)
+    require(all(w > 0 and floor <= w <= cap for w in weights.values()) and
+            math.isclose(math.fsum(weights.values()), budget, rel_tol=1e-14),
             'WEIGHT_NUMERICAL_RESOLUTION_FAILED')
     return {'method': 'capped_inverse_volatility_waterfill',
             'weights': {s: weights[s] for s in sorted(weights)},
             'equity_weight': budget, 'cash_weight_before_fees': 1-budget,
             'cap_before_fees': cap, 'input_sha256': digest(document),
+            **({'floor_before_fees': floor} if 'floor' in document else {}),
             'continuous_cap_or_post_fee_cash_floor': False,
             'limitation': 'Targets only. Native portfolio accounting must fund costs and enforce the supplied post-trade cash floor; volatility is not a return forecast.'}
 
@@ -102,10 +129,8 @@ def monthly_targets(document):
     require(days[-1][:7] > end[:7], 'CALENDAR_MUST_EXTEND_INTO_FOLLOWING_MONTH')
     lookback = integer(document.get('lookback', 60), 'lookback', 2)
     ddof = integer(document.get('ddof', 1), 'ddof', 0, lookback-1)
-    equity = scalar(document.get('equity_weight', .99), 'equity_weight', 0, 1)
-    cap = scalar(document.get('cap', .15), 'cap', 0, 1)
+    equity, floor, cap, equal = _weight_bounds(document, len(symbols))
     lag = integer(document.get('decision_delay_seconds', 1), 'decision_delay_seconds', 1)
-    require(equity > 0 and cap > 0 and len(symbols)*cap >= equity, 'INFEASIBLE_POSITIVE_WEIGHT_CAP')
     rows, indices = {}, {day:i for i, day in enumerate(days)}
     for row in document['observations']:
         day = row['session_date']
@@ -135,9 +160,9 @@ def monthly_targets(document):
                 mean = math.fsum(values)/lookback
                 vols[s] = math.sqrt(math.fsum((v-mean)**2 for v in values)/(lookback-ddof))
             if mode == 'fixed_equal':
-                weights = {s: equity/len(symbols) for s in symbols}
+                weights = {s: equal for s in symbols}
             else:
-                weights = capped_inverse_volatility({'volatilities':vols, 'equity_weight':equity, 'cap':cap})['weights']
+                weights = capped_inverse_volatility({'volatilities':vols, 'equity_weight':equity, 'cap':cap, 'floor':floor})['weights']
             used = [{'session_date':day, 'prices':rows[day][0],
                      'available_at':rows[day][1].isoformat()} for day in required]
             decisions.append({'formation_date':days[i], 'known_at':known.isoformat(),
@@ -145,6 +170,7 @@ def monthly_targets(document):
                 'symbols':symbols, 'weights':[weights[s] for s in symbols],
                 'volatilities':vols, 'lookback':lookback, 'ddof':ddof,
                 'cash_weight_before_fees':1-equity, 'cap_before_fees':cap,
+                **({'floor_before_fees':floor} if 'floor' in document else {}),
                 'source_window_sha256':digest(used), 'state':'PENDING' if closes[i+1]>cutoff else 'EXECUTABLE_PAST_TARGET',
                 'return_earning_starts_at_execution_close':True})
         except (ValueError, OverflowError) as exc:

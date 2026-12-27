@@ -69,6 +69,53 @@ class WaterfillTests(unittest.TestCase):
         d['volatilities']=dict(reversed(list(d['volatilities'].items())))
         self.assertEqual(a,m.capped_inverse_volatility(d)['weights'])
 
+    def test_two_sided_solution_and_free_weight_ratios(self):
+        d={'volatilities':{'A':1,'B':2,'C':4,'D':64},'equity_weight':.95,'cap':.4,'floor':.1}
+        result=m.capped_inverse_volatility(d)
+        self.assertEqual(result['floor_before_fees'],.1)
+        self.assertEqual(result['cap_before_fees'],.4)
+        self.assertAlmostEqual(result['cash_weight_before_fees'],.05)
+        self.assertEqual(result['weights'],{'A':.4,'B':.3,'C':.15,'D':.1})
+        self.assertAlmostEqual(math.fsum(result['weights'].values()),.95)
+
+    def test_initial_floor_or_cap_can_release_as_multiplier_changes(self):
+        cases=[([1,3,6,6],.12,.4,[.4,.3,.15,.15]),
+               ([1,2,100,100],.17,.5,[.44,.22,.17,.17])]
+        for vols,floor,cap,expected in cases:
+            with self.subTest(vols=vols):
+                d={'volatilities':dict(zip('ABCD',vols)),'floor':floor,'cap':cap,'equity_weight':1}
+                self.assertEqual(m.capped_inverse_volatility(d)['weights'],dict(zip('ABCD',expected)))
+
+    def test_decimal_budget_endpoints_and_exactly_fixed_weights(self):
+        for n,budget,w in [(3,.3,.1),(3,3*.1,.1),(7,.07,.01),(3,1,1/3)]:
+            vols={str(i):i+1 for i in range(n)}
+            for floor,cap in [(0,w),(w,1),(w,w)]:
+                with self.subTest(n=n,budget=budget,floor=floor,cap=cap):
+                    d={'volatilities':vols,'equity_weight':budget,'cap':cap,'floor':floor}
+                    self.assertEqual(m.capped_inverse_volatility(d)['weights'],dict.fromkeys(vols,w))
+
+    def test_extreme_finite_ratios_permutation_and_zero_floor_compatibility(self):
+        d={'volatilities':{'A':1e-320,'C':1e308,'B':1},'equity_weight':.9,'cap':.5,'floor':.1}
+        self.assertEqual(m.capped_inverse_volatility(d)['weights'],{'A':.5,'B':.3,'C':.1})
+        d['volatilities']=dict(reversed(list(d['volatilities'].items())))
+        self.assertEqual(m.capped_inverse_volatility(d)['weights'],{'A':.5,'B':.3,'C':.1})
+        legacy=m.capped_inverse_volatility({'volatilities':{'A':1,'B':2},'cap':.7})
+        explicit=m.capped_inverse_volatility({'volatilities':{'A':1,'B':2},'cap':.7,'floor':0})
+        self.assertNotIn('floor_before_fees',legacy)
+        self.assertEqual(explicit['floor_before_fees'],0)
+        self.assertEqual(legacy['weights'],explicit['weights'])
+
+    def test_bounds_reject_invalid_numbers_and_infeasible_budget(self):
+        base={'volatilities':{'A':1,'B':2},'equity_weight':.9,'cap':.6}
+        for key in ('floor','cap','equity_weight'):
+            for value in (True,None,'0.1',float('nan'),float('inf'),-.1,1.1):
+                with self.subTest(key=key,value=value), self.assertRaises(ValueError):
+                    m.capped_inverse_volatility({**base,key:value})
+        for change in ({'floor':.450000000000001},{'cap':.449999999999999},
+                       {'floor':.7},{'equity_weight':0},{'cap':0}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError,'INFEASIBLE'):
+                m.capped_inverse_volatility({**base,**change})
+
     def test_infeasible_or_nonfinite_or_zero_rejected(self):
         for v,cap in [({'A':0,'B':1},.6),({'A':float('nan'),'B':1},.6),({'A':1,'B':2},.4),({'A':True,'B':1},.6)]:
             with self.subTest(v=v,cap=cap), self.assertRaises(ValueError):
@@ -85,6 +132,22 @@ class MonthlyTargetTests(unittest.TestCase):
         self.assertEqual(t['known_at'],'2024-01-31T21:00:01+00:00')
         d['observations'][-1]['prices']['A']=999999
         self.assertEqual(t,m.monthly_targets(d)['decisions'][0])
+
+    def test_monthly_bounds_preserve_order_and_equal_mode(self):
+        d=target_document()
+        self.assertNotIn('floor_before_fees',m.monthly_targets(d)['decisions'][0])
+        d.update(floor=.45,symbols=['B','A'])
+        adaptive=m.monthly_targets(d)['decisions'][0]
+        self.assertEqual(adaptive['floor_before_fees'],.45)
+        self.assertEqual(adaptive['weights'],[.45,.54])
+        d['composition_mode']='fixed_equal'
+        self.assertEqual(m.monthly_targets(d)['decisions'][0]['weights'],[.495,.495])
+
+    def test_infeasible_bounds_reject_both_modes_before_formation(self):
+        for mode in ('fixed_adaptive','fixed_equal'):
+            for change in ({'floor':.51},{'cap':.48}):
+                with self.subTest(mode=mode,change=change), self.assertRaisesRegex(ValueError,'INFEASIBLE'):
+                    m.monthly_targets(dict(target_document(),composition_mode=mode,**change))
 
     def test_truncated_calendar_rejected_not_last_price_month_end(self):
         d=target_document(); d['calendar']=d['calendar'][:5]

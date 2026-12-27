@@ -72,8 +72,8 @@ an execution permission or strategy-promotion requirement.
 
 | Operation | Input | Result |
 |---|---|---|
-| `portfolio.capped_inverse_volatility` | `document` containing positive `volatilities` by symbol, optional `equity_weight` and `cap` | Deterministic long-only capped inverse-volatility weights and pre-fee cash target |
-| `backtest.monthly_targets` | `document` with fixed symbols, prices and an extended session calendar | Causal monthly targets, pending targets and explicit failed formations; no NAV calculation |
+| `portfolio.capped_inverse_volatility` | `document` containing positive `volatilities` by symbol, optional `equity_weight`, `floor` and `cap` | Deterministic long-only capped inverse-volatility weights and pre-fee cash target |
+| `backtest.monthly_targets` | `document` with fixed symbols, prices, an extended session calendar and the same optional sizing inputs | Causal monthly targets, pending targets and explicit failed formations; no NAV calculation |
 | `experiment.freeze` | Complete proposed design in `document` | Hash-bound normalized contract before performance work |
 | `experiment.rank_stage` | Frozen contract, stage attempts and previous shortlist where applicable | Ranked after-cost metrics, failures and a hash-bound shortlist/selection receipt |
 
@@ -108,21 +108,46 @@ All prices must use the retained compatible total-return/adjustment convention
 and source vintage. Never combine an obsolete adjusted-price prefix with a newly
 revised tail merely because local hashes verify.
 
-Optional `lookback` defaults to 60 daily returns (61 price marks), `ddof` to 1,
-`equity_weight` to 0.99, `cap` to 0.15 and `decision_delay_seconds` to 1. These are
-explicit helper defaults, not a recommended portfolio policy. Outputs retain the
-resolved choices. Adaptive weights use sample volatility and waterfill rather
-than clipping followed by renormalization. Globally infeasible caps reject the
-request; zero-volatility assets cause a recorded failed formation. Equal-weight mode retains zero-volatility
-names because it does not divide by their volatility. Both modes keep the complete
-fixed stock list. Identical inputs produce stable weights independent of dict order.
+Optional `lookback` defaults to 60 daily returns (61 price marks), `ddof` to 1
+and `decision_delay_seconds` to 1. Adaptive mode calculates sample volatility by
+default. A zero volatility fails that formation. Equal mode uses the same fixed
+list and keeps zero-volatility names.
+
+**Minimum and maximum weights.** The direct weights helper and monthly targets accept
+`equity_weight` (default 0.99), `floor` (default 0) and `cap` (default 0.15).
+Each is a finite fraction of total pre-fee portfolio value. With `n` names,
+require `0 < equity_weight <= 1` and
+`0 <= floor <= equity_weight / n <= cap <= 1`. Both monthly modes reject
+infeasible settings before forming targets. Equal mode uses `equity_weight / n`.
+
+For adaptive sizing, supply positive finite volatilities on a common scale
+or let the monthly helper derive them from the lookback. Choose one multiplier
+`k` so the weights `min(cap, max(floor, k / volatility_i))` sum to `equity_weight`.
+If clipping puts the sum above budget, fix the names at the floor and solve
+again for the rest. If below, fix only the capped names. A name initially at
+the opposite bound can move back inside. Never rescale the final clipped list,
+which can breach either bound. Input order does not affect per-name weights.
+
+For example, pass this fictional document to `weights` or use it as the
+workbench job's `inputs.document`.
+
+```json
+{"volatilities":{"A":1,"B":2,"C":4,"D":64},"floor":0.1,"cap":0.4,"equity_weight":0.95}
+```
+
+The weights are A 0.40, B 0.30, C 0.15 and D 0.10, leaving 0.05 cash.
+The direct result maps weights by symbol. Monthly decisions list weights in
+`symbols` order. Both report `cap_before_fees` and `cash_weight_before_fees`.
+Supplying `floor` adds `floor_before_fees` to the direct result or each
+monthly decision. This is a per-name allocation minimum, separate from any
+cash requirement in portfolio accounting.
 
 Decisions are known after the actual month-end close and target the next supplied
 session's close. Use that execution close as the next native accounting period's
 `start`; its `end` price earns the first return on new targets. Earlier holdings
 earn through execution. A last-month target whose execution lies after `as_of` is
-explicitly `PENDING` and must not earn returns in the completed test. Caps and cash
-are **pre-fee targets**, not continuously maintained caps or post-fee floors.
+explicitly `PENDING` and must not earn returns in the completed test. Bounds and cash
+are **pre-fee targets**. Prices and fees can change realized weights.
 The target generator does not solve cost-funded quantities: retain a sufficient
 buffer or separately size costs, then let the native accounting cash-floor check
 reject an underfunded purchase. Start in cash to charge the initial purchase.
