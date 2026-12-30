@@ -11,7 +11,8 @@ import numpy as np
 from scipy.stats import norm
 
 from forward_evidence import implementation_evidence
-from quant_common import center_scaled, cli, integer, require, scalar, series, timestamp, vector
+from quant_common import center_scaled, cli, integer, require, scalar, series, vector
+from quant_data_contracts import instant
 
 
 def purged_walk_forward(samples, min_train, test_size, gap_seconds=0):
@@ -24,10 +25,10 @@ def purged_walk_forward(samples, min_train, test_size, gap_seconds=0):
     integer(test_size, 'test_size', 1)
     gap = scalar(gap_seconds, 'gap_seconds', 0)
     require(len({s['id'] for s in samples}) == len(samples), 'DUPLICATE_SAMPLE')
-    starts = [timestamp(s['start']) for s in samples]
+    starts = [instant(s['start']) for s in samples]
     require(starts == sorted(set(starts)), 'SAMPLES_NOT_CHRONOLOGICAL')
-    ends = [timestamp(s['label_end']) for s in samples]
-    available = [timestamp(s['feature_available_at']) for s in samples]
+    ends = [instant(s['label_end']) for s in samples]
+    available = [instant(s['feature_available_at']) for s in samples]
     require(all(b >= a and f <= a for a, b, f in zip(starts, ends, available)),
             'LABEL_OR_FEATURE_LOOKAHEAD')
     folds = []
@@ -156,8 +157,16 @@ def block_bootstrap(returns, block_length, replications=1000, seed=0):
             'limitation': 'Percentile interval under approximate stationarity, not probability of future profit; disclose block-length sensitivity.'}
 
 
+def validated_series(observations, field, minimum):
+    # Validate the offset before the shared series parser preserves it for reporting.
+    require(isinstance(observations, list), 'VALIDATION_OBSERVATIONS_REQUIRED')
+    for observation in observations:
+        instant(observation['timestamp'])
+    return series(observations, field, minimum)
+
+
 def factor_attribution(observations, factor_names, lags=0):
-    dates, y = series(observations, 'excess_return', 20)
+    dates, y = validated_series(observations, 'excess_return', 20)
     require(factor_names and len(set(factor_names)) == len(factor_names), 'FACTOR_NAMES')
     require('intercept' not in factor_names, 'RESERVED_FACTOR_NAME:intercept')
     X = np.array([[1.] + [scalar(r['factors'][f], f) for f in factor_names] for r in observations])
@@ -198,11 +207,11 @@ def promotion_evidence(evidence, criteria):
     require(isinstance(hashes, list) and hashes and all(sha256(h) for h in hashes), 'RETAINED_MARKET_DATA_REQUIRED')
     trials = evidence['trials']
     require(trials and len({t['id'] for t in trials}) == len(trials), 'UNIQUE_TRIAL_IDS')
-    start, end = timestamp(evidence['test_start']), timestamp(evidence['test_end'])
-    require(timestamp(evidence['parameters_frozen_at']) < start < end, 'QUANT_TEST_CHRONOLOGY')
+    start, end = instant(evidence['test_start']), instant(evidence['test_end'])
+    require(instant(evidence['parameters_frozen_at']) < start < end, 'QUANT_TEST_CHRONOLOGY')
     outputs, arrays, reference = {}, {}, None
     for trial in trials:
-        dates, values = series(trial['observations'], 'return', criteria['minimum_observations'])
+        dates, values = validated_series(trial['observations'], 'return', criteria['minimum_observations'])
         require(dates[0] >= start and dates[-1] <= end, 'RETURNS_OUTSIDE_TEST_WINDOW')
         require(reference is None or dates == reference, 'TRIAL_RETURNS_NOT_ALIGNED')
         reference = dates

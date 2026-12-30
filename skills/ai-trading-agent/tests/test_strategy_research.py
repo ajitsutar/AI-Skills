@@ -1,5 +1,8 @@
 """Strategy identity, causality, pending-fill and wealth conservation tests."""
 import copy
+import csv
+import io
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -42,6 +45,25 @@ def intraday():
 
 
 class StrategyResearchTests(unittest.TestCase):
+    def test_lab_and_research_share_bar_decision_time(self):
+        row = daily([100])[0]
+        for availability in ('2025-01-01T15:00:00-05:30', '2025-01-01T20:30:01Z', ''):
+            row['available_at'] = availability
+            source = io.StringIO()
+            writer = csv.DictWriter(source, fieldnames=list(row))
+            writer.writeheader()
+            writer.writerow(row)
+            data = source.getvalue()
+            with patch('builtins.open', return_value=io.StringIO(data)):
+                bars = research.csv_rows(data.encode())
+                if availability.endswith('-05:30'):
+                    self.assertEqual(strategy_lab.read_bars('bars.csv'), research.checked_bars(bars, AS_OF))
+                else:
+                    with self.assertRaises(ValueError):
+                        strategy_lab.read_bars('bars.csv')
+                    with self.assertRaises(ValueError):
+                        research.checked_bars(bars, AS_OF)
+
     def test_nasdaq_mixed_session_replays_the_same_regular_opening_range(self):
         regular = intraday()
         for bar in regular:
@@ -210,6 +232,41 @@ class StrategyResearchTests(unittest.TestCase):
         rows[3]['timestamp'] = rows[2]['timestamp']
         with self.assertRaises(ValueError):
             research.dual_sma(rows, AS_OF)
+
+    def test_available_at_requires_completed_bar_at_decision_even_with_delayed_fill(self):
+        rows = daily([10, 9, 11, 12])
+        control = research.dual_sma(rows, AS_OF, 1, 2)
+        self.assertEqual(control['bar_availability']['assumed_at_close'], 4)
+        rows[2]['available_at'] = '2025-01-03T15:30:00-05:00'
+        result = research.dual_sma(rows, AS_OF, 1, 2)
+        self.assertEqual(result['fills'], control['fills'])
+        self.assertTrue(result['fills'])
+        self.assertEqual(result['bar_availability'], dict(decision_clock='completed_bar_end',
+                         declared_at_close=1, assumed_at_close=3, source_verified=False))
+        for value in (None, '', '2025-01-03T20:29:59Z', '2025-01-03T20:30:00.000001Z',
+                      '2025-01-04T14:31:00Z', '2025-01-03T20:30:00-00:00', '2027-01-03T20:30:00Z'):
+            rows[2]['available_at'] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                research.dual_sma(rows, AS_OF, 1, 2, delay_bars=1)
+        variants = research.dual_sma_variants(rows, AS_OF, [{'id': 'a'}, {'id': 'b', 'delay_bars': 1}])
+        self.assertEqual([r['result']['status'] for r in variants['runs']], ['REJECTED_INPUT'] * 2)
+
+    def test_intraday_bars_require_known_offsets_and_on_time_observations(self):
+        bars = intraday()
+        bars[3]['available_at'] = bars[3]['timestamp']
+        self.assertEqual(research.opening_range(bars, AS_OF)['bar_availability']['assumed_at_close'], 6)
+        for key, bad in [('available_at', bars[4]['timestamp']), ('session_open', '2025-01-01T14:30:00-00:00'),
+                         ('session_close', '2025-01-01T21:00:00+00:60'), ('Available_At', bars[3]['timestamp'])]:
+            altered = copy.deepcopy(bars)
+            altered[3][key] = bad
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                research.opening_range(altered, AS_OF)
+
+    def test_csv_cannot_overwrite_or_drop_bar_availability(self):
+        for raw in (b'available_at,available_at\nlate,now', b'timestamp,available_at\ntoday',
+                    b'timestamp,open\ntoday,10,late'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                research.csv_rows(raw)
 
     def test_opening_range_rejects_overlapping_bar_intervals(self):
         rows = intraday()

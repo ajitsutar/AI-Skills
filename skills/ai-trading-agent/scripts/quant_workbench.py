@@ -323,7 +323,8 @@ def run(document):
     require(all(isinstance(contract[k], str) and contract[k].strip() for k in
                 ('prompt', 'purpose', 'base_currency', 'horizon_id', 'as_of')), 'CONTRACT_FIELDS')
     from price_audit import timestamp
-    timestamp(contract['as_of'])
+    from quant_data_contracts import instant
+    contract_cutoff = instant(contract['as_of'])
     jobs = document['jobs']
     require(jobs and len({j['id'] for j in jobs}) == len(jobs), 'UNIQUE_JOB_IDS')
     results = []
@@ -440,18 +441,20 @@ def run(document):
             if job['operation'] == 'data.sec_extract':
                 require(timestamp(inputs['information_cutoff']) <= timestamp(contract['as_of']), 'FUTURE_INFORMATION_CUTOFF')
             if job['operation'] == 'validation.factors':
-                require(all(timestamp(r['timestamp']) <= timestamp(contract['as_of']) for r in inputs['observations']), 'FUTURE_OBSERVATIONS')
+                require(all(instant(r['timestamp']) <= contract_cutoff for r in inputs['observations']), 'FUTURE_OBSERVATIONS')
             if job['operation'] == 'validation.promotion':
-                require(timestamp(inputs['evidence']['test_end']) <= timestamp(contract['as_of']), 'FUTURE_TEST_EVIDENCE')
+                require(instant(inputs['evidence']['test_end']) <= contract_cutoff, 'FUTURE_TEST_EVIDENCE')
             if job['operation'] in {'monitor.assess', 'ops.cash_ladder'}:
                 require(timestamp(inputs['as_of']) <= timestamp(contract['as_of']), 'FUTURE_STATE_SNAPSHOT')
             if job['operation'] == 'backtest.portfolio':
                 require(all(timestamp(r['end']) <= timestamp(contract['as_of']) for r in inputs['document']['periods']), 'FUTURE_BACKTEST_DATA')
             if job['operation'] in {'backtest.dual_sma', 'backtest.dual_sma_variants',
                                      'backtest.opening_range', 'validation.paper_study_forward'}:
-                require(timestamp(inputs['as_of']) <= timestamp(contract['as_of']), 'FUTURE_ANALYSIS_CUTOFF')
-            if job['operation'] in {'validation.forward_observations', 'planning.cash_plan',
-                                     'planning.vest_reconciliation', 'planning.session_pnl'}:
+                require(instant(inputs['as_of']) <= contract_cutoff, 'FUTURE_ANALYSIS_CUTOFF')
+            if job['operation'] == 'validation.forward_observations':
+                if inputs['document'].get('as_of') is not None:
+                    require(instant(inputs['document']['as_of']) <= contract_cutoff, 'FUTURE_STATE_SNAPSHOT')
+            if job['operation'] in {'planning.cash_plan', 'planning.vest_reconciliation', 'planning.session_pnl'}:
                 if inputs['document'].get('as_of') is not None:
                     require(timestamp(inputs['document']['as_of']) <= timestamp(contract['as_of']), 'FUTURE_STATE_SNAPSHOT')
             result = OPERATIONS[job['operation']](**inputs)

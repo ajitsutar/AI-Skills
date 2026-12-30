@@ -4,6 +4,8 @@ AI Trading Agent gives an AI assistant a repeatable way to research stocks, revi
 
 It fits an investor who wants to inspect a recommendation, a portfolio manager who needs to review several holdings, or a researcher comparing a trading rule with a benchmark. You get the instructions, calculation tools, strategy definitions, worked examples and tests in one folder. You supply the AI host and the records or market-data access your question requires.
 
+**For quantitative researchers**, [run a first backtest](#run-a-first-backtest) with fictional bars and check the fills. To try a smaller example with just the Python standard library, [compare two portfolios](#evaluate-it-before-you-rely-on-it).
+
 **Trading costs default to zero.** New simulations and position sizes use zero commissions, transaction fees, spread penalties, slippage and market impact unless you ask for them. For example, ask for “10 basis points per side” to charge 0.1% on each purchase and sale. Account reviews keep actual fills and charges. Timing, missed trades and liquidity constraints still matter.
 
 ## How soon could I have acted on a headline?
@@ -65,13 +67,38 @@ python -B "/path/to/ai-trading-agent/examples/strategy-catalog-compare-fictional
 
 The script prints the comparison and saves the inputs and experiment records in `first-comparison`. Those records let you trace the result to the holdings, dates and costs. The exercise uses invented selections and prices. To evaluate an investment edge, repeat the test with appropriately dated data, realistic costs and a period held out from strategy selection. [Worked example and replay instructions](references/strategy-catalog.md#compare-net-performance-on-matched-dates) · [Buyer evaluation worksheet](references/buyer-qualification.md)
 
-For a desk evaluation, pick a question your team has already answered. Give the assistant the same dated holdings or filings, then compare its citations, arithmetic and handling of missing data with the analyst’s work. Record how long the review takes and which steps still require your own feeds, judgment or controls.
+To replay that comparison, run the following in the same private directory. The example supplies its own picks and charges one unit on entry. It tests portfolio accounting with those inputs.
+
+```sh
+python -B "/path/to/ai-trading-agent/scripts/strategy_catalog.py" compare-runs first-comparison/compare.json --registry first-comparison
+```
+
+## Run a first backtest
+
+Use a fresh Python 3.12 virtual environment and a trusted copy of the skill. From the skill folder, run `python -B scripts/research_preflight.py --require-workbench`. A blocked check exits with code 2 and explains the next step. If libraries are missing, review the dependencies, run `python -m pip install -r requirements.txt` in that environment and repeat the check. `READY` covers package integrity and core imports. Optional methods can need additional packages.
+
+Use a fresh output path outside the skill. The commands below assume the parent folder is private and writable. Replace the path in both lines if needed.
+
+```sh
+python -B scripts/strategy_research.py dual-sma examples/fictional-daily.csv examples/fictional-sma.json --private-output ../first-sma.json
+python -c "import json; r = json.load(open('../first-sma.json'))['result']; print(len(r['equity_curve']), len(r['fills']), round(r['final_equity'], 2))"
+```
+
+Expect **330 bars, 3 fills and 136.95 ending equity** from 100 initial units. The 20-bar average must cross the 60-bar average to trigger a trade. Inspect the first crossing on bar 63 and the fill at the next open on bar 64, counting from one. The example uses zero modeled costs and marks any final holding at the last close. The data and calendar are fictional. The calculation assumes each bar was available at its end.
+
+For your own [bar data](references/alignment-calculations.md#strategy-simulations), check trading sessions, splits, dividends and the actual time each observation was known. Save the original files, result, package manifest and Python environment together in a private location. Compare the input hashes and fills when you rerun. A repeatable example tests mechanics. Evaluating a strategy requires independent data and a predeclared test.
+
+For the full local suite, run `python -B scripts/run_tests.py` and read the skipped-test list as well as the result. This runner resolves temporary paths before starting the tests. Supply private evidence from an ordinary directory without symbolic links.
+
+### Evaluate the skill on a research desk
+
+Run `python -B scripts/research_preflight.py --assess-deployment` and inspect the unassessed items even if all fictional cases pass. A desk still needs to verify data rights and historical coverage, approve the host and name an owner for operational controls. For a pilot, give two analysts the same unseen, dated cases. Compare the current process with the assisted workflow. Have a reviewer score the answers blind, including failures and abstentions. Count material errors, use of future information and total analyst time including corrections. Set acceptance criteria before the pilot and retain the [institutional evaluation evidence](references/institutional-acceptance.md). A complete record can still show that the tool cost the desk more time than it saved.
 
 ## Set it up on your host
 
 Install the complete `ai-trading-agent` folder in your host’s skills directory. In Codex, select `$ai-trading-agent`. In Claude Code, invoke `/ai-trading-agent` after standalone installation. For Muse or another host that accepts skill packages, follow its supported import method and check which tools it can use. Keep account records, research inputs and generated reports in a separate private directory. [Installation and packaging](INSTALL.md) · [Host setup](references/workflow-setup.md)
 
-- **Research runtime.** The skill runs on demand and needs no dedicated backend. The offline example above uses the Python standard library. Some quantitative methods need optional libraries. The research preflight reports what your environment can run. [Portable replay](references/portable-research-replay.md)
+- **Research runtime.** The skill runs on demand and needs no dedicated backend. The fictional catalog comparison uses the Python standard library. Some quantitative methods need optional libraries. The research preflight reports what your environment can run. [Portable replay](references/portable-research-replay.md)
 - **Data access.** Start with supplied documents and accessible public sources. Check publication dates, price adjustments and missing coverage for the decision at hand. Real-time feeds, licensed research, complete historical membership and data-redistribution rights depend on the sources you bring. [Source access](references/source-access.md)
 - **Trading authority.** New execution tasks default to paper. On a host with permitted broker tools, approval mode requires order approval. Autonomous mode can act within the authority you explicitly give that task. The host and broker handle authentication, submission and fill confirmation. Installing the skill grants no account access. [Task modes](references/execution-modes.md) · [Broker handoff](references/broker-integration.md)
 

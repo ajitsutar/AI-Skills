@@ -51,5 +51,31 @@ class VersionConsistencyTests(unittest.TestCase):
         self.assertIn('VERSION_MISMATCH', result['errors'])
 
 
+class WorkbenchReadinessTests(unittest.TestCase):
+    def test_essential_import_only_after_integrity_and_dependencies(self):
+        state = dict(skill_version='example', package_integrity=dict(status='UNVERIFIED'),
+                     dependencies={k: dict(status='IMPORTABLE') for k in ('numpy', 'scipy')},
+                     missing_by_capability=dict(quant_workbench=[]))
+        with patch.object(preflight.importlib, 'import_module') as probe:
+            self.assertEqual(preflight.workbench_check(state)['status'], 'BLOCKED')
+            state['package_integrity']['status'] = 'VERIFIED'
+            state['missing_by_capability']['quant_workbench'].append('missing.py')
+            self.assertEqual(preflight.workbench_check(state)['status'], 'BLOCKED')
+            state['missing_by_capability']['quant_workbench'].clear()
+            state['dependencies']['numpy']['status'] = 'UNAVAILABLE'
+            result = preflight.workbench_check(state)
+            self.assertEqual(result['missing_or_unusable'], ['numpy'])
+            self.assertIn('requirements.txt', result['next_step'])
+            probe.assert_not_called()
+            state['dependencies']['numpy']['status'] = 'IMPORTABLE'
+            probe.side_effect = ImportError('private path')
+            result = preflight.workbench_check(state)
+            self.assertEqual((result['status'], result['import_error']), ('BLOCKED', 'ImportError'))
+            self.assertNotIn('private path', str(result))
+            probe.side_effect = None
+            self.assertEqual(preflight.workbench_check(state)['status'], 'READY')
+            probe.assert_called_with('quant_workbench')
+
+
 if __name__ == '__main__':
     unittest.main()

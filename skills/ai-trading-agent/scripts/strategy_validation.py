@@ -13,7 +13,8 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 from research_analytics import number
-from risk_engine import canonical_hash, timestamp
+from risk_engine import canonical_hash
+from quant_data_contracts import instant
 
 
 def evaluate_evidence(report, criteria, setup, version, now=None, *, evidence_root=None):
@@ -89,7 +90,11 @@ def _evaluate_evidence(report, criteria, setup, version, now=None):
     previous_end = None
     for name in ("development", "validation", "test", "forward_paper"):
         window = windows[name]
-        start, end = timestamp(window["start"]), timestamp(window["end"])
+        try:
+            start, end = instant(window["start"]), instant(window["end"])
+        except ValueError:
+            reasons.append("INVALID_STRATEGY_WINDOW_TIMESTAMP:" + name)
+            continue
         if start >= end or (previous_end is not None and start <= previous_end):
             reasons.append("STRATEGY_WINDOWS_OVERLAP_OR_INVALID")
         if end > now:
@@ -132,8 +137,8 @@ def _evaluate_evidence(report, criteria, setup, version, now=None):
             if (not isinstance(retained_hashes, dict) or not raw.get('input_data_hashes')
                     or not set(raw['input_data_hashes']).issubset(set(retained_hashes.values()))):
                 reasons.append('QUANT_MARKET_DATA_BINDING_MISMATCH')
-            if (timestamp(raw['test_start']) != timestamp(windows['test']['start'])
-                    or timestamp(raw['test_end']) != timestamp(windows['test']['end'])):
+            if (instant(raw['test_start']) != instant(windows['test']['start'])
+                    or instant(raw['test_end']) != instant(windows['test']['end'])):
                 reasons.append('QUANT_AND_STRATEGY_WINDOWS_MISMATCH')
             quantitative = promotion_evidence(raw, criteria['quant_controls'])
             reasons.extend(quantitative['reasons'])
@@ -154,7 +159,6 @@ def main():
     parser.add_argument("--as-of", help="Evaluate evidence available by this timestamp, up to the current time")
     args = parser.parse_args()
     from report_facts import strict_json
-    from quant_data_contracts import instant
     try:
         cutoff = instant(args.as_of) if args.as_of else datetime.now(timezone.utc)
     except ValueError as error:

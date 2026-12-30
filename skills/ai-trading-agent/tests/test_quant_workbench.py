@@ -96,6 +96,19 @@ class QuantValidationTests(unittest.TestCase):
             first = int(fold['test'][0])
             self.assertTrue(all(int(j)+4 < first for j in fold['train']))
 
+    def test_validation_rejects_unknown_or_normalized_offsets(self):
+        for suffix in ('-00:00', '+01:99'):
+            when = '2020-02-01T00:00:00' + suffix
+            with self.assertRaisesRegex(ValueError, 'offset'):
+                workbench.run(dict(schema_version=1, contract=dict(prompt='Clock', purpose='test',
+                    horizon_id='unit', base_currency='USD', as_of=when), jobs=[]))
+            for k in ('feature_available_at', 'label_end', 'start'):
+                sample = dict(id='a', start='2020-02-01T00:00:00Z',
+                              feature_available_at='2020-01-01T00:00:00Z', label_end='2020-02-03T00:00:00Z')
+                sample[k] = when
+                with self.subTest(field=k), self.assertRaisesRegex(ValueError, 'offset'):
+                    validation.purged_walk_forward([sample], 2, 1)
+
     def test_feature_lookahead_rejected(self):
         with self.assertRaises(ValueError):
             validation.purged_walk_forward([{'id': 'a', 'start': '2020-01-01T00:00:00Z',
@@ -109,6 +122,21 @@ class QuantValidationTests(unittest.TestCase):
         out = validation.factor_attribution(rows, ['market'], 3)
         self.assertAlmostEqual(out['coefficients']['market'], 2)
         self.assertAlmostEqual(out['coefficients']['intercept'], .001)
+
+    def test_factor_timestamps_require_known_offsets(self):
+        rows = [{'timestamp': f'2020-01-{i:02d}T12:00:00Z', 'excess_return': .002 + i * .001,
+                 'factors': {'market': i * .01}} for i in range(1, 25)]
+        job = dict(operation='validation.factors', inputs=dict(observations=rows, factor_names=['market']))
+        doc = dict(schema_version=1, contract=dict(prompt='Factor test', purpose='review', base_currency='USD',
+                   horizon_id='daily', as_of='2020-02-01T00:00:00Z'), jobs=[dict(job, id='control')])
+        for offset in ('-00:00', '+01:60', None):
+            bad = copy.deepcopy(job)
+            bad['inputs']['observations'][4]['timestamp'] = '2020-01-05T12:00:00' + offset if offset else None
+            with self.assertRaises(ValueError):
+                validation.factor_attribution(**bad['inputs'])
+            doc['jobs'].append(dict(bad, id=str(offset)))
+        self.assertEqual([r['status'] for r in workbench.run(doc)['results']],
+                         ['COMPUTED'] + ['REJECTED_INPUT'] * 3)
 
     def test_factor_collinearity_rejected(self):
         rows = [{'timestamp': f'2020-01-{i:02d}T00:00:00Z', 'excess_return': .01,
@@ -543,6 +571,13 @@ class ManagerTests(unittest.TestCase):
                     'return': .01 if i%2 else .02} for i in range(100)]}]}
         criteria = {'minimum_observations': 60, 'hac_lags': 2, 'max_holm_p': .05,
                     'bootstrap_block_length': 5, 'bootstrap_replications': 100, 'bootstrap_seed': 42}
+        for target, key in [(evidence, 'parameters_frozen_at'), (evidence, 'test_start'), (evidence, 'test_end'),
+                            (evidence['trials'][0]['observations'][0], 'timestamp')]:
+            original = target[key]
+            target[key] = '2019-12-31T00:00:00-00:00'
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'offset'):
+                validation.promotion_evidence(evidence, criteria)
+            target[key] = original
         result = validation.promotion_evidence(evidence, criteria)
         self.assertTrue(result['quantitative_criteria_passed'])
         scope = result['evidence_scope']

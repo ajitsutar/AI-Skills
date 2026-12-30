@@ -14,6 +14,7 @@ from datetime import timedelta
 import strategy_lab
 from quant_common import digest, integer, require, scalar
 from price_audit import timestamp
+from quant_data_contracts import instant
 from report_facts import local_path, strict_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,11 +25,12 @@ OPENING_ID = 'strategy-lab-opening-range-breakout-1'
 def implementation_hash(extra_sources=()):
     return digest({name: (ROOT / 'scripts' / name).read_text(encoding='utf-8')
                    for name in ('strategy_research.py', 'strategy_lab.py', 'quant_common.py',
-                                'price_audit.py', 'risk_engine.py', 'report_facts.py', *extra_sources)})
+                                'price_audit.py', 'risk_engine.py', 'report_facts.py',
+                                'quant_data_contracts.py', 'point_in_time_data.py', *extra_sources)})
 
 
 def csv_rows(raw):
-    rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
+    rows = list(strategy_lab.bar_records(io.StringIO(raw.decode('utf-8-sig'))))
     for row in rows:
         for field in ('open', 'high', 'low', 'close', 'volume'):
             row[field] = float(row[field])
@@ -37,7 +39,7 @@ def csv_rows(raw):
 
 def checked_bars(rows, as_of, daily=False):
     require(isinstance(rows, list) and rows, 'BARS_REQUIRED')
-    cutoff, parsed = timestamp(as_of), []
+    cutoff, parsed = instant(as_of), []
     sessions = set()
     for row in rows:
         require(isinstance(row, dict), 'BAR_OBJECT_REQUIRED')
@@ -45,7 +47,7 @@ def checked_bars(rows, as_of, daily=False):
         o, h, low, close, volume = values
         require(min(o, h, low, close) > 0 and low <= min(o, close) <= max(o, close) <= h,
                 'INCONSISTENT_OHLC')
-        end, start, finish = [timestamp(row[k]) for k in ('timestamp', 'session_open', 'session_close')]
+        end, start, finish = strategy_lab.bar_times(row, preserve_offset=True)
         require(start < end <= finish and end <= cutoff, 'BAR_TIME_OR_CUTOFF')
         require(not parsed or end > parsed[-1].end, 'ORDERED_UNIQUE_BARS_REQUIRED')
         require(str(row.get('synthetic', 'false')).lower() in ('false', '0', ''), 'SYNTHETIC_BAR_MARKER')
@@ -55,6 +57,12 @@ def checked_bars(rows, as_of, daily=False):
         sessions.add(start)
         parsed.append(strategy_lab.Bar(end, start, finish, *values))
     return parsed
+
+
+def availability_basis(bars):
+    declared = sum('available_at' in row for row in bars)
+    return {'decision_clock': 'completed_bar_end', 'declared_at_close': declared,
+            'assumed_at_close': len(bars) - declared, 'source_verified': False}
 
 
 def dual_sma(bars, as_of, fast=20, slow=60, initial_cash=1.0,
@@ -165,6 +173,7 @@ def dual_sma(bars, as_of, fast=20, slow=60, initial_cash=1.0,
             order['status'] = 'UNFILLED_BEYOND_DATA'
     final = curve[-1]['equity']
     return {'status': 'SIMULATED', 'strategy_id': DUAL_ID, 'implementation_sha256': implementation_hash(),
+            'bar_availability': availability_basis(bars),
             'bars_sha256': digest(bars), 'input_sha256': digest({'bars': bars, 'as_of': as_of, **parameters}),
             'as_of': as_of, 'parameters': parameters, 'signals': decisions, 'orders': orders, 'fills': fills,
             'signal_history_status': 'READY' if len(parsed) >= slow else 'INSUFFICIENT_SIGNAL_HISTORY',
@@ -278,6 +287,7 @@ def opening_range(bars, as_of, initial_cash=100000, risk_fraction=.001, capital_
     result = strategy_lab.replay(parsed, 'opening_range_breakout', **parameters)
     sources = ('nasdaq_sessions.py', 'trading_calendar.py') if session_profile else ()
     return {'status': 'SIMULATED', 'strategy_id': OPENING_ID, 'implementation_sha256': implementation_hash(sources), **selection,
+            'bar_availability': availability_basis(bars),
             'bars_sha256': digest(bars), 'input_sha256': digest({'bars': bars, 'as_of': as_of, **parameters, **selection, 'data_kind': data_kind}),
             'as_of': as_of, 'data_kind': data_kind, 'parameters': parameters, 'result': result,
             'fixed_rules': {'opening_range': 'first opening_bars completed bars at bar_minutes cadence',
@@ -309,7 +319,7 @@ def main():
         with output.open('x', encoding='utf-8') as handle:
             json.dump(bundle, handle, indent=2, allow_nan=False)
             handle.write('\n')
-    except (ValueError, KeyError, TypeError, OSError, OverflowError):
+    except (ValueError, KeyError, TypeError, OSError, OverflowError, csv.Error):
         parser.exit(2, 'Strategy research failed: invalid inputs, unavailable local file or existing output. No private values were printed.\n')
 
 

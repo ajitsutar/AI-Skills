@@ -283,6 +283,60 @@ class CatalogPerformanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "RETROSPECTIVE"):
             self.compare()
 
+    def apply_filter(self, data, excluded):
+        query = data["query"]
+        query.update(population="preselected_subset",
+                     upstream_selection={"id": "screen", "version": "1", "sha256": "5" * 64})
+        session = query["sessions"][0]
+        for name in excluded:
+            if name not in session["members"]:
+                session["members"].append(name)
+            session["observations"] = [r for r in session["observations"] if r["id"] != name]
+            session["observations"].append({"id": name, "state": "preselected_out", "reason": "Upstream"})
+
+    def test_same_filter_hash_and_counts_do_not_prove_same_subset(self):
+        self.apply_filter(self.left, [IDS[1]])
+        self.apply_filter(self.right, [IDS[0]])
+        with self.assertRaisesRegex(ValueError, "INCOMPARABLE_RUNS:preselected_out"):
+            self.compare()
+
+    def test_identical_filter_sets_allow_distinct_downstream_rules_and_order(self):
+        self.apply_filter(self.left, ["OTHER-A", "OTHER-B"])
+        self.apply_filter(self.right, ["OTHER-B", "OTHER-A"])
+        self.assertTrue(self.compare()["peer_comparison_meaningful"])
+
+    def cash_session(self, data, state):
+        decision = "2025-02-04T20:55:00Z"
+        query = data["query"]
+        query["sessions"].append({"decision_at": decision, "members": IDS.copy(), "observations": [
+            {"id": member, "state": state, "reason": "Fictional review"} for member in IDS]})
+        portfolio = data["accounting"]
+        nav = portfolio["marks"][1]["net_nav"]
+        portfolio["allocations"][1].update(decision_at=decision, entry_at=GRID[1], positions=[], cash=nav)
+        portfolio["marks"][2].update(net_nav=nav, gross_pnl=0)
+
+    def test_missing_dynamic_membership_cannot_win_by_sitting_in_cash(self):
+        self.cash_session(self.left, "not_attempted")
+        query = self.left["query"]
+        query["universe_policy"] = {"id": "roster", "version": "1", "sha256": "6" * 64}
+        query["sessions"][0]["membership_evidence"] = {"sha256": "7" * 64, "available_at": DECISION}
+        query["sessions"][1].update(members=[], observations=[], membership_evidence=None)
+        with self.assertRaisesRegex(ValueError, "UNRANKABLE_CATALOG_SESSION:UNASSESSED"):
+            self.compare()
+
+    def test_wholly_unavailable_screen_is_blocked(self):
+        self.cash_session(self.left, "unavailable")
+        with self.assertRaisesRegex(ValueError, "UNRANKABLE_CATALOG_SESSION:BLOCKED"):
+            self.compare()
+
+    def test_assessed_no_eligible_members_can_stay_in_cash(self):
+        for data in (self.left, self.right):
+            self.cash_session(data, "rule_excluded")
+        result = self.compare()
+        for row in result["strategies"]:
+            self.assertEqual(row["coverage"]["sessions"][1]["status"], "NO_ELIGIBLE_MEMBERS")
+            self.assertEqual(row["allocations"][1]["funded_positions"], 0)
+
     def test_partial_screen_is_disclosed_and_cost_bases_must_match(self):
         self.left["query"]["sessions"][0]["observations"][1]["state"] = "unavailable"
         runs = [self.complete(self.left), self.complete(self.right)]

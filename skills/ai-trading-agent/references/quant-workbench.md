@@ -1,5 +1,9 @@
 # Quant workbench input and replay contract
 
+From the skill root, run `python -B scripts/research_preflight.py --require-workbench` with the same interpreter you intend to use. Expect `READY` and exit 0 for a verified package with working core imports. On `BLOCKED` (exit 2), read `checks.workbench.next_step`. The no-argument preflight inventories capabilities and can exit successfully with unavailable methods. Use the [first backtest](../README.md#run-a-first-backtest) to exercise a calculation.
+
+Supply known UTC offsets with seconds for the contract cutoff and validation clocks. Preserve when each label and feature actually became available. The same time format applies to factor observations and forward-paper records. Dates alone can reveal contradictions but cannot establish exact decision or receipt times. Fold assignments describe a split plan. Verify that the data used for each completed evaluation was available at its cutoff. A successful import cannot validate a data source or an execution environment.
+
 For a combined prepare, compute and report workflow with retained source bindings,
 use [run and report](run-and-report.md). The lower-level interfaces below remain
 available; the combined workflow uses the same numerical helpers and defaults.

@@ -1136,6 +1136,10 @@
           "prompt": "For my proposed test, list the catalog rule IDs and versions relevant to price, filings, insider buying and news. Show which rules run here, which are proposals and which inputs each needs. Identify the portfolio construction I still have to specify."
         },
         {
+          "title": "Check a first backtest from the command line",
+          "prompt": "Check whether the core workbench can load here. If it can, run the fictional dual-SMA example with zero modeled costs in a private output file. Reconcile its first signal, next-open fill and terminal equity. Show the assumptions about data availability and what would change if a close arrived late."
+        },
+        {
           "title": "Measure who could actually be ranked",
           "prompt": "At each decision date, show the requested universe, names kept by any upstream screen, known-eligible names, scores and usable entry quotes. Calculate coverage on both the full roster and the eligible names. Explain where a stock drops out."
         },

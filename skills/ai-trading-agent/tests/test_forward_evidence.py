@@ -40,6 +40,17 @@ def document():
 
 
 class ForwardEvidenceTests(unittest.TestCase):
+    def test_rebound_source_bytes_do_not_fix_invalid_clocks(self):
+        for field in ('decision_at', 'outcome_at', 'available_at'):
+            for offset in ('-00:00', '+01:60', '+00:00'):
+                with self.subTest(field=field, offset=offset):
+                    doc = document()
+                    row = doc['observations'][0]
+                    row[field] = row[field][:-1] + offset
+                    doc['observations'][0] = bind(row)
+                    result = forward.assess(doc)
+                    self.assertEqual(result['admissible_declared_forward_count'], int(offset == '+00:00'))
+
     def test_consistent_declaration_counts_without_proving_genuine_observation(self):
         doc = document()
         result = forward.assess(doc)

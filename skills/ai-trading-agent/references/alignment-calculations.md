@@ -302,6 +302,10 @@ missing terminal mark; no reinvestment, tax or unrelated publication date is inf
 
 ## Strategy simulations
 
+The dual-SMA and opening-range simulations and the standalone `strategy_lab.py` CSV reader decide at bar end. Use RFC 3339 timestamps with seconds, up to six fractional digits and a known offset such as `Z` or `-04:00`. Use unique CSV headers and the same field count on every row. If supplied, the exact field `available_at` must describe the same instant as `timestamp`. A completed close cannot be known early, and a delayed observation needs a different decision clock. Changing `delay_bars` delays execution only. Preserve delayed observations for a model that supports their timing.
+
+Without that field the engines assume availability at bar end. Direct dual-SMA and opening-range research results report the declared and assumed counts in `bar_availability`. A declaration alone cannot verify the feed.
+
 These operations take direct `inputs` fields, not a document wrapper. All need
 `bars` and `as_of`. Each bar has
 `{timestamp,session_open,session_close,open,high,low,close,volume}`. Prices are

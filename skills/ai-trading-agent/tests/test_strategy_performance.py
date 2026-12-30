@@ -44,6 +44,20 @@ class StrategyPerformanceTests(unittest.TestCase):
         self.assertIn(reason, str(phase["issues"]))
         return phase
 
+    def test_invalid_phase_clocks_fail_even_when_all_registered_bytes_match(self):
+        for phase, window in self.report["windows"].items():
+            for field in ("start", "end"):
+                original = window[field]
+                for suffix in ("-00:00", "+01:99", "+24:00", ""):
+                    with self.subTest(phase=phase, field=field, offset=suffix):
+                        window[field] = "2024-01-15T21:00:00" + suffix
+                        result = self.evaluate()
+                        self.assertFalse(result["eligible_for_promotion_review"])
+                        self.assertIn("INVALID_STRATEGY_WINDOW_TIMESTAMP:" + phase, result["reasons"])
+                        self.assertEqual(result["artifact_verification"], "ALL_REGISTERED_BYTES_MATCH")
+                window[field] = original
+        self.assertTrue(self.evaluate()["eligible_for_promotion_review"])
+
     def test_normal_cli_applies_flow_adjustment_costs_and_sampled_opening_peak(self):
         self.write("report.json", self.report)
         self.write("criteria.json", self.criteria)

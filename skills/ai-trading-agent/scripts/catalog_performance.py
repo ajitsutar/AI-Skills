@@ -150,6 +150,12 @@ def replay_allocations(allocations, sessions, grid, portfolio, protocol, observa
 def one_run(link, registry, cutoff, observations):
     require(link["attempt_status"] == "complete", "COMPLETED_CATALOG_RUN_REQUIRED")
     contract, assessment = link["registered_contract"], link["coverage"]
+    # Missing decisions cannot earn benchmark wins as if a rule had chosen cash.
+    # Keep real rule exclusions distinct from a session with no usable assessment.
+    sessions = assessment["sessions"]
+    for session in sessions:
+        require(session["status"] in ("COMPLETE", "PARTIAL", "NO_ELIGIBLE_MEMBERS"),
+                "UNRANKABLE_CATALOG_SESSION:" + session["status"] + ":" + session["decision_at"])
     binding = assessment["registration_binding"]
     protocol, grid = protocol_for(contract)
     portfolio, benchmark = (retained(registry, link, role) for role in ("accounting", "benchmark"))
@@ -170,6 +176,10 @@ def one_run(link, registry, cutoff, observations):
         "phase": protocol["phase"], "currency": protocol["currency"], "benchmark": protocol["benchmark"],
         "grid": grid, "entries": entries, "population": binding["population"],
         "universe_policy": binding.get("universe_policy"), "upstream_selection": binding["upstream_selection"],
+        # The broad roster and upstream rule identity do not prove matching finalists.
+        # Compare exclusions on each decision, independent of downstream rule eligibility.
+        "preselected_out": [sorted(r["id"] for r in s["rows"] if r["state"] == "preselected_out")
+                            for s in sessions],
         "dated_membership_sha256": assessment["dated_membership_sha256"],
         "membership_evidence": [s["membership_evidence"] for s in assessment["sessions"]],
         "evaluation_start": instant(contract["evaluation_start"]), "purpose": contract["purpose"],

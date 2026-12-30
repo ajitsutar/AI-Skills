@@ -1,0 +1,10 @@
+{
+  "as_of": "2026-04-08T21:00:00Z",
+  "fast": 20,
+  "slow": 60,
+  "initial_cash": 100,
+  "initial_signal_policy": "cross_only",
+  "terminal_policy": "mark",
+  "cost_per_side_bps": 0,
+  "data_kind": "fictional"
+}

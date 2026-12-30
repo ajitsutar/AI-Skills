@@ -11,9 +11,10 @@ import csv
 import json
 import math
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
+from quant_data_contracts import instant, require
 from risk_engine import timestamp
 
 
@@ -33,18 +34,39 @@ class Bar:
     volume: float
 
 
+def bar_records(source):
+    reader = csv.DictReader(source, strict=True)
+    fields = reader.fieldnames or []
+    require(fields and all(fields) and len(set(fields)) == len(fields), 'UNIQUE_BAR_COLUMNS_REQUIRED')
+    for row in reader:
+        require(None not in row and None not in row.values(), 'BAR_COLUMN_COUNT_MISMATCH')
+        yield row
+
+
+def bar_times(row, *, preserve_offset=False):
+    """Both engines decide at bar end. A fill delay cannot postpone that decision."""
+    stamps = [row[k] for k in ('timestamp', 'session_open', 'session_close')]
+    times = tuple(instant(value) for value in stamps)
+    for key in row:
+        if isinstance(key, str) and key.strip().casefold() == 'available_at':
+            require(key == 'available_at', 'USE_EXACT_AVAILABLE_AT_FIELD')
+            require(instant(row[key]) == times[0], 'BAR_NOT_AVAILABLE_AT_DECISION_CLOSE')
+    if preserve_offset:
+        return tuple(datetime.fromisoformat(s.replace('Z', '+00:00')) for s in stamps)
+    return times
+
+
 def read_bars(path):
     bars = []
     with open(path, newline="", encoding="utf-8-sig") as source:
-        for row in csv.DictReader(source):
+        for row in bar_records(source):
             values = [float(row[k]) for k in ("open", "high", "low", "close", "volume")]
             if not all(math.isfinite(v) for v in values) or min(values[:4]) <= 0 or values[4] < 0:
                 raise ValueError("Nonfinite, negative, or zero price in bar")
             o, h, l, c, v = values
             if l > min(o, c) or h < max(o, c) or l > h:
                 raise ValueError("Inconsistent OHLC")
-            bar = Bar(timestamp(row["timestamp"]), timestamp(row["session_open"]),
-                      timestamp(row["session_close"]), *values)
+            bar = Bar(*bar_times(row), *values)
             if not bar.session_open < bar.end <= bar.session_close:
                 raise ValueError("Bar outside official session")
             if bars and bar.end <= bars[-1].end:
@@ -308,7 +330,10 @@ def main():
     parser.add_argument("--fee-per-share", type=float, default=0, help="Fee per share per side (default 0)")
     parser.add_argument("--walk-forward", action="store_true")
     args = parser.parse_args()
-    bars = read_bars(args.csv)
+    try:
+        bars = read_bars(args.csv)
+    except (ValueError, KeyError, TypeError, OSError, OverflowError, csv.Error):
+        parser.error("Check bar columns, OHLCV, sessions, offsets and availability at bar end.")
     fn = walk_forward if args.walk_forward else replay
     print(json.dumps(fn(bars, args.strategy, slippage_bps=args.slippage_bps,
                        fee_per_share=args.fee_per_share), indent=2, allow_nan=False))

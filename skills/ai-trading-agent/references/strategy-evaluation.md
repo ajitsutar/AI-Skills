@@ -13,6 +13,8 @@ corresponding check. Omitting the directory leaves file verification unrequested
 With no performance protocol the output labels the metrics as supplied. Matching
 registered bytes alone leaves their contents and the performance claims unverified.
 
+For strategy phase windows, use full RFC 3339 timestamps with seconds, at most six fractional digits and known offsets. For example, `2025-01-02T16:00:00-05:00` and `2025-01-02T21:00:00Z` are equivalent. An unknown offset (`-00:00`) or impossible offset minutes will block validation even if the artifacts match their hashes. Correct the source record and repeat the review. Retain the original evidence.
+
 ### Reconcile test and forward-paper performance
 
 Supply `performance_reconciliation` in the user-approved criteria to check

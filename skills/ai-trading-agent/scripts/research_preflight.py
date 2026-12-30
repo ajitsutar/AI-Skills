@@ -312,8 +312,35 @@ def check():
             'limitations': 'Import checks are not execution evidence, market-data entitlement, performance validation or broker readiness'}
 
 
-def task_preflight(capabilities, *, require_garch=False, anchor=None, calendar=None, vendor=False):
+def workbench_check(capabilities):
+    """Probe the local workbench import only after its package and prerequisites pass."""
+    missing = [name for name in ('numpy', 'scipy')
+               if capabilities['dependencies'][name]['status'] != 'IMPORTABLE']
+    integrity = capabilities['package_integrity']['status']
+    result = {'status': 'BLOCKED', 'package_integrity': integrity,
+              'skill_version': capabilities['skill_version'], 'missing_or_unusable': missing,
+              'scope': 'Core workbench import only. Optional operations and data access are untested.'}
+    if integrity != 'VERIFIED' or capabilities['missing_by_capability']['quant_workbench']:
+        result['next_step'] = 'Restore a complete trusted package and rerun the full preflight.'
+    elif missing:
+        result['next_step'] = ('Use a clean Python 3.12 environment. From the skill folder run '
+                               'python -m pip install -r requirements.txt and repeat this check.')
+    else:
+        try:
+            importlib.import_module('quant_workbench')
+        except Exception as exc:
+            result.update(import_error=type(exc).__name__,
+                          next_step='Check this interpreter and its requirements.txt installation.')
+        else:
+            result.update(status='READY', next_step='python -B scripts/quant_workbench.py operations')
+    return result
+
+
+def task_preflight(capabilities, *, require_garch=False, anchor=None, calendar=None, vendor=False,
+                   require_workbench=False):
     findings = {}
+    if require_workbench:
+        findings['workbench'] = workbench_check(capabilities)
     if require_garch:
         ready = (capabilities['volatility'] == 'AVAILABLE'
                  and capabilities['package_integrity']['status'] == 'VERIFIED')
@@ -363,6 +390,8 @@ if __name__ == '__main__':
     else:
         import argparse
         parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--require-workbench', action='store_true',
+                            help='Require a verified package and importable core quant workbench.')
         parser.add_argument('--require-garch', action='store_true')
         parser.add_argument('--anchor-check', type=Path)
         parser.add_argument('--calendar-check', type=Path)
@@ -371,6 +400,7 @@ if __name__ == '__main__':
         def read_input(path):
             return json.loads(path.read_text(encoding='utf-8-sig')) if path else None
         result = task_preflight(check(), require_garch=flags.require_garch,
+                                require_workbench=flags.require_workbench,
                                 anchor=read_input(flags.anchor_check),
                                 calendar=read_input(flags.calendar_check), vendor=flags.vendor_schema)
         print(json.dumps(result, indent=2, allow_nan=False))

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from quant_common import digest, require
 from price_audit import timestamp
+from quant_data_contracts import instant
 from report_facts import pointer, strict_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,12 +17,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def implementation_hash():
     return digest({name: (ROOT / 'scripts' / name).read_text(encoding='utf-8') for name in
-                   ('forward_evidence.py', 'quant_common.py', 'price_audit.py', 'report_facts.py')})
+                   ('forward_evidence.py', 'quant_common.py', 'price_audit.py', 'report_facts.py',
+                    'quant_data_contracts.py', 'point_in_time_data.py')})
 
 
 def clock(value):
     """Coarse dates can show contradictions; only exact timestamps can qualify."""
     try:
+        instant(value)  # Check offset, then retain its local date for coarse comparisons.
         return timestamp(value), True
     except (ValueError, TypeError, AttributeError):
         try:
