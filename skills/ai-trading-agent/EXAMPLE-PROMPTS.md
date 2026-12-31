@@ -1498,7 +1498,7 @@ Researchers preparing reports for another reader. [report facts](references/repo
 
 ### Run a calculation and verify its report
 
-Researchers using the offline quant workbench. [run and report](references/run-and-report.md)
+Researchers using the offline quant workbench. [run and report](references/run-and-report.md) · [desk workflows](references/desk-workflows.md)
 
 #### Run the operations in a supplied request
 
@@ -1519,6 +1519,26 @@ Researchers using the offline quant workbench. [run and report](references/run-a
 #### Check whether a model followed its evidence
 
 > Compare a model’s answer with its retained report. Score numerical replay, source selection, complete artifacts and interpretation separately so agreement on one number does not decide the entire review.
+
+#### Run one offline report
+
+> Use the fictional risk example in desk.py. Explain how the second-worst loss contributes to expected shortfall, then show the JSON input I can adapt.
+
+#### Compare annual revenue as of a date
+
+> Use the offline revenue example to explain which filing was available at the cutoff. Move the cutoff past the revised filing and compare both accessions and the growth decision.
+
+#### Review factor uncertainty
+
+> Run the desk factors example and explain the two exposures and uncertainty around the intercept. Show what your answer would be if the factor series were identical.
+
+#### Diagnose a missing price
+
+> Run the momentum example. Explain the lookback and why one name drops out. Show the effect of an interior gap on adjacent pairs without filling any prices.
+
+#### Trace the first modeled fill
+
+> Run the crossover example. Trace the first completed signal to its next open and explain why the last signal changes no holdings. Return the reproducible report.
 
 
 <a name="topic-canonical-generated-research"></a>

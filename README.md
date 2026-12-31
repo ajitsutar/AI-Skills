@@ -1,5 +1,7 @@
 # AI Skills
 
+Not financial advice. This is research/educational software; past or backtested performance does not guarantee future results, and you may lose money.
+
 Reusable Agent Skills in self-contained folders. Download any one folder under `skills/` to use that skill independently; the full-repository Claude Code plugin is optional. See the license status below before reuse or redistribution.
 
 ## Included Skills
@@ -11,7 +13,7 @@ Reusable Agent Skills in self-contained folders. Download any one folder under `
 - `linkedin-knowledge-digest`: Filter LinkedIn feed and inbox activity into concise knowledge-bearing digests with clickable source links while excluding career milestones, hiring posts, self-promotion, and low-value outreach.
 - `travel-deal-finder`: Compare current travel deals across flights, hotels, packages, and rental cars. [Browse example prompts by trip type](skills/travel-deal-finder/references/prompt-examples.md).
 
-- `ai-trading-agent`: Research and recommend stocks, analyze portfolios and day/swing strategies over arbitrary holding periods, and produce reproducible Value–Quality–Momentum rankings, evidence-backed financial normalization, and GARCH/GJR/EGARCH risk diagnostics. Research findings are advisory. Order intent goes to the host's normal broker workflow with zero execution gates imposed by this skill. The shared ranking is an uncalibrated research baseline, not a Strong Buy classifier.
+- `ai-trading-agent`: Research and recommend stocks, analyze portfolios and day/swing strategies over arbitrary holding periods, and produce reproducible Value–Quality–Momentum rankings, evidence-backed financial normalization, and GARCH/GJR/EGARCH risk diagnostics. Research findings are advisory. Paper trading is the default, and live trading requires an explicit user request through the host's broker workflow. The shared ranking is an uncalibrated research baseline, not a Strong Buy classifier.
 
 The trading skill supports current stock research, portfolio management, news and
 guidance review, analyst evidence, statistical strategy validation, multi-asset
@@ -30,7 +32,7 @@ Source selection and surrounding narrative still require review.
 
 The trading workflows use accessible free sources first; paid subscriptions are
 optional and existing user-provided access can improve freshness or coverage.
-Version **5.30.1** includes official SEC issuer-identity intake, public/supplied
+Version **5.31.0** includes official SEC issuer-identity intake, public/supplied
 price and volume observations, and user-supplied borrow evidence with
 explicit dates, coverage and source qualification. Production research
 operations support retained briefs and automated technical review; users
@@ -93,10 +95,10 @@ There is no global execution policy. Each private file binds the actual task ID;
 only an explicit user request changes that task's saved mode to `paper`,
 `approval` or `autonomous`. Prompts define its work and rules, with clarification
 when needed. Changing one task does not change another or a new task's default.
-On a permitted host such as Muse, an autonomous task uses native broker tools for
-in-scope standing instructions without an extra per-order ask. Host permissions,
-confirmations, scheduling and authentication still apply. The skill has no backend;
-local policy helpers neither start a schedule nor submit orders.
+Tasks default to paper, and autonomous live trading requires an explicit user
+request through the host's broker workflow within the scope of that task.
+Host permissions, confirmations, scheduling and authentication still apply.
+The skill has no backend. Local policy helpers neither start a schedule nor submit orders.
 
 Read its [current capabilities and setup](skills/ai-trading-agent/README.md)
 or explore the [prompt catalog for investors, traders and quants](skills/ai-trading-agent/EXAMPLE-PROMPTS.md).

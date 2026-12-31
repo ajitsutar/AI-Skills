@@ -1723,7 +1723,8 @@
       "audience": "Researchers using the offline quant workbench",
       "level": "Advanced",
       "guides": [
-        "references/run-and-report.md"
+        "references/run-and-report.md",
+        "references/desk-workflows.md"
       ],
       "prompts": [
         {
@@ -1745,6 +1746,26 @@
         {
           "title": "Check whether a model followed its evidence",
           "prompt": "Compare a model’s answer with its retained report. Score numerical replay, source selection, complete artifacts and interpretation separately so agreement on one number does not decide the entire review."
+        },
+        {
+          "title": "Run one offline report",
+          "prompt": "Use the fictional risk example in desk.py. Explain how the second-worst loss contributes to expected shortfall, then show the JSON input I can adapt."
+        },
+        {
+          "title": "Compare annual revenue as of a date",
+          "prompt": "Use the offline revenue example to explain which filing was available at the cutoff. Move the cutoff past the revised filing and compare both accessions and the growth decision."
+        },
+        {
+          "title": "Review factor uncertainty",
+          "prompt": "Run the desk factors example and explain the two exposures and uncertainty around the intercept. Show what your answer would be if the factor series were identical."
+        },
+        {
+          "title": "Diagnose a missing price",
+          "prompt": "Run the momentum example. Explain the lookback and why one name drops out. Show the effect of an interior gap on adjacent pairs without filling any prices."
+        },
+        {
+          "title": "Trace the first modeled fill",
+          "prompt": "Run the crossover example. Trace the first completed signal to its next open and explain why the last signal changes no holdings. Return the reproducible report."
         }
       ]
     },

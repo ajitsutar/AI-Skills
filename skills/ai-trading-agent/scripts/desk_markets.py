@@ -1,0 +1,183 @@
+"""Offline analyses of a supplied daily adjusted-close panel, at zero modeled costs."""
+from decimal import Context, Decimal, localcontext
+from fractions import Fraction
+import math
+import re
+import sys
+
+from quant_data_contracts import day, require
+from research_calendar import archived_grid, archived_sessions
+import stock_rankings
+
+
+def _ordered(dates):
+    require(type(dates) is list and dates, "SESSION_DATES_REQUIRED")
+    for d in dates:
+        day(d)
+    require(all(a < b for a, b in zip(dates, dates[1:])), "UNIQUE_INCREASING_DATES_REQUIRED")
+
+
+def check_sessions(dates, supplied=None):
+    """Check the analysis window, including any overlap with the bundled XNYS grid."""
+    _ordered(dates)
+    first, last = dates[0], dates[-1]
+    if supplied is not None:
+        _ordered(supplied)
+        require([d for d in supplied if first <= d <= last] == dates,
+                "SUPPLIED_SESSION_MISMATCH")
+    grid = archived_grid()
+    start, end = max(first, grid["start"]), min(last, grid["end"])
+    require(supplied is not None or (start == first and end == last),
+            "SUPPLY_SESSIONS_OUTSIDE_BUNDLED_CALENDAR")
+    if start <= end:
+        expected = archived_sessions(start, end, "XNYS", None)
+        require([row["date"] for row in expected] == [d for d in dates if start <= d <= end],
+                "XNYS_SESSION_MISMATCH")
+
+
+def _panel(job, workflow, required, optional=""):
+    fields = {"workflow", "dates", "cutoff", "closes", *required.split()}
+    allowed = fields | {"sessions", *optional.split()}
+    require(type(job) is dict and fields <= job.keys() <= allowed
+            and job["workflow"] == workflow, "INVALID_FIELDS_FOR_" + workflow.upper())
+    dates, cutoff = job["dates"], day(job["cutoff"])
+    _ordered(dates)
+    require(cutoff in dates, "CUTOFF_SESSION_REQUIRED")
+    count = dates.index(cutoff) + 1
+    require(count >= 2, "TWO_CLOSES_REQUIRED")
+    require("sessions" not in job or job["sessions"] is not None, "SESSION_DATES_REQUIRED")
+    check_sessions(dates[:count], job.get("sessions"))
+
+    closes = job["closes"]
+    require(type(closes) is dict and closes, "CLOSES_REQUIRED")
+    prices = {}
+    for symbol, series in closes.items():
+        require(type(symbol) is str and re.fullmatch(r"[A-Z][A-Z0-9.-]{0,15}", symbol),
+                "INVALID_SYMBOL")
+        require(type(series) is list and len(series) == len(dates), "CLOSES_DATE_MISMATCH")
+        # Validate only the retained price cells. Nulls are explicit gap markers.
+        prices[symbol] = stock_rankings._series(series[:count], count, gaps=workflow == "momentum")
+    return dates[:count], prices
+
+
+def _unit(value, field):
+    require(type(value) in (int, float) and 0 <= value <= 1, "INVALID_" + field)
+    return Decimal(str(value))
+
+
+def risk(job):
+    """Historical one-session losses from a fixed-share, fully invested portfolio."""
+    dates, prices = _panel(job, "risk", "weights p es_limit")
+    weights = job["weights"]
+    require(type(weights) is dict and weights.keys() == prices.keys(), "WEIGHTS_MUST_MATCH_CLOSES")
+    weights = {k: _unit(weights[k], "WEIGHT") for k in prices}
+    require(sum(map(Fraction, weights.values())) == 1, "WEIGHTS_MUST_SUM_TO_ONE")
+    p = _unit(job["p"], "CONFIDENCE")
+    require(Decimal("0.5") <= p <= Decimal("0.9999"), "INVALID_CONFIDENCE")
+    limit = _unit(job["es_limit"], "ES_LIMIT")
+    # Preserve integer tail boundaries even when binary (1-p)*n falls just below
+    # an integer. Work directly on closing wealth to retain the inception peak.
+    with localcontext(Context(prec=60)):
+        path = [sum(weights[k] * prices[k][i] / prices[k][0] for k in prices)
+                for i in range(len(dates))]
+        losses = sorted((1 - b / a for a, b in zip(path, path[1:])), reverse=True)
+        mass = (1 - p) * len(losses)
+        full = int(mass)
+        var = losses[full]
+        es = float((sum(losses[:full]) + (mass - full) * var) / mass)
+        peak, drawdown = path[0], Decimal(0)
+        for value in path[1:]:
+            peak = max(peak, value)
+            drawdown = max(drawdown, 1 - value / peak)
+        total = float(path[-1] / path[0] - 1)
+    breach = es > float(limit)
+    note = (f"Daily expected shortfall {es} {'exceeds' if breach else 'is within'} "
+            f"the {limit} limit across a tail of {mass} observations. "
+            "Historical losses can understate future downside.")
+    return dict(decision="BREACH" if breach else "WITHIN", var=float(var),
+                expected_shortfall=es, max_drawdown=float(drawdown), total_return=total,
+                observations=len(losses), worst_loss=float(losses[0]), note=note)
+
+
+def factors(job):
+    """Daily OLS on the market and growth-minus-market spread, with HAC inference."""
+    dates, prices = _panel(job, "factors", "asset lags", "market growth threshold")
+    asset, market, growth = job["asset"], job.get("market", "SPY"), job.get("growth", "VUG")
+    require(all(type(s) is str for s in (asset, market, growth))
+            and len(prices) == 3 and prices.keys() == {asset, market, growth},
+            "THREE_DISTINCT_MATCHED_SERIES_REQUIRED")
+    threshold, lags = job.get("threshold", 1.96), job["lags"]
+    require(type(threshold) in (int, float) and 0 < threshold <= sys.float_info.max,
+            "POSITIVE_FINITE_THRESHOLD_REQUIRED")
+    require(type(lags) is int and 0 <= lags <= len(dates) - 3, "INVALID_HAC_LAGS")
+    require(len(dates) >= 21, "NEED_AT_LEAST_20_RETURNS")
+    try:
+        import numpy as np
+        from quant_validation import factor_attribution
+    except ImportError as exc:
+        raise ValueError("FACTOR_ANALYSIS_REQUIRES_NUMPY_AND_SCIPY") from exc
+
+    def returns(levels):
+        return [float(Fraction(b) / Fraction(a) - 1) for a, b in zip(levels, levels[1:])]
+
+    y, x, g = (returns(prices[s]) for s in (asset, market, growth))
+    spread = [v - m for v, m in zip(g, x)]
+    # Midnight UTC is an ordering label only. Inputs establish no arrival times.
+    rows = [dict(timestamp=d + "T00:00:00Z", excess_return=r, factors=dict(market=m, spread=s))
+            for d, r, m, s in zip(dates[1:], y, x, spread)]
+    try:
+        design = np.column_stack((np.ones(len(y)), x, spread))
+        # The HAC sandwich in factor_attribution inverts the normal matrix.
+        require(np.linalg.cond(design) < 1 / math.sqrt(np.finfo(float).eps),
+                "RANK_DEFICIENT_OR_ILL_CONDITIONED_FACTORS")
+        require(np.linalg.matrix_rank(np.column_stack((design, y))) == 4,
+                "NO_RESIDUAL_VARIATION_FOR_HAC")
+        fit = factor_attribution(rows, ["market", "spread"], lags)
+    except (np.linalg.LinAlgError, FloatingPointError) as exc:
+        raise ValueError("FACTOR_FIT_UNAVAILABLE") from exc
+    coefficients = fit["coefficients"]
+    alpha, se = coefficients["intercept"], fit["standard_errors_hac"]["intercept"]
+    require(se > 0 and all(math.isfinite(v) for v in (*coefficients.values(), se, alpha / se)),
+            "FINITE_COEFFICIENTS_AND_POSITIVE_ALPHA_SE_REQUIRED")
+    t = alpha / se
+    decision = "POSITIVE" if t > threshold else "NEGATIVE" if t < -threshold else "UNCLEAR"
+    note = (f"Daily intercept {alpha:.6%} gives HAC t={t} against ±{threshold} "
+            f"with {lags} lags. Exposures are descriptive and may change.")
+    return dict(decision=decision, alpha=alpha, market_beta=coefficients["market"],
+                spread_beta=coefficients["spread"], alpha_se=se, alpha_t=t,
+                observations=len(y), note=note)
+
+
+def momentum(job):
+    """Rank skipped returns less the paired OLS market contribution, breaking ties by symbol."""
+    controls = "lookback skip beta_days min_pairs"
+    dates, prices = _panel(job, "momentum", controls, "market")
+    market = job.get("market", "SPY")
+    require(type(market) is str and market in prices and len(prices) >= 2,
+            "MARKET_AND_ASSETS_REQUIRED")
+    params = {k: job[k] for k in controls.split()}
+    stock_rankings._parameters("beta-adjusted-momentum", dict(params, top_k=1), len(dates))
+    benchmark = prices.pop(market)
+    pool = [dict(symbol=k, prices=v) for k, v in prices.items()]
+    stock_rankings._paired_momentum(pool, benchmark, dates, params)
+    for row in pool:
+        # A constant dependent series still has a defined OLS slope of zero
+        # if the paired market varies. The underlying screen flags this case
+        # separately, after checking endpoints, pair count and market variance.
+        if row.get("reason") == "CONSTANT_STOCK_RETURNS":
+            lag, skip = params["lookback"], params["skip"]
+            row["score"] = stock_rankings._return(row["prices"], lag, skip)
+            row["factors"].update(primary_return=float(row["score"]), beta=0.,
+                                  benchmark_return=float(stock_rankings._return(benchmark, lag, skip)))
+    eligible = [r for r in pool if "score" in r]
+    require(eligible, "NO_ASSET_WITH_ENDPOINTS_AND_ENOUGH_VARYING_MARKET_PAIRS")
+    winner = min(eligible, key=lambda r: (-r["score"], r["symbol"]))
+    excluded = sorted(r["symbol"] for r in pool if "score" not in r)
+    symbol, score, facts = winner["symbol"], float(winner["score"]), winner["factors"]
+    pairs, beta = facts["paired_count"], facts["beta"]
+    note = (f"{symbol} leads on adjusted return {score:.6%} with beta {beta:.6g} "
+            f"from {pairs} of {params['beta_days']} paired intervals. "
+            "A short sample or low market variation can make beta unstable.")
+    return dict(decision=symbol, score=score, beta=beta, pairs=pairs, excluded=excluded,
+                asset_return=facts["primary_return"], market_return=facts["benchmark_return"],
+                note=note)

@@ -1,8 +1,12 @@
 # AI Trading Agent
 
+Not financial advice. This is research/educational software; past or backtested performance does not guarantee future results, and you may lose money.
+
 AI Trading Agent gives an AI assistant a repeatable way to research stocks, review a portfolio and test investment strategies. Ask a question in ordinary language, such as “Does this earnings release change the case for owning this stock?” The assistant can go back to the filing, compare the reported figures with prior guidance and show which facts support its judgment. For numerical work, the skill includes Python tools that can run the same calculation again on the same inputs.
 
 It fits an investor who wants to inspect a recommendation, a portfolio manager who needs to review several holdings, or a researcher comparing a trading rule with a benchmark. You get the instructions, calculation tools, strategy definitions, worked examples and tests in one folder. You supply the AI host and the records or market-data access your question requires.
+
+**Try a complete research report** with `python -I -B scripts/desk.py --example risk` from this folder. The [five offline workflows](references/desk-workflows.md) check the runtime and inputs, calculate the result and explain it. Use `--show-input` to see a reusable example or `--json` for structured results.
 
 **For quantitative researchers**, [run a first backtest](#run-a-first-backtest) with fictional bars and check the fills. To try a smaller example with just the Python standard library, [compare two portfolios](#evaluate-it-before-you-rely-on-it).
 
@@ -100,6 +104,6 @@ Install the complete `ai-trading-agent` folder in your host’s skills directory
 
 - **Research runtime.** The skill runs on demand and needs no dedicated backend. The fictional catalog comparison uses the Python standard library. Some quantitative methods need optional libraries. The research preflight reports what your environment can run. [Portable replay](references/portable-research-replay.md)
 - **Data access.** Start with supplied documents and accessible public sources. Check publication dates, price adjustments and missing coverage for the decision at hand. Real-time feeds, licensed research, complete historical membership and data-redistribution rights depend on the sources you bring. [Source access](references/source-access.md)
-- **Trading authority.** New execution tasks default to paper. On a host with permitted broker tools, approval mode requires order approval. Autonomous mode can act within the authority you explicitly give that task. The host and broker handle authentication, submission and fill confirmation. Installing the skill grants no account access. [Task modes](references/execution-modes.md) · [Broker handoff](references/broker-integration.md)
+- **Trading authority.** Tasks default to paper, and live trading requires your explicit request through the host's broker workflow. Approval mode requires order approval. Autonomous mode is limited to the scope you authorize for that task. The host and broker handle authentication, submission and fill confirmation. Installing the skill grants no account access. [Task modes](references/execution-modes.md) · [Broker handoff](references/broker-integration.md)
 
 The repository-authored software and documentation use the MIT License. Keep its copyright notice and license with copies. The distribution carries no warranty or support agreement. Third-party software, publisher content and market data carry their own terms. [License](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md) · [Provenance](PROVENANCE.md) · [Sources](SOURCES.md)
