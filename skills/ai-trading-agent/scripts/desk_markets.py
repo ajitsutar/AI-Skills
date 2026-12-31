@@ -10,6 +10,33 @@ from research_calendar import archived_grid, archived_sessions
 import stock_rankings
 
 
+class EvidenceGap(ValueError):
+    """Keep the stable code separate from a bounded, locally composed explanation."""
+
+    def __init__(self, code, note):
+        super().__init__(code)
+        self.note = note
+
+
+def _prices(symbol, values, dates, workflow):
+    # Use the screen's original numeric contract. Only report validated labels.
+    result = []
+    for value, d in zip(values, dates):
+        if value is None and workflow == "momentum":
+            result.append(None)
+            continue
+        try:
+            result.append(stock_rankings._number(value))
+        except ValueError as exc:
+            problem = "missing" if value is None else "invalid"
+            effect = {"risk": "the loss series needed for expected shortfall",
+                      "factors": "the aligned returns needed to estimate alpha",
+                      "momentum": "the inputs needed to rank assets"}[workflow]
+            raise EvidenceGap(str(exc), f"The adjusted close for {symbol} on {d} is {problem}. "
+                              f"Verify it because the panel lacks {effect}.") from exc
+    return result
+
+
 def _ordered(dates):
     require(type(dates) is list and dates, "SESSION_DATES_REQUIRED")
     for d in dates:
@@ -42,7 +69,9 @@ def _panel(job, workflow, required, optional=""):
             and job["workflow"] == workflow, "INVALID_FIELDS_FOR_" + workflow.upper())
     dates, cutoff = job["dates"], day(job["cutoff"])
     _ordered(dates)
-    require(cutoff in dates, "CUTOFF_SESSION_REQUIRED")
+    if cutoff not in dates:
+        raise EvidenceGap("CUTOFF_SESSION_REQUIRED", f"The panel omits the cutoff date {cutoff}. "
+                          "Verify the session and its prices before calculating returns.")
     count = dates.index(cutoff) + 1
     require(count >= 2, "TWO_CLOSES_REQUIRED")
     require("sessions" not in job or job["sessions"] is not None, "SESSION_DATES_REQUIRED")
@@ -54,9 +83,12 @@ def _panel(job, workflow, required, optional=""):
     for symbol, series in closes.items():
         require(type(symbol) is str and re.fullmatch(r"[A-Z][A-Z0-9.-]{0,15}", symbol),
                 "INVALID_SYMBOL")
-        require(type(series) is list and len(series) == len(dates), "CLOSES_DATE_MISMATCH")
+        if type(series) is not list or len(series) != len(dates):
+            raise EvidenceGap("CLOSES_DATE_MISMATCH",
+                              f"Adjusted closes for {symbol} do not match the session grid. "
+                              "Align each price to a date before measuring returns.")
         # Validate only the retained price cells. Nulls are explicit gap markers.
-        prices[symbol] = stock_rankings._series(series[:count], count, gaps=workflow == "momentum")
+        prices[symbol] = _prices(symbol, series[:count], dates[:count], workflow)
     return dates[:count], prices
 
 
@@ -128,8 +160,13 @@ def factors(job):
     try:
         design = np.column_stack((np.ones(len(y)), x, spread))
         # The HAC sandwich in factor_attribution inverts the normal matrix.
-        require(np.linalg.cond(design) < 1 / math.sqrt(np.finfo(float).eps),
-                "RANK_DEFICIENT_OR_ILL_CONDITIONED_FACTORS")
+        well_conditioned = np.linalg.cond(design) < 1 / math.sqrt(np.finfo(float).eps)
+        if not well_conditioned:
+            cause = (f"{growth} and {market} have identical daily returns" if not any(spread)
+                     else "The factors lack enough independent variation")
+            raise EvidenceGap("RANK_DEFICIENT_OR_ILL_CONDITIONED_FACTORS",
+                              f"{cause}. Verify distinct, varying factors before estimating "
+                              "separate exposures or testing alpha.")
         require(np.linalg.matrix_rank(np.column_stack((design, y))) == 4,
                 "NO_RESIDUAL_VARIATION_FOR_HAC")
         fit = factor_attribution(rows, ["market", "spread"], lags)
@@ -141,11 +178,36 @@ def factors(job):
             "FINITE_COEFFICIENTS_AND_POSITIVE_ALPHA_SE_REQUIRED")
     t = alpha / se
     decision = "POSITIVE" if t > threshold else "NEGATIVE" if t < -threshold else "UNCLEAR"
-    note = (f"Daily intercept {alpha:.6%} gives HAC t={t} against ±{threshold} "
-            f"with {lags} lags. Exposures are descriptive and may change.")
+    position = {"POSITIVE": "above", "NEGATIVE": "below", "UNCLEAR": "inside or on"}[decision]
+    note = (f"Daily alpha of {alpha:.6%} gives a HAC t-statistic of {t} "
+            f"({lags} lags), {position} the ±{threshold} band. "
+            "This intercept depends on the sample window and chosen factors, "
+            "so it cannot establish persistent alpha.")
     return dict(decision=decision, alpha=alpha, market_beta=coefficients["market"],
                 spread_beta=coefficients["spread"], alpha_se=se, alpha_t=t,
                 observations=len(y), note=note)
+
+
+def _exclusion_note(pool, market, benchmark, dates, params):
+    # Report one reproducible example. Do not imply all assets failed for the same reason.
+    row = min(pool, key=lambda item: item["symbol"])
+    symbol = row["symbol"]
+    reason = row["reason"]
+    pool_size = "the only candidate" if len(pool) == 1 else f"all {len(pool)} candidates"
+    summary = f"The screen excluded {pool_size}, leaving no eligible leader."
+    if reason == "MISSING_ENDPOINT_OR_CUTOFF":
+        for key, series in ((market, benchmark), (symbol, row["prices"])):
+            for i in (-1 - params["lookback"], -1 - params["skip"], -1):
+                if series[i] is None:
+                    return (f"{summary} "
+                            f"Verify the missing adjusted close for {key} on {dates[i]} "
+                            "before scoring the affected return window.")
+    if reason == "INSUFFICIENT_PAIRS":
+        detail = (f"{symbol} has {row['factors']['paired_count']} complete return pairs "
+                  f"against a minimum of {params['min_pairs']}")
+    else:
+        detail = f"market returns paired with {symbol} are constant, so beta is undefined"
+    return f"{summary} For example, {detail}."
 
 
 def momentum(job):
@@ -170,7 +232,9 @@ def momentum(job):
             row["factors"].update(primary_return=float(row["score"]), beta=0.,
                                   benchmark_return=float(stock_rankings._return(benchmark, lag, skip)))
     eligible = [r for r in pool if "score" in r]
-    require(eligible, "NO_ASSET_WITH_ENDPOINTS_AND_ENOUGH_VARYING_MARKET_PAIRS")
+    if not eligible:
+        raise EvidenceGap("NO_ASSET_WITH_ENDPOINTS_AND_ENOUGH_VARYING_MARKET_PAIRS",
+                          _exclusion_note(pool, market, benchmark, dates, params))
     winner = min(eligible, key=lambda r: (-r["score"], r["symbol"]))
     excluded = sorted(r["symbol"] for r in pool if "score" not in r)
     symbol, score, facts = winner["symbol"], float(winner["score"]), winner["factors"]
@@ -178,6 +242,12 @@ def momentum(job):
     note = (f"{symbol} leads on adjusted return {score:.6%} with beta {beta:.6g} "
             f"from {pairs} of {params['beta_days']} paired intervals. "
             "A short sample or low market variation can make beta unstable.")
+    tied = sorted(r["symbol"] for r in eligible if r["score"] == winner["score"])
+    if len(tied) > 1:
+        leaders = " and ".join(tied) if len(tied) == 2 else f"{len(tied)} assets"
+        note = (f"{leaders} tie for the highest adjusted return ({score:.6%}), "
+                f"so {symbol} ranks first alphabetically. "
+                f"Its beta uses {pairs} paired intervals and may change in a different window.")
     return dict(decision=symbol, score=score, beta=beta, pairs=pairs, excluded=excluded,
                 asset_return=facts["primary_return"], market_return=facts["benchmark_return"],
                 note=note)

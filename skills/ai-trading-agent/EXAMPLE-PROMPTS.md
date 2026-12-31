@@ -1522,7 +1522,7 @@ Researchers using the offline quant workbench. [run and report](references/run-a
 
 #### Run one offline report
 
-> Use the fictional risk example in desk.py. Explain how the second-worst loss contributes to expected shortfall, then show the JSON input I can adapt.
+> Use the fictional risk example in desk.py. Explain how the second-worst loss contributes to expected shortfall, then show the JSON input I can adapt. Replace a close with null and tell me exactly what to verify before measuring risk.
 
 #### Compare annual revenue as of a date
 
@@ -1530,11 +1530,11 @@ Researchers using the offline quant workbench. [run and report](references/run-a
 
 #### Review factor uncertainty
 
-> Run the desk factors example and explain the two exposures and uncertainty around the intercept. Show what your answer would be if the factor series were identical.
+> Run the desk factors example and explain the two exposures and uncertainty around the intercept. Explain why the result cannot establish persistent alpha. Then make the style and market series identical and explain why the estimate is blocked.
 
 #### Diagnose a missing price
 
-> Run the momentum example. Explain the lookback and why one name drops out. Show the effect of an interior gap on adjacent pairs without filling any prices.
+> Run the momentum example. Explain the lookback and why one name drops out. Show the effect of an interior gap on adjacent pairs without filling any prices. Then duplicate the leading history under another symbol and explain how the tie is resolved.
 
 #### Trace the first modeled fill
 

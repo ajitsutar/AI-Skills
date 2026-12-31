@@ -6,7 +6,7 @@ AI Trading Agent gives an AI assistant a repeatable way to research stocks, revi
 
 It fits an investor who wants to inspect a recommendation, a portfolio manager who needs to review several holdings, or a researcher comparing a trading rule with a benchmark. You get the instructions, calculation tools, strategy definitions, worked examples and tests in one folder. You supply the AI host and the records or market-data access your question requires.
 
-**Try a complete research report** with `python -I -B scripts/desk.py --example risk` from this folder. The [five offline workflows](references/desk-workflows.md) check the runtime and inputs, calculate the result and explain it. Use `--show-input` to see a reusable example or `--json` for structured results.
+**Try a complete research report** with `python -I -B scripts/desk.py --example risk` from this folder. The [five offline workflows](references/desk-workflows.md) check the runtime and inputs, calculate the result and explain it. Reports explain tied rankings and the limits of estimated alpha. If a close is missing, check the reported symbol and date when available. Use `--show-input` to see a reusable example or `--json` for structured results.
 
 **For quantitative researchers**, [run a first backtest](#run-a-first-backtest) with fictional bars and check the fills. To try a smaller example with just the Python standard library, [compare two portfolios](#evaluate-it-before-you-rely-on-it).
 

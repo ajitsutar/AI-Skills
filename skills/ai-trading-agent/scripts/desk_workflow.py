@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "scripts"))  # desk.py launches an isolated interpreter.
 
-from desk_markets import check_sessions, factors, momentum, risk
+from desk_markets import EvidenceGap, check_sessions, factors, momentum, risk
 from quant_data_contracts import day, finite, instant, require
 from quant_identity import implementation_hash
 from research_calendar import archived_grid, research_zone
@@ -68,7 +68,12 @@ def revenue(job):
         value = (start, row["value"])
         require(revision not in choices or choices[revision] == value, "CONFLICTING_ANNUAL_FACT")
         choices[revision] = value
-    require(len(periods) >= 2, "NEED_TWO_DISTINCT_ANNUAL_PERIODS")
+    if len(periods) < 2:
+        detail = (f"Only the year ending {next(iter(periods))} qualifies" if periods
+                  else "No annual period qualifies")
+        raise EvidenceGap("NEED_TWO_DISTINCT_ANNUAL_PERIODS",
+                          f"{detail} by the cutoff. Verify two distinct eligible annual "
+                          "USD periods before comparing growth with the hurdle.")
     latest, prior = sorted(periods, reverse=True)[:2]
     a, b = max(periods[latest]), max(periods[prior])
     start, new = periods[latest][a]
@@ -78,12 +83,28 @@ def revenue(job):
     ratio = Fraction(str(new)) / Fraction(str(old)) - 1
     growth = float(ratio)
     passes = ratio > Fraction(str(job["hurdle"]))
-    note = (f"Revenue for the year ending {latest} changed {growth:.6g} versus the previous "
-            f"reported year ending {prior}, which {'exceeds' if passes else 'does not exceed'} "
-            f"the {job['hurdle']:.6g} growth hurdle. Filing dates cannot establish actual publication times.")
+    comparison = "exceeds" if passes else "does not exceed"
+    # Scaling a large finite input to percent can overflow. Keep decimal fractions
+    # for extreme values and for distinct results that round to the same number.
+    hurdle = job["hurdle"]
+    if max(abs(growth), abs(hurdle)) < 1e6 and (
+            f"{growth:.6%}" != f"{hurdle:.6%}" or ratio == Fraction(str(hurdle))):
+        values = f"of {growth:.6%} {comparison} the {hurdle:.6%} hurdle"
+    else:
+        values = f"{comparison} the hurdle before rounding (growth {growth}, hurdle {hurdle}, decimal fractions)"
+    note = (f"Annual revenue growth from {prior} to {latest} {values}. "
+            "Filing dates cannot establish actual publication times.")
     return dict(decision="EXPAND" if passes else "REVIEW", growth=growth, latest_usd=new,
                 previous_usd=old, latest_accession=a[1], previous_accession=b[1],
                 latest_end=latest, note=note)
+
+
+def _diagnostic_day(stamp, zone):
+    # A presentation conversion must never mask the original validation code.
+    try:
+        return stamp.astimezone(zone).date().isoformat()
+    except OverflowError:
+        return stamp.date().isoformat() + " UTC"
 
 
 def _bars(job):
@@ -98,18 +119,43 @@ def _bars(job):
     for row in job["bars"]:
         if instant(row["timestamp"]) > cutoff:
             continue
-        require(set(row) == {"timestamp", "session_open", "session_close", "available_at",
-                             "open", "high", "low", "close", "volume"}, "EXPECTED_DAILY_BAR_FIELDS")
-        stamp, op, cl = bar_times(row)
+        required = {"timestamp", "session_open", "session_close", "available_at",
+                    "open", "high", "low", "close", "volume"}
+        missing = required.difference(row)
+        if missing:
+            session = _diagnostic_day(instant(row["timestamp"]), zone)
+            raise EvidenceGap("EXPECTED_DAILY_BAR_FIELDS",
+                              f"The {job['symbol']} bar for {session} lacks {', '.join(sorted(missing))}. "
+                              "Verify the complete bar before replaying fills.")
+        require(set(row) == required, "EXPECTED_DAILY_BAR_FIELDS")
+        try:
+            stamp, op, cl = bar_times(row)
+        except ValueError as exc:
+            if str(exc) != "BAR_NOT_AVAILABLE_AT_DECISION_CLOSE":
+                raise
+            stamp = instant(row["timestamp"])
+            session = _diagnostic_day(stamp, zone)
+            when = "after" if instant(row["available_at"]) > stamp else "before"
+            raise EvidenceGap(str(exc), f"The {job['symbol']} bar for {session} records availability "
+                              f"{when} its timestamp. Verify both against the session close "
+                              "before replaying signals.") from exc
         session = stamp.astimezone(zone).date().isoformat()
         require(op < stamp == cl and op.astimezone(zone).date() == cl.astimezone(zone).date(),
                 "INVALID_SESSION_CLOCK")
         if session in official:
             clocks = [instant(f"{session}T{hm}:00Z") for hm in official[session]]
             require([op, cl] == clocks, "OFFICIAL_SESSION_CLOCK_MISMATCH")
-        o, h, low, c, volume = (row[k] for k in ("open", "high", "low", "close", "volume"))
-        require(all(finite(x) and x > 0 for x in (o, h, low, c, volume))
-                and low <= min(o, c) <= max(o, c) <= h, "INVALID_OHLC_OR_VOLUME")
+        o, h, low, c = (row[k] for k in ("open", "high", "low", "close"))
+        for field in ("open", "high", "low", "close", "volume"):
+            value = row[field]
+            if not (finite(value) and value > 0):
+                raise EvidenceGap("INVALID_OHLC_OR_VOLUME",
+                                  f"The {field} for {job['symbol']} on {session} is missing or invalid. "
+                                  "Verify a positive observation before replaying fills.")
+        if not low <= min(o, c) <= max(o, c) <= h:
+            raise EvidenceGap("INVALID_OHLC_OR_VOLUME", f"The {job['symbol']} bar for {session} "
+                              "has an inconsistent range. Check its high and low against "
+                              "the open and close before modeling fills.")
         days.append(session)
         opens.append(o)
         closes.append(c)
@@ -165,15 +211,46 @@ def crossover(job):
                     target = False
             previous = delta
     decision = "LONG" if shares else "CASH"
-    note = (f"{len(fills)} modeled next-open fills from cash leave the strategy "
-            f"{decision.lower()} at the last close with equity {equity:.6g}. "
-            "Closing drawdown omits intraday losses and the supplied opens cannot establish tradable fills.")
+    pending = target is not None and target != bool(shares)
+    limit = ("The last signal has no following open to fill it, so holdings stay unchanged."
+             if pending else "Closing drawdown misses intraday losses and modeled opens cannot prove execution.")
+    note = (f"Starting in cash, the replay records {len(fills)} next-open fills and ends "
+            f"{'long' if shares else 'in cash'} with equity {equity:.6g}. {limit}")
     return dict(decision=decision, equity=equity, max_drawdown=drawdown, fills=len(fills),
                 first_entry=fills[0] if fills else None, last_fill=fills[-1] if fills else None,
                 total_return=equity / initial - 1, note=note)
 
 
 WORKFLOWS = dict(revenue=revenue, risk=risk, factors=factors, momentum=momentum, crossover=crossover)
+
+
+# Only fixed descriptions and validated context enter the report.
+GAP_NOTES = {
+    "NO_RESIDUAL_VARIATION_FOR_HAC":
+        "The factors leave no measurable residual variation. "
+        "The error estimate cannot support a significance test for alpha.",
+    "NEED_AT_LEAST_20_RETURNS":
+        "Fewer than 20 daily returns are available. Supply a longer aligned history to estimate alpha.",
+    "XNYS_SESSION_MISMATCH":
+        "The supplied dates differ from the exchange calendar. "
+        "Resolve missing or extra sessions before using adjacent returns.",
+    "CONFLICTING_ANNUAL_FACT":
+        "The same annual revision has conflicting observations. "
+        "Reconcile its period and value before calculating growth.",
+    "OVERLAPPING_ANNUAL_PERIODS":
+        "The latest annual period overlaps the previous one. "
+        "Verify the fiscal dates before interpreting annual growth.",
+    "INVALID_REVENUE_BASE":
+        "Growth needs a positive prior value and nonnegative current revenue. "
+        "Check both annual amounts before applying the hurdle.",
+    "OFFICIAL_SESSION_CLOCK_MISMATCH":
+        "The supplied opening or closing time differs from exchange hours. "
+        "Reconcile session times before using the signal.",
+    "NEED_EXACT_AS_OF_CLOSE":
+        "No retained final close matches the requested instant. Check the cutoff before reporting ending equity.",
+    "INSUFFICIENT_HISTORY":
+        "There are too few closes for the slow average. Supply its full window before assessing a crossover.",
+}
 
 
 def analyze(job):
@@ -190,8 +267,9 @@ def analyze(job):
         # Do not echo arbitrary inputs into reports, including exception text.
         if not re.fullmatch(r"[A-Z][A-Z0-9_]{2,90}", reason):
             reason = "INVALID_INPUT_OR_UNAVAILABLE_ESTIMATE"
-        return dict(status="BLOCKED", decision="BLOCK", reason=reason,
-                    note=f"{reason} prevents a reliable {name} calculation. Resolve this evidence gap before using the result.",
+        note = exc.note if isinstance(exc, EvidenceGap) else GAP_NOTES.get(
+            reason, f"{reason} prevents a reliable {name} calculation. Check the required inputs before using the result.")
+        return dict(status="BLOCKED", decision="BLOCK", reason=reason, note=note,
                     **dict.fromkeys(FIELDS[name].split()))
 
 
@@ -235,6 +313,8 @@ def markdown(r):
              f"Decision: {r['decision']}  ", f"Through {r['cutoff'] or 'unknown cutoff'}", "", r["note"], ""]
     if r["example"]:
         lines.insert(2, "**Fictional example**  ")
+    if r["status"] == "BLOCKED":
+        lines.append(f"Reason code: `{r['reason']}`")
     if r["status"] == "COMPUTED":
         for k in FIELDS[r["workflow"]].split():
             v = r[k]
