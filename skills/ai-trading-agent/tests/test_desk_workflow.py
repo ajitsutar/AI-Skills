@@ -18,6 +18,53 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(outcome["reason"])
         self.assertTrue(all(outcome[k] is None for k in FIELDS[job["workflow"]].split()))
 
+    def test_prepared_accession_lookalikes_cannot_win_revision_order(self):
+        job = dict(sample("revenue"), hurdle=.12)
+        facts = job["payload"]["facts"]["us-gaap"]["Revenues"]["units"]["USD"]
+        self.assertEqual(analyze(job)["decision"], "REVIEW")
+        facts.append(dict(facts[1], val=200))
+        self.assertEqual(analyze(job)["reason"], "CONFLICTING_ANNUAL_FACT")
+        for key in ("0000000001-25-00000\uff12", "0000000001-2\u0665-000002",
+                    "\uff10000000001-25-000002", "0000000001-25-000002\n", None):
+            with self.subTest(key=key):
+                facts[-1]["accn"] = key
+                self.assert_block(job)
+                self.assertEqual(analyze(job)["reason"], "ACCESSION_INVALID")
+        facts[-1]["accn"] = "0000000001-25-000004"
+        self.assertEqual(analyze(job)["decision"], "EXPAND")
+
+    def test_issuer_digits_in_prepared_input(self):
+        job = sample("revenue")
+        job["payload"]["cik"] = "0000000001"
+        self.assertEqual(analyze(job)["decision"], "EXPAND")
+        self.assertEqual(analyze(dict(job, cik="\uff11"))["reason"], "CIK_REQUIRED")
+        job["payload"]["cik"] = "\u0661"
+        self.assertEqual(analyze(job)["reason"], "ISSUER_CIK_MISMATCH")
+
+    def test_prepared_missing_session_for_each_daily_workflow(self):
+        for name in ("risk", "factors", "momentum", "crossover"):
+            with self.subTest(name=name):
+                job = sample(name)
+                if name == "crossover":
+                    del job["bars"][1]
+                    job["sessions"] = [b["timestamp"][:10] for b in job["bars"]]
+                else:
+                    del job["dates"][1]
+                    for values in job["closes"].values():
+                        del values[1]
+                    job["sessions"] = job["dates"][:]
+                self.assert_block(job)
+                self.assertEqual(analyze(job)["reason"], "XNYS_SESSION_MISMATCH")
+
+    def test_market_window_cannot_be_its_own_calendar(self):
+        for dates in (["1999-12-29", "1999-12-30"], ["2028-12-29", "2029-01-02"],
+                      ["2029-01-03", "2029-01-04"]):
+            with self.subTest(dates=dates):
+                job = dict(workflow="risk", dates=dates, sessions=dates[:], cutoff=dates[-1],
+                           closes={"ONE": [100, 100]}, weights={"ONE": 1}, p=.95, es_limit=.05)
+                self.assert_block(job)
+                self.assertEqual(analyze(job)["reason"], "XNYS_CALENDAR_COVERAGE_REQUIRED")
+
     def test_all_templates_report_without_mutation(self):
         for workflow, fields in FIELDS.items():
             with self.subTest(workflow=workflow):

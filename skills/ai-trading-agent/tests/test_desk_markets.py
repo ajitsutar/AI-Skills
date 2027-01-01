@@ -160,16 +160,37 @@ class DeskMarketTests(unittest.TestCase):
 
     def test_calendar_required_outside_archive_and_cannot_override_overlap(self):
         later = ["2099-01-05", "2099-01-06"]
-        with self.assertRaisesRegex(ValueError, "SUPPLY_SESSIONS"):
-            check_sessions(later)
-        check_sessions(later, ["2099-01-02"] + later)
+        for supplied in (None, later, ["2099-01-02"] + later):
+            with self.subTest(supplied=supplied), self.assertRaisesRegex(ValueError, "XNYS_CALENDAR_COVERAGE_REQUIRED"):
+                check_sessions(later, supplied)
         with self.assertRaisesRegex(ValueError, "SUPPLIED_SESSION_MISMATCH"):
             check_sessions(later, later[:1])
         with self.assertRaisesRegex(ValueError, "XNYS_SESSION_MISMATCH"):
             check_sessions(DATES[::2], DATES[::2])
-        with self.assertRaisesRegex(ValueError, "XNYS_SESSION_MISMATCH"):
+        with self.assertRaisesRegex(ValueError, "XNYS_CALENDAR_COVERAGE_REQUIRED"):
             check_sessions([DATES[0], *later], [DATES[0], *later])
         check_sessions(DATES[1:-1], DATES)
+
+    def test_desk_extension_preserves_historical_grid(self):
+        from desk_markets import desk_grid
+        from research_calendar import archived_grid
+        history, extended = archived_grid(), desk_grid()
+        self.assertEqual(history["end"], "2026-12-03")
+        self.assertEqual(extended["end"], "2028-12-31")
+        self.assertEqual(extended["sessions"][:len(history["sessions"])], history["sessions"])
+        self.assertEqual(extended["sessions"][len(history["sessions"])], "2026-12-04 14:30 21:00")
+        check_sessions(["2026-12-03", "2026-12-04", "2026-12-07"])
+        with self.assertRaisesRegex(ValueError, "XNYS_SESSION_MISMATCH"):
+            check_sessions(["2026-12-03", "2026-12-07"])
+
+    def test_extended_calendar_checks_holidays_and_observed_dates(self):
+        check_sessions(["2026-12-24", "2026-12-28"])
+        check_sessions(["2027-06-17", "2027-06-21"])
+        check_sessions(["2027-12-30", "2027-12-31", "2028-01-03"])
+        check_sessions(["2028-07-03", "2028-07-05"])
+        check_sessions(["2028-12-28", "2028-12-29"])
+        with self.assertRaisesRegex(ValueError, "XNYS_SESSION_MISMATCH"):
+            check_sessions(["2027-12-30", "2028-01-03"])
 
     def test_bad_panels_and_controls_fail_closed(self):
         variants = [

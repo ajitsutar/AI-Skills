@@ -157,6 +157,31 @@ class ExportTests(unittest.TestCase):
                    latest_accession="0000000001-25-000003")
         self.blocked(dict(job, as_of="2025-02-19T23:59:59-05:00"), "NEED_TWO_DISTINCT_ANNUAL_PERIODS")
 
+    def test_joint_calendar_and_tape_omission_must_not_hide_loss(self):
+        def panel(year, rows):
+            hours = ["day,bell,end,stamp,receipt"]
+            marks = [TAPE.strip()]
+            for day, value, hour in rows:
+                d = f"{year}-12-{day:02d}"
+                label = f"12/{day:02d}/{year}"
+                close = f"{d}T{hour}:00:00Z"
+                hours.append(f"{label},{d}T14:30:00Z,{close},{close},{close}")
+                marks.append(f"A,{label},{value},{value},{value},{value},{value},20")
+            return dict(workflow="risk", weights={"ONE": 1}, p=.95, es_limit=.05,
+                        start=f"{year}-12-{rows[0][0]:02d}", cutoff=f"{year}-12-{rows[-1][0]:02d}",
+                        files=dict(ids="id,ticker,divisor\nA,ONE,1", hours="\n".join(hours),
+                                   tape="\n".join(marks)))
+
+        rows = [(7, 100, 21), (8, 80, 21), (9, 100, 21)]
+        full = analyze(panel(2026, rows), raw_workflow="risk")
+        self.assertEqual((full["decision"], full["expected_shortfall"]), ("BREACH", .20))
+        self.blocked(panel(2026, rows[::2]), "XNYS_SESSION_MISMATCH")
+        self.blocked(panel(2029, [(3, 100, 21), (4, 100, 21)]), "XNYS_CALENDAR_COVERAGE_REQUIRED")
+        short = [(23, 100, 21), (24, 100, 18), (28, 100, 21)]
+        self.assertEqual(analyze(panel(2026, short), raw_workflow="risk")["decision"], "WITHIN")
+        short[1] = (24, 100, 21)
+        self.blocked(panel(2026, short), "OFFICIAL_SESSION_CLOCK_MISMATCH")
+
     def test_accession_alias_cannot_change_revision_order(self):
         for role in ("index", "facts"):
             self.corrupt(revenue, role, "25-000002", "25-00000\uff12", "ACCESSION_INVALID")

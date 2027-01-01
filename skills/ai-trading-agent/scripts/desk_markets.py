@@ -1,12 +1,15 @@
 """Offline analyses of a supplied daily adjusted-close panel, at zero modeled costs."""
+from datetime import date, timedelta
 from decimal import Context, Decimal, localcontext
+from functools import lru_cache
+import json
 from fractions import Fraction
 import math
 import re
 import sys
 
 from quant_data_contracts import day, require
-from research_calendar import archived_grid, archived_sessions
+from research_calendar import archived_grid, verified_bytes
 import stock_rankings
 
 
@@ -44,22 +47,37 @@ def _ordered(dates):
     require(all(a < b for a, b in zip(dates, dates[1:])), "UNIQUE_INCREASING_DATES_REQUIRED")
 
 
+# Keep the strategy catalog's historical profile immutable. The desk uses a
+# separately pinned continuation for both expected dates and session clocks.
+EXTENSION_SHA256 = "c07c6c056a1047350ff5096b1ebac85c6c18241cc97ea8859b9c5eba76949337"
+
+
+@lru_cache(maxsize=1)
+def desk_grid():
+    base = archived_grid()
+    extra = json.loads(verified_bytes("xnys-desk-extension.json", EXTENSION_SHA256, text=True))
+    require(base["exchange"] == extra["exchange"] == "XNYS" and base["columns"] == extra["columns"]
+            and date.fromisoformat(base["end"]) + timedelta(days=1) == date.fromisoformat(extra["start"]),
+            "DESK_CALENDAR_BOUNDARY_MISMATCH")
+    return dict(start=base["start"], end=extra["end"], sessions=base["sessions"] + extra["sessions"])
+
+
 def check_sessions(dates, supplied=None):
-    """Check the analysis window, including any overlap with the bundled XNYS grid."""
+    """Verify every included date against a schedule independent of the supplied rows."""
     _ordered(dates)
     first, last = dates[0], dates[-1]
     if supplied is not None:
         _ordered(supplied)
         require([d for d in supplied if first <= d <= last] == dates,
                 "SUPPLIED_SESSION_MISMATCH")
-    grid = archived_grid()
-    start, end = max(first, grid["start"]), min(last, grid["end"])
-    require(supplied is not None or (start == first and end == last),
-            "SUPPLY_SESSIONS_OUTSIDE_BUNDLED_CALENDAR")
-    if start <= end:
-        expected = archived_sessions(start, end, "XNYS", None)
-        require([row["date"] for row in expected] == [d for d in dates if start <= d <= end],
-                "XNYS_SESSION_MISMATCH")
+    grid = desk_grid()
+    if first < grid["start"] or last > grid["end"]:
+        raise EvidenceGap("XNYS_CALENDAR_COVERAGE_REQUIRED",
+                          f"The analysis window {first} through {last} exceeds the bundled XNYS "
+                          f"calendar ({grid['start']} through {grid['end']}). Use a verified calendar "
+                          "update covering the entire window before running the report.")
+    expected = [row[:10] for row in grid["sessions"] if first <= row[:10] <= last]
+    require(expected == dates, "XNYS_SESSION_MISMATCH")
 
 
 def _panel(job, workflow, required, optional=""):

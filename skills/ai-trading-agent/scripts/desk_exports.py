@@ -5,9 +5,9 @@ from decimal import Context, Decimal, localcontext
 from io import StringIO
 import re
 
-from desk_markets import EvidenceGap
+from desk_markets import EvidenceGap, desk_grid
 from quant_data_contracts import day, instant, require
-from research_calendar import archived_grid, research_zone
+from research_calendar import research_zone
 
 HEADERS = {
     "directory": "id ticker divisor",
@@ -142,7 +142,7 @@ def _prices(job, tables):
         by_symbol[ticker] = (key, _scale(r["divisor"]))
         ids.add(key)
     require(set(symbols) <= by_symbol.keys(), "UNKNOWN_SYMBOL")
-    official = {s[:10]: s.split()[1:] for s in archived_grid()["sessions"]}
+    official = {s[:10]: s.split()[1:] for s in desk_grid()["sessions"]}
     clocks = {}
     for r in tables["sessions"]:
         d = _session(r["day"])

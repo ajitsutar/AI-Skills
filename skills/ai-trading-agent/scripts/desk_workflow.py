@@ -15,10 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "scripts"))  # desk.py launches an isolated interpreter.
 
-from desk_markets import EvidenceGap, check_sessions, factors, momentum, risk
+from desk_markets import EvidenceGap, desk_grid, check_sessions, factors, momentum, risk
 from quant_data_contracts import day, finite, instant, require
 from quant_identity import implementation_hash
-from research_calendar import archived_grid, research_zone
+from research_calendar import research_zone
 
 
 FIELDS = {
@@ -113,7 +113,7 @@ def _bars(job):
     require(isinstance(job["bars"], list), "EXPECTED_DAILY_BARS")
     cutoff = instant(job["as_of"])
     zone = research_zone(EASTERN)
-    grid = archived_grid()
+    grid = desk_grid()
     official = {s[:10]: s.split()[1:] for s in grid["sessions"]}
     days, opens, closes = [], [], []
     for row in job["bars"]:
@@ -234,6 +234,9 @@ GAP_NOTES = {
     "XNYS_SESSION_MISMATCH":
         "The supplied dates differ from the exchange calendar. "
         "Resolve missing or extra sessions before using adjacent returns.",
+    "ACCESSION_INVALID":
+        "The SEC accession must contain ASCII digits in 10-2-6 groups separated by hyphens. "
+        "Verify the original filing identifier before comparing revisions.",
     "CONFLICTING_ANNUAL_FACT":
         "The same annual revision has conflicting observations. "
         "Reconcile its period and value before calculating growth.",
@@ -306,7 +309,7 @@ def report(raw, example=False, *, raw_workflow=None):
         cutoff = None
     return dict(workflow=name, cutoff=cutoff, example=example, execution_authorized=False,
                 assumptions=("Supplied observations and availability are unverified. "
-                             "Calendar dates beyond bundled coverage rely on supplied sessions."),
+                             "Daily market workflows require complete bundled XNYS coverage."),
                 input_sha256=sha256(raw).hexdigest(), implementation_sha256=implementation_hash(ROOT),
                 version=(ROOT / "VERSION").read_text().strip(), python=sys.version.split()[0],
                 modeled_trading_costs=0, **result)

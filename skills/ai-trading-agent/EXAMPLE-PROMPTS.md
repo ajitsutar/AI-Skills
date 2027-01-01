@@ -1522,11 +1522,11 @@ Researchers using the offline quant workbench. [run and report](references/run-a
 
 #### Run one offline report
 
-> Use the fictional raw CSV risk request in the desk guide with --raw risk. Explain the unit conversion and what happens if a price row is duplicated. Then use the prepared fictional risk example in desk.py. Explain how the second-worst loss contributes to expected shortfall, then show the JSON input I can adapt. Replace a close with null and tell me exactly what to verify before measuring risk.
+> Use the fictional raw CSV risk request in the desk guide with --raw risk. Explain the unit conversion and what happens if a price row is duplicated. Then use the prepared fictional risk example in desk.py. Explain how the second-worst loss contributes to expected shortfall, then show the JSON input I can adapt. Replace a close with null and tell me exactly what to verify before measuring risk. Restore the original example, copy its dates to the optional sessions list, then remove the same middle session from dates, prices and sessions. Does the independent calendar catch the gap?
 
 #### Compare annual revenue as of a date
 
-> Use the offline revenue example to explain which filing was available at the cutoff. Move the cutoff past the revised filing and compare both accessions and the growth decision.
+> Use the offline revenue example to explain which filing was available at the cutoff. Move the cutoff past the revised filing and compare both accessions and the growth decision. Explain why a lookalike digit in an accession must stop revision selection.
 
 #### Review factor uncertainty
 

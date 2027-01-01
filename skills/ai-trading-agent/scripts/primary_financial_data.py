@@ -17,13 +17,14 @@ from quant_common import digest, require, scalar, timestamp
 
 
 def cik_number(cik):
-    require(isinstance(cik, str) and bool(re.fullmatch(r'\d{1,10}', cik)) and int(cik) > 0, 'CIK_REQUIRED')
+    require(isinstance(cik, str) and bool(re.fullmatch(r'[0-9]{1,10}', cik)) and int(cik) > 0, 'CIK_REQUIRED')
     return str(int(cik)).zfill(10)
 
 
 def extract(payload, cik, information_cutoff, concepts):
     identity = cik_number(cik)
-    require(str(payload['cik']).zfill(10) == identity, 'ISSUER_CIK_MISMATCH')
+    supplied = str(payload['cik'])
+    require(re.fullmatch(r'[0-9]{1,10}', supplied) and supplied.zfill(10) == identity, 'ISSUER_CIK_MISMATCH')
     cutoff = timestamp(information_cutoff)
     require(concepts and len({c['name'] for c in concepts}) == len(concepts), 'UNIQUE_CONCEPT_REQUESTS')
     facts, gaps = [], []
@@ -46,7 +47,9 @@ def extract(payload, cik, information_cutoff, concepts):
             start = row.get('start')
             require(start is None or date.fromisoformat(start) <= end, 'REVERSED_FINANCIAL_PERIOD')
             acc = row['accn']
-            require(bool(re.fullmatch(r'\d{10}-\d{2}-\d{6}', acc)), 'ACCESSION_INVALID')
+            # Unicode decimal lookalikes must never sort as a different revision.
+            require(isinstance(acc, str) and re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', acc),
+                    'ACCESSION_INVALID')
             value = scalar(row['val'], spec['name'])
             candidates.append({'name': spec['name'], 'concept': namespace+':'+tag,
                 'unit': unit, 'value': value, 'period_start': start, 'period_end': row['end'],
