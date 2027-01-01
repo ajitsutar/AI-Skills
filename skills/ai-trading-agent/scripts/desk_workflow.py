@@ -253,11 +253,15 @@ GAP_NOTES = {
 }
 
 
-def analyze(job):
+def analyze(job, *, raw_workflow=None):
     """Return a complete result or explicit refusal, never a partial calculation."""
     name = job.get("workflow") if type(job) is dict else None
     require(type(name) is str and name in WORKFLOWS, "UNKNOWN_WORKFLOW")
     try:
+        if raw_workflow is not None:
+            require(raw_workflow == name, "RAW_WORKFLOW_MISMATCH")
+            from desk_exports import prepare
+            job = prepare(job)
         result = WORKFLOWS[name](job)
         require(set(result) == {"decision", "note", *FIELDS[name].split()}, "UNEXPECTED_RESULT_FIELDS")
         json.dumps(result, allow_nan=False)
@@ -287,10 +291,10 @@ def _float(s):
     return v
 
 
-def report(raw, example=False):
+def report(raw, example=False, *, raw_workflow=None):
     job = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique,
                      parse_constant=_float, parse_float=_float)
-    result = analyze(job)
+    result = analyze(job, raw_workflow=raw_workflow)
     name = job["workflow"]
     cutoff = job.get("as_of" if name in ("revenue", "crossover") else "cutoff")
     try:
@@ -333,7 +337,11 @@ def main():
     group.add_argument("--example", choices=sorted(FIELDS))
     parser.add_argument("--show-input", action="store_true", help="Print example JSON instead of running it")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--raw", choices=sorted(FIELDS), action="append",
+                        help="Join embedded CSV texts for this workflow")
     args = parser.parse_args()
+    if args.raw and (len(args.raw) != 1 or args.example or args.show_input):
+        parser.error("use --raw once with an input file or -")
     try:
         if args.example:
             from desk_examples import sample
@@ -345,7 +353,7 @@ def main():
             if args.show_input:
                 parser.error("--show-input requires --example")
             raw = sys.stdin.buffer.read() if args.input == "-" else Path(args.input).read_bytes()
-        result = report(raw, bool(args.example))
+        result = report(raw, bool(args.example), raw_workflow=args.raw[0] if args.raw else None)
     except (ValueError, OSError, ImportError, RecursionError, OverflowError) as exc:
         result = dict(status="BLOCKED", decision="BLOCK", execution_authorized=False,
                       reason="CHECK_INPUT_RUNTIME_AND_PACKAGE", error_type=type(exc).__name__)

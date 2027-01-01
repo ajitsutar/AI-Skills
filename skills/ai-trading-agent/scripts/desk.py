@@ -24,6 +24,8 @@ SCRIPT = Path(__file__).resolve()
 WORKFLOW = SCRIPT.with_name("desk_workflow.py")
 SKILL = "ai-trading-agent"
 FLAGS = ["-I", "-B", "-X", "utf8"]
+RAW_LINEAR = ("risk", "revenue", "momentum", "crossover")
+RAW_WORKFLOWS = (*RAW_LINEAR, "factors")
 FIX = ("Select a trusted Python 3.12 environment with --python ABSOLUTE_PATH. "
        "Check requirements.txt and America/New_York zone data, then repeat --check.")
 
@@ -56,11 +58,14 @@ def installed_python():
         return None
 
 
-def probe():
+def probe(raw=None):
     """Check actual compiled imports in the selected, isolated interpreter."""
     dependencies = {}
+    # Only the explicitly listed raw workflows have a narrower dependency set.
+    # All prepared jobs, --check and factors require the full numerical stack.
+    scipy_modules = ("scipy.linalg",) if raw in RAW_LINEAR else ("scipy.stats", "scipy.optimize")
     for name, modules, minimum, maximum in (("numpy", ("numpy.linalg",), (2, 4), 3),
-                                            ("scipy", ("scipy.stats", "scipy.optimize"), (1, 17), 2)):
+                                            ("scipy", scipy_modules, (1, 17), 2)):
         try:
             for module in modules:
                 importlib.import_module(module)
@@ -76,11 +81,14 @@ def probe():
         dependencies["America/New_York"] = {"ok": True}
     except Exception as exc:
         dependencies["America/New_York"] = {"error": type(exc).__name__, "ok": False}
-    print(json.dumps({"version": sys.version.split()[0], "prefix": sys.prefix,
-                      "python_ok": sys.version_info >= (3, 11), "dependencies": dependencies}))
+    data = {"version": sys.version.split()[0], "prefix": sys.prefix,
+            "python_ok": sys.version_info >= (3, 11), "dependencies": dependencies}
+    if raw is not None:
+        data["raw"] = raw
+    print(json.dumps(data))
 
 
-def runtime(python, source, env):
+def runtime(python, source, env, *, raw=None):
     report = {"status": "BLOCKED", "source": source, "python": str(python),
               "version": None, "dependencies": {}, "next_step": FIX}
     try:
@@ -89,16 +97,22 @@ def runtime(python, source, env):
             report["error"] = "Expected an absolute path to a trusted Python executable."
             return report
         # Keep the executable spelling to preserve explicitly selected venv symlinks.
-        argv = [str(python), *FLAGS, "-c", "import runpy, sys; runpy.run_path(sys.argv[1])['probe']()", str(SCRIPT)]
+        argv = [str(python), *FLAGS, "-c",
+                "import runpy, sys; runpy.run_path(sys.argv[1])['probe'](*sys.argv[2:])", str(SCRIPT)]
+        if raw is not None:
+            argv.append(raw)
+            report["raw"] = raw
         child = subprocess.run(argv, env=env, stdin=subprocess.DEVNULL,
                                capture_output=True, timeout=60, check=True)
         data = json.loads(child.stdout)
         report.update(version=data["version"], dependencies=data["dependencies"])
-        if source == "installed" and Path(data["prefix"]) != python.parents[1]:
+        if data.get("raw") != raw:
+            report["error"] = "Unexpected runtime probe scope."
+        elif source == "installed" and Path(data["prefix"]) != python.parents[1]:
             report["error"] = "Unexpected virtual environment prefix."
-        elif not data["python_ok"]:
+        elif data["python_ok"] is not True:
             report["error"] = "Python 3.11 or newer required. Python 3.12 recommended."
-        elif not all(data["dependencies"][key]["ok"] for key in ("numpy", "scipy", "America/New_York")):
+        elif not all(data["dependencies"][key]["ok"] is True for key in ("numpy", "scipy", "America/New_York")):
             report["error"] = "Need numpy>=2.4,<3, scipy>=1.17,<2 and America/New_York."
         else:
             report.update(status="READY", next_step="Run scripts/desk.py --example risk with this interpreter.")
@@ -109,18 +123,29 @@ def runtime(python, source, env):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
-        usage="%(prog)s [--python ABSOLUTE_PATH] (--check | INPUT.json | --example NAME) [--json] [--show-input]",
+        usage="%(prog)s [--python ABSOLUTE_PATH] (--check | [--raw NAME] INPUT.json | --example NAME) [--json] [--show-input]",
         epilog="Examples: risk, factors, revenue, momentum, crossover. --show-input is for examples only.")
-    parser.add_argument("--python", help="Absolute path to a trusted Python interpreter")
+    parser.add_argument("--python", action="append", help="Absolute path to a trusted Python interpreter")
     parser.add_argument("--check", action="store_true", help="Check only the desk runtime and print JSON")
+    parser.add_argument("--raw", action="append", choices=RAW_WORKFLOWS,
+                        help="Analyze a raw request for the named workflow. Use - for stdin.")
     args, request = parser.parse_known_args(argv)
+    if args.raw:
+        inputs = [item for item in request if item != "--json"]
+        if (args.check or len(args.raw) != 1 or len(args.python or []) > 1 or request.count("--json") > 1
+                or len(inputs) != 1 or not inputs[0] or (inputs[0] != "-" and inputs[0].startswith("-"))):
+            parser.error("Use --raw NAME with one input path or - and optional --json.")
+        # Rebuild from the single checked selector. No other workflow flags pass through.
+        request = ["--raw", args.raw[0], inputs[0]] + (["--json"] if "--json" in request else [])
+    args.python = args.python[-1] if args.python else None
     if (args.check and request) or (not args.check and not request):
         parser.error("Use --check alone or supply an input or example.")
     python = installed_python() if args.python is None else Path(args.python)
     source = "explicit" if args.python is not None else "installed" if python else "current"
     python = python or Path(sys.executable)
     env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR", "TMPDIR", "TEMP", "TMP") if k in os.environ}
-    report = runtime(python, source, env)
+    report = (runtime(python, source, env, raw=args.raw[0]) if args.raw
+              else runtime(python, source, env))
     if args.check or report["status"] != "READY":
         print(json.dumps(report), file=sys.stdout if args.check else sys.stderr)
         return 0 if report["status"] == "READY" else 2

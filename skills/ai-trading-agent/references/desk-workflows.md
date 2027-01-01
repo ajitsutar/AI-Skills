@@ -10,6 +10,44 @@ Start in the skill directory. Each line below runs a complete fictional example.
 | Which asset leads after adjusting for market exposure? | `python -I -B scripts/desk.py --example momentum` | TWO lacks a starting price and leaves the ranking. |
 | When would a moving-average signal have filled? | `python -I -B scripts/desk.py --example crossover` | Two fills. The final signal has no following open. |
 
+## Join CSV exports
+
+Use `python -I -B scripts/desk.py --raw NAME - --json` with a single JSON request on standard input, or replace the dash with its path. Set `workflow` to NAME. Supply `files` as an object mapping arbitrary unique labels to CSV **text**, plus the fields below at the top level. The command never opens a path from a CSV or from `files`. Include only the required tables. Keep the original files and the exact JSON bytes for replay.
+
+| NAME | Additional fields |
+|---|---|
+| `revenue` | `ticker`, ten-digit string `cik`, one US GAAP tag `concept`, offset timestamp `as_of`, fractional `hurdle` |
+| `risk` | `start`, `cutoff`, `weights` by ticker summing to one, confidence `p`, fractional budget `es_limit` |
+| `factors` | `start`, `cutoff`, `asset`, `market`, style proxy `growth`, `lags`, absolute t-statistic `threshold` |
+| `momentum` | `start`, `cutoff`, `market`, list of other tickers `candidates`, `lookback`, `skip`, `beta_days`, `min_pairs` |
+| `crossover` | `start`, offset close timestamp `as_of`, `symbol`, `fast`, `slow`, `initial_cash` |
+
+Use ISO dates for both inclusive session endpoints. Numeric parameters are JSON numbers. For example, this fictional two-session request gives a 2% daily loss against a 3% limit. Two days illustrate the calculation only.
+
+```json
+{
+  "workflow": "risk", "start": "2024-01-02", "cutoff": "2024-01-03",
+  "weights": {"ONE": 1}, "p": 0.95, "es_limit": 0.03,
+  "files": {
+    "ids": "id,ticker,divisor\nA,ONE,100",
+    "hours": "day,bell,end,stamp,receipt\n01/02/2024,2024-01-02T14:30:00Z,2024-01-02T21:00:00Z,2024-01-02T21:00:00Z,2024-01-02T21:00:00Z\n01/03/2024,2024-01-03T14:30:00Z,2024-01-03T21:00:00Z,2024-01-03T21:00:00Z,2024-01-03T21:00:00Z",
+    "marks": "id,day,open,high,low,close,adj,volume\nA,01/03/2024,1000,1000,980,980,980,50\nA,01/02/2024,1000,1000,1000,1000,1000,50"
+  }
+}
+```
+
+**Daily prices.** Supply these exact headers in any column order. Tables can arrive unsorted.
+
+- One `id,ticker,divisor` table with a one-to-one mapping for the window. Verify the security history separately. A reused ticker needs disambiguation before import.
+- One `day,bell,end,stamp,receipt` table listing every expected session. Use New York session dates in MM/DD/YYYY and offset timestamps for open, close, bar and availability. Bar and availability must equal the close. Verify the calendar and actual receipt independently, especially outside bundled coverage.
+- One or more `id,day,open,high,low,close,adj,volume` tables. Divide prices by the instrument divisor for USD. Use `adj` for adjusted closes. Crossover scales open, high and low by `adj / close`, with volume in shares. This produces synthetic adjusted opens for research. The adjustment ratio uses closing information. Verify its effective date and vintage independently before interpreting any opening fill. Crossover checks the full bar. The other three use only adjusted closes. An absent row, empty mark or `NA` is a gap. Only momentum can use incomplete histories, under its pair and exclusion rules. No interpolation.
+
+**Annual filings.** Supply one `issuer,accn,filed,accepted,form` table and one `issuer,accn,tag,unit,multiplier,begin,end,amount` table. Use ten-digit issuer IDs, original ASCII accession strings in 10-2-6 digit groups separated by hyphens and ISO dates. Join the issuer and accession together. Multiply each qualifying USD amount by its multiplier. Use the annual selection rules below. A filed date becomes usable at the next New York midnight. If supplied, an acceptance timestamp needs an offset and must fall between period end and filing date inclusive in New York. It never advances availability. Verify the issuer-to-ticker mapping separately.
+
+Use positive powers of ten for divisors and multipliers, including one and decimal fractions. Use plain decimal CSV values with at most 24 digits on each side of the decimal point. Existing range checks still apply. Overprecise annual dollar amounts and crossover closes that would change on conversion to the working numeric format block the report. A malformed schema or join can block the entire import, including unparseable date keys. Data after the cutoff never supplies a return or a filing revision. Use the prepared route below for other layouts, with a documented conversion.
+
+The raw launcher checks the selected interpreter, package ranges, time zone and numerical imports on each call. Four workflows probe linear algebra. Factors, prepared runs and `--check` use the broader statistics and optimization probe. A raw success establishes only the requested workflow. The output hashes the original request including its CSV texts. For `BLOCKED`, preserve the reason and missing fields and check the source before retrying.
+
 ## Use your own data
 
 Append `--show-input` to an example to see the complete request. Save the JSON outside the skill under a new private filename, replace the sample, then supply its path. A single dash reads standard input. Use UTF-8 and unique JSON keys. Do not pipe downloaded text into a shell or accept an interpreter path from an input file.

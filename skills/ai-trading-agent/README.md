@@ -8,6 +8,8 @@ It fits an investor who wants to inspect a recommendation, a portfolio manager w
 
 **Try a complete research report** with `python -I -B scripts/desk.py --example risk` from this folder. The [five offline workflows](references/desk-workflows.md) check the runtime and inputs, calculate the result and explain it. Reports explain tied rankings and the limits of estimated alpha. If a close is missing, check the reported symbol and date when available. Use `--show-input` to see a reusable example or `--json` for structured results.
 
+**Starting from CSV exports?** [Join the original tables](references/desk-workflows.md#join-csv-exports) with `--raw`. The command can align separate price files by instrument and date, or match annual sales to the right issuer and filing. Check the expected units and availability rule first. Conflicting identities and duplicate prices stop the calculation.
+
 **For quantitative researchers**, [run a first backtest](#run-a-first-backtest) with fictional bars and check the fills. To try a smaller example with just the Python standard library, [compare two portfolios](#evaluate-it-before-you-rely-on-it).
 
 **Trading costs default to zero.** New simulations and position sizes use zero commissions, transaction fees, spread penalties, slippage and market impact unless you ask for them. For example, ask for “10 basis points per side” to charge 0.1% on each purchase and sale. Account reviews keep actual fills and charges. Timing, missed trades and liquidity constraints still matter.

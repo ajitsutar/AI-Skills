@@ -1522,7 +1522,7 @@ Researchers using the offline quant workbench. [run and report](references/run-a
 
 #### Run one offline report
 
-> Use the fictional risk example in desk.py. Explain how the second-worst loss contributes to expected shortfall, then show the JSON input I can adapt. Replace a close with null and tell me exactly what to verify before measuring risk.
+> Use the fictional raw CSV risk request in the desk guide with --raw risk. Explain the unit conversion and what happens if a price row is duplicated. Then use the prepared fictional risk example in desk.py. Explain how the second-worst loss contributes to expected shortfall, then show the JSON input I can adapt. Replace a close with null and tell me exactly what to verify before measuring risk.
 
 #### Compare annual revenue as of a date
 
